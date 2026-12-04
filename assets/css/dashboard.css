@@ -1,0 +1,669 @@
+/* MK Core – dashboard widget "Informacje o serwisie" (views/dashboard-widget.php): the dark header sets it apart from
+   the other widgets; the rest in the look of Settings → MK Core (rows with dashed lines, pills, 4px corners) */
+
+#mk_core_dashboard,
+#core_login_attempts,
+#core_history {
+    --mk-core-accent: #94ab4c;
+    --mk-core-accent-dark: #88a24c;
+    /* the settings' switch green */
+    --mk-core-primary: #3c8b3c;
+    --mk-core-primary-hover: #327532;
+    --mk-core-ink: #1d2327;
+    --mk-core-muted: #646970;
+    --mk-core-hint: #8c8f94;
+    --mk-core-surface: #f6f7f2;
+    --mk-core-border: #e6e9dc;
+    --mk-core-field-border: #c9ccc2;
+
+    border: 1px solid var(--mk-core-border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(29, 35, 39, .06);
+}
+
+#mk_core_dashboard .postbox-header,
+#core_login_attempts .postbox-header,
+#core_history .postbox-header {
+    border-bottom: 0;
+    background: #1d2327;
+}
+
+#mk_core_dashboard .postbox-header .hndle,
+#mk_core_dashboard .postbox-header .handle-actions button,
+#core_login_attempts .postbox-header .hndle,
+#core_login_attempts .postbox-header .handle-actions button,
+#core_history .postbox-header .hndle,
+#core_history .postbox-header .handle-actions button {
+    color: #fff;
+}
+
+#mk_core_dashboard .inside,
+#core_login_attempts .inside,
+#core_history .inside {
+    margin: 0;
+    padding: 0;
+}
+
+/* ---- the dark header ---- */
+
+.mk-core-info__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px;
+    color: #fff;
+    background: radial-gradient(circle at 100% 0, rgba(148, 171, 76, .45), transparent 55%), linear-gradient(135deg, #1d2327 0%, #2c3338 100%);
+}
+
+.mk-core-info__eyebrow {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .6);
+}
+
+.mk-core-info__site {
+    font-size: 17px;
+    line-height: 1.3;
+}
+
+.mk-core-info__env {
+    flex: none;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #fff;
+    background: #646970;
+}
+
+/* the same colours as the environment switcher in the admin bar (EnvSwitcher::ENVIRONMENTS) */
+.mk-core-info__env--production,
+.mk-core-info__env--prod { background: #d63638; }
+.mk-core-info__env--staging,
+.mk-core-info__env--stage { background: #e08a1e; }
+.mk-core-info__env--development,
+.mk-core-info__env--local { background: #3c8b3c; }
+
+/* ---- theme, project plugin, MK Core: one column in a narrow widget, two when it's wide ---- */
+
+.mk-core-info__packages {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    column-gap: 24px;
+    margin: 0;
+    padding: 4px 20px 0;
+    overflow: hidden;
+    list-style: none;
+}
+
+/* each card's line under it – the last row's is cut off by the list (overflow, -1px) */
+.mk-core-package {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 -1px;
+    padding: 14px 0;
+    border-bottom: 1px dashed var(--mk-core-border);
+}
+
+.mk-core-package__image,
+.mk-core-package__icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 4px;
+}
+
+.mk-core-package__image {
+    object-fit: cover;
+    border: 1px solid var(--mk-core-border);
+}
+
+.mk-core-package__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #fff;
+    background: var(--mk-core-primary);
+}
+
+.mk-core-package__body {
+    min-width: 0;
+}
+
+.mk-core-package__type,
+.mk-core-info__heading {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--mk-core-muted);
+}
+
+.mk-core-package__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin: 2px 0;
+    font-size: 14px;
+    color: var(--mk-core-ink);
+}
+
+/* like the version next to „MK Core” on the settings page */
+.mk-core-package__version {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--mk-core-accent-dark);
+    background: rgba(148, 171, 76, .14);
+}
+
+.mk-core-package__author {
+    font-size: 12px;
+    color: var(--mk-core-hint);
+}
+
+.mk-core-package__author a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--mk-core-border);
+}
+
+.mk-core-package__author a:hover {
+    color: var(--mk-core-accent-dark);
+}
+
+/* ---- a section: its heading, then rows – name | value | pill ---- */
+
+.mk-core-info__section {
+    padding: 14px 20px;
+    border-top: 1px solid var(--mk-core-border);
+}
+
+.mk-core-info__section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.mk-core-info__manage {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mk-core-accent-dark);
+    text-decoration: none;
+}
+
+.mk-core-info__manage:hover,
+.mk-core-info__manage:focus {
+    color: var(--mk-core-primary);
+    text-decoration: underline;
+}
+
+.mk-core-info__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 9px 0;
+    font-size: 13px;
+    color: var(--mk-core-ink);
+}
+
+.mk-core-info__heading + .mk-core-info__row {
+    margin-top: 4px;
+}
+
+.mk-core-info__row + .mk-core-info__row {
+    border-top: 1px dashed var(--mk-core-border);
+}
+
+.mk-core-info__row:last-child {
+    padding-bottom: 0;
+}
+
+.mk-core-info__label {
+    flex: 0 0 110px;
+    font-weight: 600;
+}
+
+.mk-core-info__label a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.mk-core-info__label a:hover,
+.mk-core-info__label a:focus {
+    color: var(--mk-core-accent-dark);
+}
+
+.mk-core-info__value {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12px;
+}
+
+/* the same pills as the settings page: green – fine, red – needs attention, grey – nothing to say */
+.mk-core-info__pill {
+    margin-left: auto;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #50575e;
+    background: #f0f0f1;
+}
+
+.mk-core-info__pill--on { color: #2a6b2a; background: rgba(60, 139, 60, .13); }
+.mk-core-info__pill--off { color: #b32d2e; background: rgba(214, 54, 56, .1); }
+
+/* the plugins waiting for an update, under their row */
+.mk-core-info__names {
+    flex-basis: 100%;
+    margin: 2px 0 0 120px;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    color: var(--mk-core-hint);
+}
+
+.mk-core-info__names li {
+    margin: 2px 0;
+}
+
+/* ---- the add-ons: chips (4px, like the fields and the tabs), the dot – green works, grey idle, red off ---- */
+
+.mk-core-info__addons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mk-core-info__addons li {
+    margin: 0;
+}
+
+.mk-core-addon {
+    --mk-core-addon: #3c8b3c;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 30px;
+    padding: 0 11px;
+    border: 1px solid var(--mk-core-field-border);
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mk-core-ink);
+    text-decoration: none;
+    background: #fff;
+    transition: border-color .15s, background-color .15s;
+}
+
+.mk-core-addon:hover,
+.mk-core-addon:focus {
+    border-color: var(--mk-core-accent-dark);
+    color: var(--mk-core-ink);
+    background: var(--mk-core-surface);
+    box-shadow: none;
+}
+
+.mk-core-addon:focus-visible {
+    box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
+}
+
+.mk-core-addon--idle { --mk-core-addon: #8c8f94; }
+.mk-core-addon--off { --mk-core-addon: #d63638; }
+
+.mk-core-addon__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mk-core-addon);
+}
+
+/* ---- the footer: the buttons of the settings page ---- */
+
+.mk-core-info__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 12px 20px;
+    background: var(--mk-core-surface);
+    border-top: 1px solid var(--mk-core-border);
+}
+
+.mk-core-info__note {
+    font-size: 12px;
+    color: var(--mk-core-hint);
+}
+
+.mk-core-info__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--mk-core-field-border);
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mk-core-ink);
+    text-decoration: none;
+    background: #fff;
+    transition: background-color .15s, border-color .15s;
+}
+
+.mk-core-info__button:hover,
+.mk-core-info__button:focus {
+    border-color: var(--mk-core-accent-dark);
+    color: var(--mk-core-ink);
+    background: var(--mk-core-surface);
+    box-shadow: none;
+}
+
+.mk-core-info__button:focus-visible {
+    box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
+}
+
+.mk-core-info__button--primary,
+.mk-core-info__button--primary:hover,
+.mk-core-info__button--primary:focus {
+    border-color: var(--mk-core-primary);
+    color: #fff;
+    background: var(--mk-core-primary);
+}
+
+.mk-core-info__button--primary:hover {
+    border-color: var(--mk-core-primary-hover);
+    background: var(--mk-core-primary-hover);
+}
+
+.mk-core-info__button .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    color: var(--mk-core-muted);
+}
+
+.mk-core-info__settings {
+    margin-left: auto;
+}
+
+/* ---- „Próby logowania” (views/dashboard-logins.php) – the header and rows of „Informacje o serwisie” ---- */
+
+
+.core-logins .core-logins__hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+    gap: 20px;
+    align-items: stretch;
+}
+
+.core-logins__period {
+    min-width: 0;
+}
+
+.core-logins__sep {
+    background: rgba(255, 255, 255, .15);
+}
+
+/* one line, as „Serwis” + the domain in „Informacje o serwisie” – both headers the same height */
+.core-logins__stats {
+    display: flex;
+    gap: 12px;
+    overflow: hidden;
+}
+
+/* a narrow column: the labels cut short (…), the whole one on hover – never a second line */
+.core-logins__stat {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+}
+
+.core-logins__stat b {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #fff;
+}
+
+.core-logins__stat span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: rgba(255, 255, 255, .65);
+}
+
+.core-logins__stat--warn b {
+    color: #f2b8b5;
+}
+
+.core-logins__faint {
+    font-size: 12px;
+    color: #8c8f94;
+}
+
+p.core-logins__faint {
+    margin: 4px 0 0;
+}
+
+.core-logins__chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 92px;
+    margin-top: 8px;
+}
+
+.core-logins__day {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+    height: 100%;
+}
+
+.core-logins__count {
+    min-height: 14px;
+    font-size: 10px;
+    color: #646970;
+}
+
+.core-logins__bar {
+    display: block;
+    width: 100%;
+    border-radius: 3px 3px 0 0;
+    background: #c5d39a;
+}
+
+.core-logins__bar--today {
+    background: #94ab4c;
+}
+
+.core-logins__label {
+    font-size: 10px;
+    color: #8c8f94;
+}
+
+.core-logins__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.core-logins__item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 12px;
+    align-items: center;
+    margin: 0;
+    padding: 8px 0;
+    border-bottom: 1px dashed #e5e5e5;
+}
+
+.core-logins__item:last-child {
+    border-bottom: 0;
+}
+
+.core-logins__who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.core-logins__who code {
+    align-self: flex-start;
+    padding: 0;
+    background: none;
+    font-size: 12px;
+}
+
+.core-logins__who .core-logins__faint {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.core-logins__unlock {
+    margin: 0;
+}
+
+.core-logins__footer {
+    justify-content: space-between;
+}
+
+.core-logins__unlock .mk-core-info__button {
+    min-height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.core-logins__more {
+    margin-top: 4px;
+}
+
+.core-logins__more summary {
+    padding: 6px 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mk-core-muted);
+    cursor: pointer;
+}
+
+.core-logins__more summary:hover {
+    color: var(--mk-core-ink);
+}
+
+.core-logins__more[open] summary {
+    border-bottom: 1px dashed #e5e5e5;
+}
+
+/* „Próby logowania”: successful next to failed – a pair of bars a day, the latest logins with who and from where */
+.core-logins__legend {
+    display: inline-flex;
+    gap: 12px;
+    font-size: 11px;
+    color: #8c8f94;
+}
+
+.core-logins__key::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 5px;
+    border-radius: 2px;
+    vertical-align: 0;
+}
+
+.core-logins__key--ok::before { background: #94ab4c; }
+.core-logins__key--fail::before { background: #d63638; }
+
+.core-logins__pair {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    gap: 3px;
+    width: 100%;
+}
+
+.core-logins__col {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    height: 100%;
+}
+
+.core-logins .core-logins__bar--ok { background: #c5d39a; }
+.core-logins .core-logins__bar--fail { background: #f0b8b8; }
+.core-logins .core-logins__day--today .core-logins__bar--ok { background: #94ab4c; }
+.core-logins .core-logins__day--today .core-logins__bar--fail { background: #d63638; }
+
+.core-logins__item--ok {
+    grid-template-columns: 28px 1fr auto;
+}
+
+.core-logins__face img {
+    display: block;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+}
+
+.core-logins__who b {
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.core-logins .core-logins__time {
+    font-size: 12px;
+    white-space: nowrap;
+    color: #646970;
+}
+
+/* _Core behind the repository's newest tag – grey */
+.mk-core-package__version--old {
+    color: #646970;
+    background: #f0f0f1;
+}
+
+/* a narrow column: the lockouts give way (they're in the list below and in the tooltip of the failed ones) */
+.core-logins {
+    container-type: inline-size;
+}
+
+@container (max-width: 560px) {
+    .core-logins .core-logins__stat--lockouts {
+        display: none;
+    }
+}

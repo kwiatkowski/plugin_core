@@ -1,0 +1,124 @@
+/* „Przewiń do góry” with the reading progress (MK Core → Ustawienia ogólne) – any theme; colours via the custom properties */
+.mk-scroll-top {
+    --mk-scroll-top-color: #1d2327;
+    --mk-scroll-top-bg: #fff;
+    --mk-scroll-top-offset: 16px;
+
+    position: fixed;
+    right: calc(var(--mk-scroll-top-offset) + env(safe-area-inset-right, 0px));
+    bottom: calc(var(--mk-scroll-top-offset) + env(safe-area-inset-bottom, 0px));
+    z-index: 999;
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    box-shadow: 0 10px 30px rgba(11, 30, 68, .1);
+    color: var(--mk-scroll-top-color);
+    text-decoration: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity .3s, visibility .3s, transform .3s, box-shadow .3s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* the background under the ring (3px in, its edge in the middle of the ring's line) – no light rim on dark footers */
+.mk-scroll-top::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: var(--mk-scroll-top-bg);
+}
+
+.mk-scroll-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.mk-scroll-top:hover,
+.mk-scroll-top:focus-visible {
+    box-shadow: 0 18px 40px rgba(11, 30, 68, .16);
+}
+
+.mk-scroll-top:focus-visible {
+    outline: 2px solid var(--mk-scroll-top-color);
+    outline-offset: 3px;
+}
+
+.mk-scroll-top__ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.mk-scroll-top__ring circle {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: butt; /* round caps would lap over the track */
+}
+
+.mk-scroll-top__track {
+    /* opaque: a see-through track would show a dark background through it */
+    stroke: color-mix(in srgb, var(--mk-scroll-top-color) 16%, #fff);
+}
+
+.mk-scroll-top__bar {
+    stroke: currentColor;
+}
+
+/* the percentage and the arrow share the middle: the percentage only while scrolling, else the arrow */
+.mk-scroll-top__percent,
+.mk-scroll-top__arrow {
+    position: relative; /* above the background (::before) */
+    grid-area: 1 / 1;
+    transition: opacity .2s ease, transform .3s ease;
+}
+
+.mk-scroll-top__percent {
+    font: 700 11px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+    opacity: 0;
+}
+
+.mk-scroll-top__arrow {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.mk-scroll-top.is-scrolling .mk-scroll-top__percent {
+    opacity: 1;
+}
+
+.mk-scroll-top.is-scrolling .mk-scroll-top__arrow {
+    opacity: 0;
+    transform: translateY(4px);
+}
+
+.mk-scroll-top:hover .mk-scroll-top__arrow {
+    transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mk-scroll-top,
+    .mk-scroll-top__percent,
+    .mk-scroll-top__arrow {
+        transition: none;
+    }
+}
+
+@media print {
+    .mk-scroll-top {
+        display: none;
+    }
+}

@@ -1,0 +1,9 @@
+{
+    "name": "kwiatkowski/plugin_core",
+    "description": "_Core – wspólny mu-plugin projektów WordPress (Bedrock): ustawienia, logowanie, użytkownicy, tryb strony, raport, historia",
+    "type": "wordpress-muplugin",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.3"
+    }
+}

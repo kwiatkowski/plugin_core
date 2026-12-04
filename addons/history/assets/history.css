@@ -1,0 +1,1118 @@
+/* _Core – Historia (addons/history): the list in its tab (views/tab.php) and the dashboard widget (views/widget.php),
+   drawn by assets/history.js. Settings' look: 4px fields, the graphite of _Core's dropdowns for „Filtry”. */
+
+.core-history {
+    --ch-ink: #1d2327;
+    --ch-muted: #646970;
+    --ch-hint: #8c8f94;
+    --ch-line: #e6e9dc;
+    --ch-field: #c9ccc2;
+    --ch-accent: #94ab4c;
+    --ch-accent-dark: #88a24c;
+    --ch-fresh: #f3f8e9;
+}
+
+.core-history.is-loading .core-history__list {
+    opacity: .55;
+    transition: opacity .15s;
+}
+
+/* ---- the tab: search, the period, Filtry, CSV ---- */
+
+.core-history__filters {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.core-history .core-history__search-box {
+    flex: 1 1 320px;
+}
+
+.core-history__period-box .mk-core-set__dropdown {
+    min-width: 180px;
+}
+
+.core-history__toggle,
+.core-history__csv {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--ch-field);
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ch-ink);
+    text-decoration: none;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.core-history__toggle:hover,
+.core-history__csv:hover,
+.core-history__csv:focus {
+    border-color: #a7aaad;
+    color: var(--ch-ink);
+}
+
+.core-history__toggle:focus-visible,
+.core-history__csv:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
+}
+
+.core-history__toggle.is-open {
+    border-color: var(--ch-accent-dark);
+    box-shadow: 0 0 0 3px rgba(148, 171, 76, .25);
+}
+
+.core-history__toggle .dashicons,
+.core-history__csv .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    color: var(--ch-muted);
+}
+
+.core-history__toggle .mk-core-accounts__caret {
+    transition: transform .15s;
+}
+
+.core-history__toggle.is-open .mk-core-accounts__caret {
+    transform: rotate(180deg);
+}
+
+.core-history__badge-count {
+    min-width: 18px;
+    padding: 0 6px;
+    border-radius: 9px;
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+    color: #fff;
+    background: var(--ch-ink);
+}
+
+.core-history__badge-count[hidden] {
+    display: none;
+}
+
+/* „Filtry”: as wide as the card, over the list, in graphite – 1px under the line of fields */
+.core-history__panel {
+    position: absolute;
+    z-index: 50;
+    top: calc(100% + 1px);
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 36px;
+    padding: 20px 22px 14px;
+    border-radius: 8px;
+    color: #f0f0f1;
+    background: #1d2327;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .3);
+}
+
+.core-history__panel[hidden] {
+    display: none;
+}
+
+.core-history__row {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+}
+
+.core-history__label {
+    padding-top: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #f0f0f1;
+}
+
+.core-history__hint {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: #a7aaad;
+}
+
+.core-history .core-history__input {
+    width: 100%;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid #3c434a;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #f0f0f1;
+    background: #2c3338;
+    box-shadow: none;
+    color-scheme: dark;
+}
+
+.core-history .core-history__input::placeholder {
+    color: #8c8f94;
+}
+
+.core-history .core-history__input:focus {
+    border-color: #9ec25a;
+    box-shadow: 0 0 0 3px rgba(158, 194, 90, .25);
+    outline: none;
+}
+
+.core-history__dates {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #a7aaad;
+}
+
+.core-history .core-history__dates .core-history__input {
+    width: 150px;
+}
+
+/* the source's select under _Core's dropdown – kept for its value, out of sight */
+.core-history__panel select.is-enhanced {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* the choices (Użytkownicy, Role) and the source on graphite: the fields a shade lighter, their lists too */
+.core-history__panel .mk-core-set__choices,
+.core-history__panel .mk-core-set__dropdown {
+    min-width: 0;
+    width: 100%;
+}
+
+.mk-core-set .core-history__panel .mk-core-set__choices-toggle {
+    width: 100%;
+    border-color: #3c434a;
+    color: #f0f0f1;
+    background: #2c3338;
+}
+
+.mk-core-set .core-history__panel .mk-core-set__choices-toggle:hover {
+    border-color: #646970;
+    color: #fff;
+    background: #2c3338;
+}
+
+.mk-core-set .core-history__panel .mk-core-set__choices.is-open .mk-core-set__choices-toggle {
+    border-color: #9ec25a;
+    box-shadow: 0 0 0 3px rgba(158, 194, 90, .25);
+}
+
+.core-history__panel .mk-core-set__choices-count {
+    color: #a7aaad;
+}
+
+.mk-core-set .core-history__panel .mk-core-set__choices .mk-core-set__choices-list {
+    max-height: 260px;
+    overflow-y: auto;
+    background: #2c3338;
+}
+
+.mk-core-set .core-history__panel .mk-core-set__choices .mk-core-set__choice:hover,
+.mk-core-set .core-history__panel .mk-core-set__choices .mk-core-set__option.is-chosen,
+.mk-core-set .core-history__panel .mk-core-set__choices .mk-core-set__option:focus-visible {
+    background: #3c434a;
+}
+
+/* „Ukryj moje zdarzenia” – a box like the lists' */
+.mk-core-set .core-history__check {
+    display: inline-flex;
+    min-height: 0;
+    margin-top: 10px;
+    padding: 0;
+    color: #f0f0f1;
+}
+
+.mk-core-set .core-history__check:hover {
+    background: none;
+}
+
+.core-history__check .mk-core-set__choice-box {
+    border-color: #646970;
+    background-color: #2c3338;
+}
+
+/* Poziom: one of four */
+.core-history__seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-self: start;
+    overflow: hidden;
+    border: 1px solid #3c434a;
+    border-radius: 4px;
+    background: #2c3338;
+}
+
+.core-history__seg button {
+    padding: 8px 12px;
+    border: 0;
+    border-right: 1px solid #3c434a;
+    font-size: 12px;
+    color: #dcdcde;
+    background: none;
+    cursor: pointer;
+}
+
+.core-history__seg button:last-child {
+    border-right: 0;
+}
+
+.core-history__seg button:hover {
+    color: #fff;
+}
+
+.core-history__seg button.is-on {
+    font-weight: 600;
+    color: #fff;
+    background: #3c434a;
+    box-shadow: inset 0 -2px 0 #9ec25a;
+}
+
+.core-history__seg button:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px #9ec25a;
+}
+
+.core-history__panel-foot {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid #3c434a;
+}
+
+.core-history__panel-foot .core-history__hint {
+    margin: 0;
+}
+
+.core-history__clear {
+    padding: 0;
+    border: 0;
+    font-size: 12px;
+    color: #9ec25a;
+    text-decoration: underline;
+    background: none;
+    cursor: pointer;
+}
+
+.core-history__clear:hover {
+    color: #c9e28f;
+}
+
+/* ---- the chips ---- */
+
+.core-history__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 0 16px;
+    border-bottom: 1px solid #f0f0f1;
+}
+
+.core-history__chips:empty {
+    display: none;
+}
+
+.core-history__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid #dcdcde;
+    border-radius: 999px;
+    font-size: 12px;
+    color: #50575e;
+    background: #fff;
+    cursor: pointer;
+}
+
+.core-history__chip:hover {
+    border-color: #a7aaad;
+    color: var(--ch-ink);
+}
+
+.core-history__chip b {
+    font-weight: 600;
+    opacity: .7;
+}
+
+.core-history__chip.is-on {
+    border-color: var(--ch-ink);
+    color: #fff;
+    background: var(--ch-ink);
+}
+
+.core-history__chip:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
+}
+
+/* „Nowe zdarzenia: 3 – pokaż” (not on the first page) */
+.core-history__fresh {
+    display: block;
+    margin: 12px auto 0;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1e4620;
+    background: #edf7ee;
+    cursor: pointer;
+}
+
+.core-history__fresh[hidden] {
+    display: none;
+}
+
+/* ---- the events ---- */
+
+.core-history__empty {
+    margin: 0;
+    padding: 22px 0;
+    text-align: center;
+    color: var(--ch-hint);
+}
+
+.core-history__day {
+    margin: 18px 0 2px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: var(--ch-muted);
+}
+
+.core-history__event {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: start;
+    padding: 11px 0;
+    border-top: 1px dashed #e5e5e5;
+}
+
+.core-history__day + .core-history__event {
+    border-top: 0;
+}
+
+.core-history__event.is-new {
+    margin: 4px -12px;
+    padding-right: 12px;
+    padding-left: 12px;
+    border-top-color: transparent;
+    border-radius: 6px;
+    background: var(--ch-fresh);
+}
+
+/* a new one: slides in from above, a green flash fading to its tint */
+.core-history__event.is-new {
+    animation: core-history-in .45s cubic-bezier(.2, .8, .2, 1) both, core-history-flash 2.4s ease-out both;
+}
+
+.core-history__event.is-new .core-history__new {
+    animation: core-history-pulse 1.2s ease-in-out 3;
+}
+
+@keyframes core-history-in {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes core-history-flash {
+    0% { background-color: #d8eab4; }
+    100% { background-color: var(--ch-fresh); }
+}
+
+@keyframes core-history-pulse {
+    50% { transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .core-history__event.is-new,
+    .core-history__event.is-new .core-history__new {
+        animation: none;
+    }
+}
+
+.core-history__event.is-new + .core-history__event {
+    border-top-color: transparent;
+}
+
+/* the face: the photo over the initials (no photo – the initials stay), the event's sign at its corner */
+.core-history__avatar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: #fff;
+    background: #8c8f94;
+}
+
+.core-history__initials {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .02em;
+}
+
+.core-history__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.core-history__avatar--0 { background: linear-gradient(135deg, #94ab4c, #5d7a2a); }
+.core-history__avatar--1 { background: linear-gradient(135deg, #c47bb8, #8a4f80); }
+.core-history__avatar--2 { background: linear-gradient(135deg, #4f94d4, #2a5f99); }
+.core-history__avatar--3 { background: linear-gradient(135deg, #e0a35a, #b0702a); }
+.core-history__avatar--4 { background: linear-gradient(135deg, #5ab4a4, #2b7d70); }
+.core-history__avatar--5 { background: linear-gradient(135deg, #8f8fd8, #5555a8); }
+.core-history__avatar--cli { color: #fff; background: linear-gradient(135deg, #2c3338, #1d2327); }
+.core-history .core-history__avatar--cli .core-history__initials { font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+.core-history__avatar--none { color: var(--ch-muted); background: #dcdcde; }
+
+.core-history__type {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    background: #646970;
+}
+
+/* the sign in the middle of its circle – the dashicon's glyph centred in its own box */
+.core-history__type .dashicons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    font-size: 12px;
+    line-height: 1;
+}
+
+.core-history__type .dashicons::before {
+    line-height: 1;
+}
+
+.core-history__type--done { background: #2271b1; }
+.core-history__type--updated { background: #3c8b3c; }
+.core-history__type--changed { background: #dba617; }
+.core-history__type--removed { background: #d63638; }
+
+
+.core-history__body {
+    min-width: 0;
+}
+
+.core-history__what {
+    line-height: 1.45;
+    color: var(--ch-ink);
+}
+
+.core-history__sentence b {
+    font-weight: 600;
+}
+
+.core-history__pill,
+.core-history__new {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+    vertical-align: 1px;
+    color: #50575e;
+    background: #f0f0f1;
+}
+
+.core-history__event--error .core-history__pill,
+.core-history__event--login-failed .core-history__pill {
+    color: #b32d2e;
+    background: #fcf0f1;
+}
+
+.core-history__new {
+    color: #fff;
+    background: var(--ch-accent);
+}
+
+.core-history__when .core-history__new {
+    display: table;
+    margin: 0 0 4px auto;
+}
+
+.core-history__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--ch-hint);
+}
+
+.core-history__dot {
+    color: #c3c4c7;
+}
+
+.core-history__who {
+    color: var(--ch-muted);
+    font-weight: 600;
+}
+
+.core-history .core-history__ip {
+    padding: 0;
+    font-size: 12px;
+    color: var(--ch-hint);
+    background: none;
+}
+
+.core-history__source {
+    padding: 0 6px;
+    border-radius: 3px;
+    color: var(--ch-muted);
+    background: #f0f0f1;
+}
+
+/* „Szczegóły”, „co zmieniono”, „otwórz” – in _Core's green, as „Zarządzaj” in „Informacje o serwisie” */
+.core-history__link,
+.core-history__more {
+    padding: 0;
+    border: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ch-accent-dark);
+    text-decoration: none;
+    background: none;
+    cursor: pointer;
+}
+
+.core-history__link:hover,
+.core-history__link:focus,
+.core-history__more:hover,
+.core-history__more.is-open {
+    color: #3c8b3c;
+}
+
+.core-history__link:hover,
+.core-history__more:hover {
+    text-decoration: underline;
+}
+
+.core-history__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.core-history__more .dashicons {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+    transition: transform .15s;
+}
+
+.core-history__more.is-open .dashicons {
+    transform: rotate(180deg);
+}
+
+.core-history__drawer {
+    display: grid;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.core-history__drawer[hidden] {
+    display: none;
+}
+
+/* before / after */
+.core-history__table {
+    overflow: hidden;
+    border: 1px solid #ececec;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.core-history__tr {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+}
+
+.core-history__table--diff .core-history__tr {
+    grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.core-history__tr > span {
+    padding: 6px 10px;
+    border-top: 1px solid #f3f3f3;
+    overflow-wrap: anywhere;
+}
+
+.core-history__tr:first-child > span {
+    border-top: 0;
+}
+
+.core-history__tr--head > span {
+    font-weight: 600;
+    color: var(--ch-muted);
+    background: #f6f7f7;
+}
+
+.core-history__th {
+    color: var(--ch-muted);
+}
+
+.core-history__old {
+    color: #8a2424;
+    text-decoration: line-through;
+    background: #fcf0f1;
+}
+
+.core-history__newer {
+    color: #1e4620;
+    background: #edf7ee;
+}
+
+.core-history__none {
+    color: #a7aaad;
+}
+
+.core-history__when {
+    font-size: 12px;
+    text-align: right;
+    white-space: nowrap;
+    color: var(--ch-muted);
+}
+
+.core-history__when small {
+    display: block;
+    font-size: 11px;
+    color: #a7aaad;
+}
+
+/* ---- the pager: the range on the left, the pages on the right ---- */
+
+.core-history__pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f1;
+}
+
+.core-history__pager[hidden] {
+    display: none;
+}
+
+.core-history__range {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ch-muted);
+}
+
+.core-history__pages {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 6px;
+    background: #f0f0ea;
+}
+
+.core-history__page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 28px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ch-muted);
+    background: transparent;
+    cursor: pointer;
+}
+
+.core-history__page:not(:disabled):hover {
+    color: var(--ch-ink);
+}
+
+.core-history__page.is-current {
+    color: var(--ch-ink);
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 0 0 1px rgba(0, 0, 0, .03);
+}
+
+.core-history__page:disabled:not(.is-current) {
+    opacity: .35;
+    cursor: default;
+}
+
+.core-history__page:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
+}
+
+.core-history__page .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+}
+
+.core-history__pages.is-single {
+    opacity: .3;
+}
+
+.core-history__gap {
+    padding: 0 4px;
+    color: var(--ch-hint);
+}
+
+/* ---- the widget ---- */
+
+.core-history--widget {
+    container-type: inline-size;
+}
+
+/* a narrow widget (three columns of them): people left out, the events and warnings whole */
+@container (max-width: 560px) {
+    .core-history__stats .core-history__stat--people {
+        display: none;
+    }
+}
+
+.core-history--widget .core-history__hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+    gap: 20px;
+    align-items: stretch;
+}
+
+.core-history__sep {
+    background: rgba(255, 255, 255, .15);
+}
+
+.core-history__periods {
+    min-width: 0;
+}
+
+/* one line each, as „Serwis” + the domain – the headers of the widgets the same height */
+.core-history__stats {
+    display: flex;
+    gap: 12px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+/* a narrow column: the words cut short (…), the whole on hover – never a second line */
+.core-history__stats > span {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+    font-size: 12px;
+    color: rgba(255, 255, 255, .65);
+}
+
+.core-history__stats > span > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.core-history__stats b {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #fff;
+}
+
+.core-history__stats .core-history__stat--warn b {
+    color: #f2b8b5;
+}
+
+/* „ostrzeżenia” – a click shows only them */
+.core-history__stat-warnings {
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.core-history__stat-warnings:hover > span,
+.core-history__stat-warnings.is-on > span {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.core-history__stats .core-history__stat-warnings.is-on,
+.core-history__stats .core-history__stat-warnings.is-on > span,
+.core-history__stats .core-history__stat-warnings.is-on b {
+    color: #ff8a85;
+    text-decoration: none;
+}
+
+.core-history__stat-warnings.is-on::after {
+    content: "×";
+    margin-left: 4px;
+    font-size: 15px;
+    line-height: 1;
+    font-weight: 700;
+    color: #ff8a85;
+}
+
+.core-history__chip--problems,
+.core-history__chip--problems.is-on {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #fff;
+    background: #d63638;
+    border-color: #d63638;
+}
+
+.core-history__chip--problems .dashicons {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+}
+
+.core-history__stat-warnings:focus-visible {
+    outline: 2px solid #9ec25a;
+    outline-offset: 2px;
+}
+
+.core-history--widget .core-history__main {
+    padding: 0 20px 12px;
+}
+
+.core-history--widget .core-history__chips {
+    padding: 14px 0;
+}
+
+.core-history--widget .core-history__event {
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 9px 0;
+}
+
+.core-history--widget .core-history__list > .core-history__event:first-child {
+    border-top: 0;
+}
+
+/* the tint reaches past the list's edge – the text keeps its place (the widget's padding: 9px 0 would undo it) */
+.core-history--widget .core-history__event.is-new {
+    margin-top: 8px;
+    padding: 10px 12px;
+}
+
+.core-history--widget .core-history__avatar {
+    width: 38px;
+    height: 38px;
+}
+
+.core-history--widget .core-history__initials {
+    font-size: 13px;
+}
+
+/* ---- the widget: the kinds on the left, „Wszyscy ▾” on the right – the people on the list ---- */
+
+.core-history__bar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.core-history__bar .core-history__chips {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.core-history__person {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.core-history__person[hidden] {
+    display: none;
+}
+
+.core-history__person-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 200px;
+    height: 30px;
+    padding: 0 10px 0 8px;
+    border: 1px solid #dcdcde;
+    border-radius: 15px;
+    font: inherit;
+    font-size: 12px;
+    color: #3c434a;
+    background: #fff;
+    cursor: pointer;
+}
+
+.core-history__person-toggle:hover,
+.core-history__person.is-open .core-history__person-toggle {
+    border-color: #8c8f94;
+}
+
+.core-history__person.is-chosen .core-history__person-toggle {
+    color: #fff;
+    background: #1d2327;
+    border-color: #1d2327;
+}
+
+.core-history__person-toggle .dashicons {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+}
+
+.core-history__person-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.core-history .core-history__person-face {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+}
+
+.core-history .core-history__person-face .core-history__initials {
+    font-size: 8px;
+}
+
+/* graphite, like _Core's dropdowns */
+.core-history__person-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 30;
+    min-width: 230px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 6px;
+    border-radius: 8px;
+    background: #1d2327;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+}
+
+.core-history__person-list[hidden] {
+    display: none;
+}
+
+.core-history__person-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    color: #dcdcde;
+    background: transparent;
+    cursor: pointer;
+}
+
+.core-history__person-item:hover,
+.core-history__person-item:focus-visible {
+    color: #fff;
+    background: rgba(255, 255, 255, .08);
+    outline: 0;
+}
+
+.core-history__person-item.is-on {
+    color: #fff;
+    background: rgba(148, 171, 76, .3);
+}
+
+.core-history__person-item > .dashicons {
+    width: 20px;
+    height: 20px;
+    font-size: 18px;
+    line-height: 20px;
+    text-align: center;
+}
+
+.core-history__person-item .core-history__person-name {
+    flex: 1 1 auto;
+}
+
+.core-history__person-item b {
+    font-size: 11px;
+    font-weight: 600;
+    color: #a7aaad;
+}
+
+.core-history--widget .core-history__bar {
+    align-items: center;
+    padding: 14px 0;
+}
+
+.core-history--widget .core-history__bar .core-history__chips {
+    padding: 0;
+}
+
+.core-history--widget .core-history__bar {
+    border-bottom: 1px solid #f0f0f1;
+}
+
+.core-history--widget .core-history__bar .core-history__chips {
+    border-bottom: 0;
+}
