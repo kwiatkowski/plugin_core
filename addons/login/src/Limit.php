@@ -203,6 +203,7 @@ final class Limit
             'logins' => is_array($stats['logins'] ?? null) ? array_values($stats['logins']) : [],
             'seeded' => (int) ($stats['seeded'] ?? 0),
             'seededAll' => (int) ($stats['seededAll'] ?? 0),
+            'seededAgents' => (int) ($stats['seededAgents'] ?? 0),
         ];
     }
 
@@ -261,7 +262,7 @@ final class Limit
         global $wpdb;
 
         if ($stats['seededAll']) {
-            return $stats;
+            return self::seedAgents($stats);
         }
 
         $stats['seededAll'] = time();
@@ -300,10 +301,62 @@ final class Limit
         return $stats;
     }
 
+    /** the browsers weren't kept before – once, those of the listed attempts from Historia (when it's on) */
+    private static function seedAgents(array $stats): array
+    {
+        global $wpdb;
+
+        if ($stats['seededAgents']) {
+            return $stats;
+        }
+
+        $stats['seededAgents'] = time();
+        $times = array_map(static fn (array $entry): int => (int) $entry['t'], $stats['logins']);
+
+        if ($times && class_exists(\Core\Addons\History\Log::class)) {
+            $table = \Core\Addons\History\Log::table();
+
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) === $table) {
+                $rows = $wpdb->get_results($wpdb->prepare('SELECT action, time, data FROM ' . $table . " WHERE type = 'login' AND action IN ('login', 'login_failed', 'login_locked') AND time BETWEEN %d AND %d", min($times) - 5, max($times) + 5)) ?: [];
+                $kinds = ['login' => 'ok', 'login_failed' => 'fail', 'login_locked' => 'lock'];
+                $agents = [];
+
+                foreach ($rows as $row) {
+                    $data = json_decode((string) $row->data, true);
+
+                    if (is_array($data) && !empty($data['ua'])) {
+                        $agents[$kinds[$row->action] . '|' . $row->time] = (string) $data['ua'];
+                    }
+                }
+
+                foreach ($stats['logins'] as &$entry) {
+                    if (empty($entry['a'])) {
+                        // the same attempt – its kind, the same second or one off (Historia and the count apart)
+                        foreach ([0, -1, 1] as $off) {
+                            $found = $agents[($entry['k'] ?? 'ok') . '|' . ((int) $entry['t'] + $off)] ?? '';
+
+                            if ($found !== '') {
+                                $entry['a'] = $found;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                unset($entry);
+            }
+        }
+
+        update_option(self::STATS, $stats, false);
+
+        return $stats;
+    }
+
     /** an attempt to the widget's list, newest first */
     private static function remember(array $stats, string $login, string $kind): array
     {
-        array_unshift($stats['logins'], ['l' => $login, 'i' => self::ip(), 't' => time(), 'k' => $kind]);
+        $agent = substr(sanitize_text_field(wp_unslash((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))), 0, 300);
+        array_unshift($stats['logins'], ['l' => $login, 'i' => self::ip(), 't' => time(), 'k' => $kind, 'a' => $agent]);
         $stats['logins'] = array_slice($stats['logins'], 0, self::ATTEMPTS);
 
         return $stats;

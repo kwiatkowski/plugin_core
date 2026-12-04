@@ -582,34 +582,9 @@ final class Log
         return mb_strtoupper(mb_substr($words[0], 0, 1) . (isset($words[1]) ? mb_substr($words[1], 0, 1) : mb_substr($words[0], 1, 1)));
     }
 
-    /** „Windows · Chrome” from the browser's own words */
+    /** „Windows · Chrome” from the browser's own words (Support\UserAgent) – not recognised: its beginning */
     public static function client(string $agent): string
     {
-        if ($agent === '') {
-            return '';
-        }
-
-        $system = match (true) {
-            str_contains($agent, 'Windows') => 'Windows',
-            str_contains($agent, 'iPhone'), str_contains($agent, 'iPad') => 'iOS',
-            str_contains($agent, 'Android') => 'Android',
-            str_contains($agent, 'Mac OS') => 'macOS',
-            str_contains($agent, 'CrOS') => 'ChromeOS',
-            str_contains($agent, 'Linux') => 'Linux',
-            default => '',
-        };
-
-        $browser = match (true) {
-            str_contains($agent, 'Edg/') => 'Edge',
-            str_contains($agent, 'OPR/') => 'Opera',
-            str_contains($agent, 'Firefox/') => 'Firefox',
-            str_contains($agent, 'Chrome/') => 'Chrome',
-            str_contains($agent, 'Safari/') => 'Safari',
-            str_starts_with($agent, 'curl/') => 'curl',
-            str_starts_with($agent, 'WordPress/') => 'WordPress',
-            default => '',
-        };
-
-        return implode(' · ', array_filter([$system, $browser])) ?: mb_substr($agent, 0, 40);
+        return $agent === '' ? '' : (\Core\Support\UserAgent::label($agent) ?: mb_substr($agent, 0, 40));
     }
 }

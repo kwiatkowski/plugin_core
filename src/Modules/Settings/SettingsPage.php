@@ -856,7 +856,7 @@ final class SettingsPage implements Module
             'status' => count($urls) >= 2 ? __('działa', 'core') : __('wyłączony – ENV_URLS potrzebuje co najmniej dwóch środowisk', 'core'),
             'about' => [
                 __('Kolorowa plakietka w pasku administratora (PRODUCTION, STAGING, DEVELOPMENT) z menu: ten sam adres na innym środowisku, przejście strona ↔ panel, kopiowanie adresu środowiska.', 'core'),
-                __('[STAGING] / [DEVELOPMENT] w tytule karty i kropka na faviconie; skróty Alt+1/2/3 i Alt+0.', 'core'),
+                __('[STAGING] / [DEVELOPMENT] w tytule karty i kropka na faviconie; skróty Alt+1/2/3 i Alt+0, z Shiftem w nowej karcie.', 'core'),
                 __('Widzą go tylko administratorzy z ENV_SWITCHER_USERS.', 'core'),
             ],
             'settings' => [

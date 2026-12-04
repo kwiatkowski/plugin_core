@@ -731,28 +731,47 @@ p.core-logins__faint {
     }
 }
 
-/* a widget drawn again with something new (assets/js/dashboard.js) – a short green breath */
-.core-live-updated .core-info__header {
-    animation: core-live 1.6s ease-out;
+/* asked again (assets/js/dashboard.js, „Historia”): a small ring in the widget's title bar, next to its name */
+.postbox.core-fetching .postbox-header .hndle {
+    justify-content: flex-start;
+    gap: 10px;
 }
 
-@keyframes core-live {
-    0% { box-shadow: inset 0 0 0 999px rgba(148, 171, 76, .35); }
-    100% { box-shadow: inset 0 0 0 999px rgba(148, 171, 76, 0); }
+.postbox.core-fetching .postbox-header .hndle::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border: 2px solid rgba(255, 255, 255, .22);
+    border-top-color: #94ab4c;
+    border-radius: 50%;
+    animation: core-info-spin .7s linear infinite;
+}
+
+/* what changed since the last look – lit for a moment, as a new event in „Historia” */
+.core-live-changed {
+    border-radius: 6px;
+    animation: core-live-flash 2.4s ease-out;
+}
+
+@keyframes core-live-flash {
+    0% {
+        background-color: rgba(148, 171, 76, .3);
+        box-shadow: 0 0 0 4px rgba(148, 171, 76, .3);
+    }
+
+    100% {
+        background-color: rgba(148, 171, 76, 0);
+        box-shadow: 0 0 0 4px rgba(148, 171, 76, 0);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .core-live-updated .core-info__header {
+    .core-live-changed {
         animation: none;
     }
 }
 
-/* asked again (assets/js/dashboard.js): the body fades, a ring in its middle – the same as „Historia”'s list */
-.core-info:not(.core-history) {
-    position: relative;
-}
-
-.core-info:not(.core-history).is-loading > :not(.core-info__header),
 .core-logins__attempts.is-loading > * {
     opacity: .35;
     transition: opacity .15s;
@@ -768,14 +787,19 @@ p.core-logins__faint {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin: 10px 0 6px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #f0f0f1;
 }
 
-.core-info:not(.core-history).is-loading::after,
+/* the rows as „Historia”'s in its widget: the same air between them */
+.core-logins__attempts .core-logins__item {
+    padding: 9px 0;
+}
+
 .core-logins__attempts.is-loading::after {
     content: "";
     position: absolute;
-    top: calc(50% + 36px);
+    top: 50%;
     left: 50%;
     width: 28px;
     height: 28px;
@@ -786,17 +810,27 @@ p.core-logins__faint {
     animation: core-info-spin .7s linear infinite;
 }
 
-.core-logins__attempts.is-loading::after {
-    top: 50%;
-}
-
 @keyframes core-info-spin {
     to { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .core-info:not(.core-history).is-loading::after,
-    .core-logins__attempts.is-loading::after {
+    .core-logins__attempts.is-loading::after,
+    .postbox.core-fetching .postbox-header .hndle::after {
         animation-duration: 2s;
+    }
+}
+
+/* Kokpit up to 1920 px (Full HD): three columns – WordPress makes four above 1800 px (its plain 25 %, or columns-4),
+   the widgets get too narrow; wider screens keep the four. The fourth column only while it holds something (a widget
+   put there before) – then it goes under the others. One or two columns chosen in Opcje ekranu stay as chosen. */
+@media only screen and (min-width: 1801px) and (max-width: 1920px) {
+    #wpbody-content #dashboard-widgets .postbox-container,
+    #wpbody-content #dashboard-widgets.columns-4 .postbox-container {
+        width: 33.333%;
+    }
+
+    #wpbody-content #dashboard-widgets #postbox-container-4:not(:has(.postbox)) {
+        display: none;
     }
 }

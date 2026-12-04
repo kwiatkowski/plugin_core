@@ -172,6 +172,11 @@
                 }
             });
 
+            // the ring in the widget's title bar (assets/js/dashboard.js)
+            var ring = window.coreFetching || function () {};
+
+            ring(box, true);
+
             return fetch(config.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
                 .then(function (response) { return response.json(); })
                 .then(function (json) {
@@ -180,7 +185,8 @@
                     }
 
                     return json.data;
-                });
+                })
+                .finally(function () { ring(box, false); });
         }
 
         // a click (a page, a chip, a filter): the loader stays at least this long – it shows something happened
@@ -191,7 +197,10 @@
             var before = last;
             var started = Date.now();
 
-            box.classList.add('is-loading');
+            // the new ones coming in by themselves: only the ring in the title bar; the user's own: the list's loader
+            if (!mark) {
+                box.classList.add('is-loading');
+            }
 
             return query({ stats: widget ? 1 : 0 }).then(function (data) {
                 // the new ones coming in by themselves – at once; the user's own – after the loader's moment

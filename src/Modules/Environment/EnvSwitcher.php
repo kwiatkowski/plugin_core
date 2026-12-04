@@ -12,7 +12,8 @@ use Core\Contracts\Module;
  * between the page and its editor. The tab title gets [STAGING] / [DEVELOPMENT] and the favicon a dot in the colour, so tabs
  * of different environments can't be mixed up. Each environment's address has a copy button next to it.
  *
- * Shortcuts (not while typing): Alt+1 production, Alt+2 staging, Alt+3 development, Alt+0 page ↔ panel.
+ * Shortcuts (not while typing): Alt+1 production, Alt+2 staging, Alt+3 development, Alt+0 page ↔ panel; with Shift
+ * (Alt+Shift+1 …) the same in a new tab.
  *
  * Off until the environments are listed – constant or environment variable (in Bedrock .env), any order:
  *
@@ -557,14 +558,15 @@ final class EnvSwitcher implements Module
         image.src = source;
     }
 
-    // Alt+1/2/3 – production/staging/development, Alt+0 – page ↔ panel (not while typing in a field)
+    // Alt+1/2/3 – production/staging/development, Alt+0 – page ↔ panel (not while typing in a field);
+    // Alt+Shift+… – the same in a new tab, this one stays
     function keys(event) {
         if (event.key === 'Escape' && document.querySelector('#core-env-go.is-info.is-on')) {
             uncover();
             return;
         }
 
-        if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+        if (!event.altKey || event.ctrlKey || event.metaKey) {
             return;
         }
 
@@ -573,27 +575,38 @@ final class EnvSwitcher implements Module
             return;
         }
 
-        if (!/^[0-3]$/.test(event.key)) {
+        // the digit key itself – with Shift event.key is „!”, „@”…
+        var digit = (/^Digit([0-3])$/.exec(event.code || '') || [])[1] || (/^[0-3]$/.test(event.key) ? event.key : '');
+
+        if (!digit) {
             return;
         }
 
+        var tab = event.shiftKey;
+
         event.preventDefault();
 
-        if (event.key === '0') {
+        if (digit === '0') {
             var toggle = document.querySelector('#wp-admin-bar-core-env-toggle > a');
 
             if (toggle && toggle.href) {
-                go(toggle.href, { text: toggle.textContent.replace(/Alt\+0/, '').replace('⇄', '').trim() + '…' }, null);
+                if (tab) {
+                    window.open(toggle.href, '_blank');
+                } else {
+                    go(toggle.href, { text: toggle.textContent.replace(/Alt\+0/, '').replace('⇄', '').trim() + '…' }, null);
+                }
             }
 
             return;
         }
 
-        var env = envs[event.key];
-        var item = document.querySelector('#wpadminbar .core-env-key-' + event.key);
+        var env = envs[digit];
+        var item = document.querySelector('#wpadminbar .core-env-key-' + digit);
         var link = item ? item.querySelector('a.ab-item') : null;
 
-        if (link && link.href) {
+        if (link && link.href && tab) {
+            window.open(now(link.href), '_blank');
+        } else if (link && link.href) {
             go(now(link.href), { badge: env.label }, env.color);
         } else if (item) {
             info('Jesteś już na ', env.label, '', env.color);

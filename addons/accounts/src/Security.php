@@ -264,10 +264,14 @@ final class Security
         exit;
     }
 
-    /** a login over the limit of sessions: the oldest ones end – the one just made stays */
+    /**
+     * a login over the limit of sessions: the oldest ones end – the one just made stays. Administrators: their own
+     * limit (2 by default), the other accounts theirs (1 – a login elsewhere logs out the earlier device).
+     */
     public function limitSessions(string $login, \WP_User $user): void
     {
-        $limit = max(0, (int) Settings::get($this->accounts, 'max_sessions'));
+        $key = user_can($user, 'manage_options') ? 'max_sessions' : 'max_sessions_others';
+        $limit = max(0, (int) Settings::get($this->accounts, $key));
         $stored = get_user_meta($user->ID, 'session_tokens', true);
 
         if ($limit < 1 || !is_array($stored) || count($stored) <= $limit) {
@@ -711,27 +715,11 @@ final class Security
         return $list;
     }
 
-    /** „Chrome · Windows” from a user agent – enough to tell the devices apart */
+    /** „Windows · Chrome” from a user agent (Support\UserAgent) – enough to tell the devices apart */
     public static function device(string $agent): string
     {
-        $browser = match (true) {
-            str_contains($agent, 'Edg/') => 'Edge',
-            str_contains($agent, 'OPR/') || str_contains($agent, 'Opera') => 'Opera',
-            str_contains($agent, 'Firefox/') => 'Firefox',
-            str_contains($agent, 'Chrome/') => 'Chrome',
-            str_contains($agent, 'Safari/') => 'Safari',
-            str_contains($agent, 'curl') || str_contains($agent, 'WP-CLI') || str_contains($agent, 'WP CLI') => 'WP-CLI',
-            default => $agent === '' ? __('nieznane urządzenie', 'core') : __('przeglądarka', 'core'),
-        };
-        $system = match (true) {
-            str_contains($agent, 'iPhone') => 'iPhone',
-            str_contains($agent, 'iPad') => 'iPad',
-            str_contains($agent, 'Android') => 'Android',
-            str_contains($agent, 'Windows') => 'Windows',
-            str_contains($agent, 'Mac OS') => 'macOS',
-            str_contains($agent, 'Linux') => 'Linux',
-            default => '',
-        };
+        [$system, $browser] = \Core\Support\UserAgent::parts($agent);
+        $browser = $browser ?: ($agent === '' ? __('nieznane urządzenie', 'core') : __('przeglądarka', 'core'));
 
         return $system !== '' ? $system . ' · ' . $browser : $browser;
     }

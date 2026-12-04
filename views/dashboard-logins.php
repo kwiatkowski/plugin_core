@@ -120,10 +120,6 @@ $until = static function (int $time) use ($now): string {
 
         <!-- a page asked: only this part reloads (dashboard.js) -->
         <div class="core-info__section core-logins__attempts" data-core-part="attempts">
-            <div class="core-info__section-head">
-                <span class="core-info__heading"><?php esc_html_e('Ostatnie logowania', 'core'); ?></span>
-            </div>
-
             <?php if ($counts['all']): ?>
                 <!-- the chips as in „Historia” (assets/css/chips.css) – dashboard.js asks for the list -->
                 <div class="core-logins__chips" role="tablist" aria-label="<?php esc_attr_e('Rodzaj logowań', 'core'); ?>">
@@ -153,6 +149,7 @@ $until = static function (int $time) use ($now): string {
                             $kind !== 'ok' ? $what : '',
                             $user && $user->display_name !== $user->user_login ? $user->user_login : '',
                             (string) $entry['i'],
+                            \Core\Support\UserAgent::label((string) ($entry['a'] ?? '')),
                         ]);
                         ?>
                         <li class="core-logins__item core-logins__item--attempt core-logins__item--<?php echo esc_attr($kind); ?>">

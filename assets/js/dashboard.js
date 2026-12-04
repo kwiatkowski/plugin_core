@@ -1,35 +1,141 @@
 /* _Core – the dashboard: „Informacje o serwisie” and „Próby logowania” asked again every 30 s (while the tab is in
-   sight, and at once when it comes back); a changed one is swapped in place, its opened „Pokaż wszystkie” kept open.
-   „Historia” keeps itself fresh (addons/history/assets/history.js). */
+   sight, and at once when it comes back). Quietly: a small ring in the widget's title bar while asking, and of what came
+   back only what changed is put in – those elements light up for a moment, as the new events in „Historia”.
+   A page or a chip of „Próby logowania” (the user's own click) – the loader on that list.
+   „Historia” keeps itself fresh (addons/history/assets/history.js), with the same ring (window.coreFetching). */
 (function () {
     var config = window.coreDashboard;
+
+    // the ring in the title bar of the widget the element is in – asked by this script and by „Historia”
+    var pending = new WeakMap();
+    var RING_MIN = 400;
+
+    function fetching(element, on) {
+        var box = element && element.closest ? element.closest('.postbox') : null;
+
+        if (!box) {
+            return;
+        }
+
+        var state = pending.get(box) || { count: 0, since: 0, timer: null };
+
+        if (on) {
+            clearTimeout(state.timer);
+            state.since = state.count ? state.since : Date.now();
+            state.count++;
+            box.classList.add('core-fetching');
+        } else {
+            state.count = Math.max(0, state.count - 1);
+
+            if (!state.count) {
+                // seen at least for a moment – a quick answer doesn't just blink
+                state.timer = setTimeout(function () {
+                    if (!state.count) {
+                        box.classList.remove('core-fetching');
+                    }
+                }, Math.max(0, RING_MIN - (Date.now() - state.since)));
+            }
+        }
+
+        pending.set(box, state);
+    }
+
+    window.coreFetching = fetching;
 
     if (!config || !window.fetch) {
         return;
     }
 
-    var last = {};
-    // the page of „Próby logowania”'s list – the refresh keeps it
+    // the page of „Próby logowania”'s list and its filter (Wszystkie / Udane / Nieudane) – the refresh keeps them
     var page = {};
-    // its filter (Wszystkie / Udane / Nieudane)
     var kind = {};
-    // the loader stays at least this long – like „Historia”'s, it shows the widget was asked again
+    // the list's loader (a click) stays at least this long – like „Historia”'s
     var LOADER_MIN = 400;
+    // what lights up when something in it changed – the smallest whole thing, not a single number
+    var UNITS = '.core-package, .core-info__row, .core-addon, .core-logins__item, .core-logins__period, .core-logins__day, .core-info__note, .core-info__site, .core-info__env';
 
     function busy(inside, on, part) {
-        var root = part ? inside.querySelector('[data-core-part="' + part + '"]') : inside.querySelector('.core-info');
+        var root = inside.querySelector('[data-core-part="' + part + '"]');
 
         if (root) {
             root.classList.toggle('is-loading', on);
         }
     }
 
-    function normal(html) {
-        // the nonces don't count as a change
-        return html.replace(/name="_wpnonce" value="[^"]*"/g, '');
+    // the new markup into the old, node by node: only what differs is changed, the rest stays as it is (an opened
+    // <details>, a focused button); the changed ones collected to light up
+    function sync(old, fresh, changed) {
+        if (old.isEqualNode(fresh)) {
+            return;
+        }
+
+        if (old.nodeType === 3 && fresh.nodeType === 3) {
+            old.textContent = fresh.textContent;
+            changed.push(old.parentNode);
+            return;
+        }
+
+        var same = old.nodeType === 1 && fresh.nodeType === 1 && old.tagName === fresh.tagName && old.childNodes.length === fresh.childNodes.length;
+
+        if (!same) {
+            var parent = old.parentNode;
+            var node = fresh.cloneNode(true);
+
+            parent.replaceChild(node, old);
+            changed.push(node.nodeType === 1 ? node : parent);
+            return;
+        }
+
+        // the attributes: a class, a style (the chart's bars), a value
+        var differs = false;
+
+        Array.prototype.forEach.call(fresh.attributes, function (attribute) {
+            if (old.getAttribute(attribute.name) !== attribute.value) {
+                old.setAttribute(attribute.name, attribute.value);
+                differs = true;
+            }
+        });
+        Array.prototype.slice.call(old.attributes).forEach(function (attribute) {
+            if (!fresh.hasAttribute(attribute.name) && attribute.name !== 'open') {
+                old.removeAttribute(attribute.name);
+                differs = true;
+            }
+        });
+
+        if (differs) {
+            changed.push(old);
+        }
+
+        for (var i = 0; i < fresh.childNodes.length; i++) {
+            sync(old.childNodes[i], fresh.childNodes[i], changed);
+        }
     }
 
-    // part: only that one ([data-core-part]) gets the loader and is swapped – a page of a list, the rest is the same
+    function light(changed) {
+        var seen = [];
+
+        changed.forEach(function (node) {
+            if (!node || node.nodeType !== 1 || node.closest('form') && node.matches('input')) {
+                return;
+            }
+
+            var unit = node.closest(UNITS) || node;
+
+            if (seen.indexOf(unit) !== -1 || seen.some(function (other) { return other.contains(unit); })) {
+                return;
+            }
+
+            seen.push(unit);
+        });
+
+        seen.forEach(function (unit) {
+            unit.classList.remove('core-live-changed');
+            void unit.offsetWidth;
+            unit.classList.add('core-live-changed');
+        });
+    }
+
+    // part: a click on a page or a chip – that part gets the loader and is swapped whole; without – the quiet refresh
     function refresh(key, part) {
         var inside = document.querySelector('#' + config.widgets[key] + ' .inside');
 
@@ -47,63 +153,71 @@
 
         var started = Date.now();
 
-        busy(inside, true, part);
+        fetching(inside, true);
+
+        if (part) {
+            busy(inside, true, part);
+        }
 
         fetch(config.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
             .then(function (response) { return response.json(); })
             .then(function (json) {
                 return new Promise(function (resolve) {
-                    setTimeout(function () { resolve(json); }, Math.max(0, LOADER_MIN - (Date.now() - started)));
+                    setTimeout(function () { resolve(json); }, part ? Math.max(0, LOADER_MIN - (Date.now() - started)) : 0);
                 });
             })
             .then(function (json) {
-                busy(inside, false, part);
+                if (part) {
+                    busy(inside, false, part);
+                }
 
                 if (!json || !json.success) {
                     return;
                 }
 
-                var html = json.data.html;
+                var holder = document.createElement('div');
+
+                holder.innerHTML = json.data.html;
 
                 if (part) {
                     var old = inside.querySelector('[data-core-part="' + part + '"]');
-                    var holder = document.createElement('div');
-
-                    holder.innerHTML = html;
-
                     var fresh = holder.querySelector('[data-core-part="' + part + '"]');
 
                     if (old && fresh) {
                         old.replaceWith(fresh);
-                        last[key] = normal(inside.innerHTML);
-
                         return;
                     }
                 }
 
-                var before = last[key] !== undefined ? last[key] : normal(inside.innerHTML);
+                var root = inside.querySelector('.core-info');
+                var next = holder.querySelector('.core-info');
 
-                last[key] = normal(html);
-
-                if (last[key] === before || normal(inside.innerHTML) === last[key]) {
+                if (!root || !next) {
+                    inside.innerHTML = json.data.html;
                     return;
                 }
 
-                // what was opened stays open
-                var opened = Array.prototype.map.call(inside.querySelectorAll('details'), function (node) { return node.open; });
+                // the nonces don't count as a change
+                Array.prototype.forEach.call(next.querySelectorAll('input[name="_wpnonce"]'), function (input) {
+                    var mine = root.querySelector('input[name="_wpnonce"]');
 
-                inside.innerHTML = html;
-                Array.prototype.forEach.call(inside.querySelectorAll('details'), function (node, i) {
-                    if (opened[i]) {
-                        node.open = true;
+                    if (mine) {
+                        input.value = mine.value;
+                        input.setAttribute('value', mine.getAttribute('value'));
                     }
                 });
 
-                inside.classList.remove('core-live-updated');
-                void inside.offsetWidth;
-                inside.classList.add('core-live-updated');
+                var changed = [];
+
+                sync(root, next, changed);
+                light(changed);
             })
-            .catch(function () { busy(inside, false, part); });
+            .catch(function () {
+                if (part) {
+                    busy(inside, false, part);
+                }
+            })
+            .finally(function () { fetching(inside, false); });
     }
 
     function all() {
@@ -111,10 +225,10 @@
             return;
         }
 
-        Object.keys(config.widgets).forEach(refresh);
+        Object.keys(config.widgets).forEach(function (key) { refresh(key); });
     }
 
-    // the pager – the page asked at once, with the loader
+    // the pager and the chips – asked at once, with the list's loader
     document.addEventListener('click', function (event) {
         var button = event.target.closest ? event.target.closest('[data-core-page], [data-core-kind]') : null;
 
@@ -136,7 +250,7 @@
 
                 var part = button.closest('[data-core-part]');
 
-                refresh(key, part ? part.getAttribute('data-core-part') : null);
+                refresh(key, part ? part.getAttribute('data-core-part') : 'attempts');
             }
         });
     });
