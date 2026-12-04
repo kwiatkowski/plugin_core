@@ -112,7 +112,7 @@ $columns = [
     </div>
 
     <!-- 15 a page – the pager always (one page: its arrows off) -->
-    <nav class="core-accounts__pager" aria-label="<?php esc_attr_e('Strony listy kont', 'core'); ?>" hidden></nav>
+    <nav class="core-accounts__pager core-pager" aria-label="<?php esc_attr_e('Strony listy kont', 'core'); ?>" hidden></nav>
 
     <script type="application/json" id="core-accounts-data"><?php echo wp_json_encode($rows, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?></script>
 </section>

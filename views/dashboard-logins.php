@@ -4,13 +4,17 @@
  * Everybody: today's numbers and the 7 days; administrators also the addresses, „Odblokuj” and the settings.
  *
  * @var array{since: int, fails: int, lockouts: int, days: array} $stats
- * @var array<string, array{f: int, t: int, l: int, u: int, n: int, long: bool, who: string[]}> $recent – shown: all the locked, at least 5
- * @var array<string, array> $hidden – the rest of the last day, under „Pokaż wszystkie”
- * @var array<string, array> $locked
+ * @var array<string, array{f: int, t: int, l: int, u: int, n: int, long: bool, who: string[]}> $locked – the locked addresses
  * @var array{0: int, 1: int} $today – failures, of them on existing accounts
  * @var list<array{label: string, ok: int, count: int}> $days – successful and failed
  * @var array{today: array{0: int, 1: int, 2: int}, week: array{0: int, 1: int, 2: int}} $periods – successful, failed, lockouts
- * @var list<array{l: string, i: string, t: int}> $logins – the latest successful ones (administrators)
+ * @var list<array{l: string, i: string, t: int, k?: string}> $logins – a page of the attempts, successful and failed (administrators)
+ * @var int $page
+ * @var int $pages
+ * @var int $total – all the attempts kept
+ * @var int $per – a page
+ * @var string $filter – the filter: all, ok, fail
+ * @var array{all: int, ok: int, fail: int} $counts
  * @var bool $admin
  * @var string $settings
  * @var \Core\Addons\Login\Limit $limit
@@ -88,92 +92,116 @@ $until = static function (int $time) use ($now): string {
     </div>
 
     <?php if ($admin): ?>
-        <div class="core-info__section">
+        <?php if ($locked): ?>
+            <div class="core-info__section">
+                <div class="core-info__section-head">
+                    <span class="core-info__heading"><?php esc_html_e('Zablokowane adresy', 'core'); ?></span>
+                </div>
+
+                <ul class="core-logins__list">
+                    <?php foreach ($locked as $ip => $entry): ?>
+                        <li class="core-logins__item">
+                            <span class="core-logins__who">
+                                <code><?php echo esc_html((string) $ip); ?></code>
+                                <span class="core-logins__faint"><?php echo esc_html(implode(' · ', array_filter([implode(', ', (array) $entry['who']), !empty($entry['long']) ? __('długa blokada', 'core') : ''])) ?: '—'); ?></span>
+                            </span>
+                            <span class="core-info__pill core-info__pill--off"><?php echo esc_html($until((int) $entry['u'])); ?></span>
+                            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="core-logins__unlock">
+                                <input type="hidden" name="action" value="core_login_unlock">
+                                <input type="hidden" name="ip" value="<?php echo esc_attr((string) $ip); ?>">
+                                <?php wp_nonce_field('core_login_unlock'); ?>
+                                <button type="submit" class="core-info__button"><?php esc_html_e('Odblokuj', 'core'); ?></button>
+                            </form>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        <?php endif; ?>
+
+        <!-- a page asked: only this part reloads (dashboard.js) -->
+        <div class="core-info__section core-logins__attempts" data-core-part="attempts">
             <div class="core-info__section-head">
                 <span class="core-info__heading"><?php esc_html_e('Ostatnie logowania', 'core'); ?></span>
             </div>
 
+            <?php if ($counts['all']): ?>
+                <!-- the chips as in „Historia” (assets/css/chips.css) – dashboard.js asks for the list -->
+                <div class="core-logins__chips" role="tablist" aria-label="<?php esc_attr_e('Rodzaj logowań', 'core'); ?>">
+                    <?php foreach (['all' => __('Wszystkie', 'core'), 'ok' => __('Udane', 'core'), 'fail' => __('Nieudane', 'core')] as $value => $label): ?>
+                        <button type="button" class="core-chip<?php echo $filter === $value ? ' is-on' : ''; ?>" role="tab" aria-selected="<?php echo $filter === $value ? 'true' : 'false'; ?>" data-core-kind="<?php echo esc_attr($value); ?>">
+                            <?php echo esc_html($label); ?> <b><?php echo esc_html(number_format_i18n($counts[$value])); ?></b>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
             <?php if (!$logins): ?>
-                <p class="core-logins__faint"><?php esc_html_e('Jeszcze nikt się nie zalogował.', 'core'); ?></p>
+                <p class="core-logins__faint"><?php echo esc_html($counts['all'] ? __('Brak takich logowań.', 'core') : __('Jeszcze nikt się nie logował.', 'core')); ?></p>
             <?php else: ?>
                 <ul class="core-logins__list">
                     <?php foreach ($logins as $entry):
-                        $user = get_user_by('login', (string) $entry['l']);
+                        $kind = in_array($entry['k'] ?? 'ok', ['ok', 'fail', 'lock'], true) ? ($entry['k'] ?? 'ok') : 'ok';
+                        $login = (string) $entry['l'];
+                        $user = $login === '' ? false : (get_user_by('login', $login) ?: (is_email($login) ? get_user_by('email', $login) : false));
+                        $name = $user ? $user->display_name : ($login !== '' ? $login : ($kind === 'lock' ? __('Blokada adresu', 'core') : '—'));
+                        $what = [
+                            'ok' => __('zalogowano', 'core'),
+                            'fail' => $user ? __('nieudane – złe hasło', 'core') : __('nieudane – nie ma takiego konta', 'core'),
+                            'lock' => __('zablokowano adres', 'core'),
+                        ][$kind];
+                        $details = array_filter([
+                            $kind !== 'ok' ? $what : '',
+                            $user && $user->display_name !== $user->user_login ? $user->user_login : '',
+                            (string) $entry['i'],
+                        ]);
                         ?>
-                        <li class="core-logins__item core-logins__item--ok">
-                            <span class="core-logins__face"><?php echo $user ? get_avatar($user, 28, 'mystery', '') : ''; ?></span>
+                        <li class="core-logins__item core-logins__item--attempt core-logins__item--<?php echo esc_attr($kind); ?>">
+                            <span class="core-logins__face" title="<?php echo esc_attr($what); ?>">
+                                <?php echo $user ? get_avatar($user, 28, 'mystery', '') : '<span class="core-logins__blank dashicons dashicons-admin-users" aria-hidden="true"></span>'; ?>
+                                <span class="core-logins__badge dashicons dashicons-admin-network" aria-hidden="true"></span>
+                            </span>
                             <span class="core-logins__who">
-                                <b><?php echo esc_html($user ? $user->display_name : (string) $entry['l']); ?></b>
-                                <span class="core-logins__faint"><?php echo esc_html(implode(' · ', array_filter([$user && $user->display_name !== $user->user_login ? $user->user_login : '', (string) $entry['i']]))); ?></span>
+                                <b><?php echo esc_html($name); ?></b>
+                                <span class="core-logins__faint"><?php echo esc_html(implode(' · ', $details)); ?></span>
                             </span>
                             <span class="core-logins__time"><?php echo esc_html($when((int) $entry['t'])); ?></span>
                         </li>
                     <?php endforeach; ?>
                 </ul>
-            <?php endif; ?>
-        </div>
 
-        <div class="core-info__section">
-            <div class="core-info__section-head">
-                <span class="core-info__heading"><?php esc_html_e('Nieudane – zablokowane i ostatnie', 'core'); ?></span>
-                <?php if ($recent): ?>
-                    <span class="core-logins__faint"><?php
-                        $total = count($recent) + count($hidden);
-                        /* translators: %s: number of addresses */
-                        echo esc_html(sprintf($total === 1 ? __('%s adres z ostatniej doby', 'core') : __('adresów z ostatniej doby: %s', 'core'), number_format_i18n($total)));
-                    ?></span>
-                <?php endif; ?>
-            </div>
+                <?php
+                // the pager as in „Historia” (assets/css/pager.css): 1–10 z 23, ‹ 1 … 4 5 6 … 12 › – dashboard.js asks for the page
+                $shown = array_values(array_filter(range(1, $pages), static fn (int $n): bool => $n === 1 || $n === $pages || abs($n - $page) <= 1));
+                $go = static function (int $target, string $content, string $label = '', bool $current = false) use ($pages): void {
+                    printf(
+                        '<button type="button" class="core-pager__page%1$s" data-core-page="%2$d"%3$s%4$s%5$s>%6$s</button>',
+                        $current ? ' is-current' : '',
+                        $target,
+                        $label !== '' ? ' title="' . esc_attr($label) . '" aria-label="' . esc_attr($label) . '"' : '',
+                        $current ? ' aria-current="page"' : '',
+                        $current || $target < 1 || $target > $pages ? ' disabled' : '',
+                        $content
+                    );
+                };
+                ?>
+                <nav class="core-pager core-logins__pager" aria-label="<?php esc_attr_e('Strony logowań', 'core'); ?>">
+                    <span class="core-pager__range"><?php echo esc_html(sprintf('%s–%s %s %s', number_format_i18n(($page - 1) * $per + 1), number_format_i18n(min($total, $page * $per)), __('z', 'core'), number_format_i18n($total))); ?></span>
+                    <span class="core-pager__pages<?php echo $pages <= 1 ? ' is-single' : ''; ?>">
+                        <?php
+                        $go($page - 1, '<span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>', __('Poprzednia strona', 'core'));
 
-            <?php if (!$recent): ?>
-                <p class="core-logins__faint"><?php esc_html_e('Brak nieudanych prób z ostatniej doby.', 'core'); ?></p>
-            <?php else: ?>
-                <?php $list = static function (array $rows) use ($now, $limit, $until): void { ?>
-                    <?php foreach ($rows as $ip => $entry):
-                        $isLocked = (int) $entry['u'] > $now;
-                        $who = implode(', ', (array) $entry['who']);
-                        $details = array_filter([
-                            $who,
-                            $isLocked && !empty($entry['long']) ? __('długa blokada', 'core') : '',
-                        ]);
+                        foreach ($shown as $i => $n) {
+                            if ($i && $n - $shown[$i - 1] > 1) {
+                                echo '<span class="core-pager__gap">…</span>';
+                            }
+
+                            $go($n, esc_html(number_format_i18n($n)), '', $n === $page);
+                        }
+
+                        $go($page + 1, '<span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span>', __('Następna strona', 'core'));
                         ?>
-                        <li class="core-logins__item">
-                            <span class="core-logins__who">
-                                <code><?php echo esc_html((string) $ip); ?></code>
-                                <span class="core-logins__faint"><?php echo esc_html(implode(' · ', $details) ?: '—'); ?></span>
-                            </span>
-
-                            <?php if ($limit->isTrusted((string) $ip)): ?>
-                                <span class="core-info__pill core-info__pill--on"><?php esc_html_e('zaufany', 'core'); ?></span>
-                            <?php elseif ($isLocked): ?>
-                                <span class="core-info__pill core-info__pill--off"><?php echo esc_html($until((int) $entry['u'])); ?></span>
-                            <?php else: ?>
-                                <span class="core-info__pill"><?php echo esc_html(sprintf(__('%1$d z %2$d', 'core'), (int) $entry['f'], $limit->retries())); ?></span>
-                            <?php endif; ?>
-
-                            <?php if ($isLocked): ?>
-                                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="core-logins__unlock">
-                                    <input type="hidden" name="action" value="core_login_unlock">
-                                    <input type="hidden" name="ip" value="<?php echo esc_attr((string) $ip); ?>">
-                                    <?php wp_nonce_field('core_login_unlock'); ?>
-                                    <button type="submit" class="core-info__button"><?php esc_html_e('Odblokuj', 'core'); ?></button>
-                                </form>
-                            <?php else: ?>
-                                <span></span>
-                            <?php endif; ?>
-                        </li>
-                    <?php endforeach; ?>
-                <?php }; ?>
-
-                <ul class="core-logins__list"><?php $list($recent); ?></ul>
-
-                <?php if ($hidden): ?>
-                    <!-- the rest – opened in place -->
-                    <details class="core-logins__more">
-                        <summary><?php /* translators: %s: number */ echo esc_html(sprintf(__('Pokaż wszystkie (%s)', 'core'), number_format_i18n(count($recent) + count($hidden)))); ?></summary>
-                        <ul class="core-logins__list"><?php $list($hidden); ?></ul>
-                    </details>
-                <?php endif; ?>
+                    </span>
+                </nav>
             <?php endif; ?>
         </div>
     <?php endif; ?>

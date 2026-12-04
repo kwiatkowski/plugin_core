@@ -36,6 +36,12 @@ final class Limit
     /** lockouts this long apart lead to the longer one */
     private const LOCKOUTS_WITHIN = DAY_IN_SECONDS;
 
+    /** the attempts kept for the widget's list – 10 pages */
+    private const ATTEMPTS = 100;
+
+    /** the widget's list – a page */
+    public const PER_PAGE = 10;
+
     /** what the login page tells after this request's failure: attempts left, -1 – locked just now */
     private ?int $left = null;
 
@@ -179,9 +185,10 @@ final class Limit
     }
 
     /**
-     * days: [failures, of them on existing accounts, lockouts, successful logins]; logins: the latest successful ones
+     * days: [failures, of them on existing accounts, lockouts, successful logins]; logins: the latest attempts, newest
+     * first – k: ok (logged in), fail (a wrong password or login), lock (the address locked); without k – ok (before)
      *
-     * @return array{since: int, fails: int, lockouts: int, days: array<string, array<int, int>>, logins: list<array{l: string, i: string, t: int}>, seeded: int}
+     * @return array{since: int, fails: int, lockouts: int, days: array<string, array<int, int>>, logins: list<array{l: string, i: string, t: int, k?: string}>, seeded: int, seededAll: int}
      */
     public static function stats(): array
     {
@@ -195,6 +202,7 @@ final class Limit
             'days' => is_array($stats['days'] ?? null) ? $stats['days'] : [],
             'logins' => is_array($stats['logins'] ?? null) ? array_values($stats['logins']) : [],
             'seeded' => (int) ($stats['seeded'] ?? 0),
+            'seededAll' => (int) ($stats['seededAll'] ?? 0),
         ];
     }
 
@@ -215,7 +223,7 @@ final class Limit
         global $wpdb;
 
         if ($stats['seeded']) {
-            return $stats;
+            return self::seedAll($stats);
         }
 
         $stats['seeded'] = time();
@@ -241,6 +249,63 @@ final class Limit
 
         update_option(self::STATS, $stats, false);
 
+        return self::seedAll($stats);
+    }
+
+    /**
+     * The failed ones weren't in the list before – once, the last 30 days of attempts from Historia (when it's on),
+     * merged with what's kept.
+     */
+    private static function seedAll(array $stats): array
+    {
+        global $wpdb;
+
+        if ($stats['seededAll']) {
+            return $stats;
+        }
+
+        $stats['seededAll'] = time();
+
+        if (class_exists(\Core\Addons\History\Log::class)) {
+            $table = \Core\Addons\History\Log::table();
+
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) === $table) {
+                $rows = $wpdb->get_results($wpdb->prepare('SELECT action, login, object, ip, time FROM ' . $table . " WHERE type = 'login' AND action IN ('login', 'login_failed', 'login_locked') AND time >= %d ORDER BY time DESC LIMIT %d", time() - 30 * DAY_IN_SECONDS, self::ATTEMPTS)) ?: [];
+                $kinds = ['login' => 'ok', 'login_failed' => 'fail', 'login_locked' => 'lock'];
+                $all = $stats['logins'];
+
+                foreach ($rows as $row) {
+                    $all[] = [
+                        'l' => (string) ($row->action === 'login' ? $row->login : ($row->action === 'login_failed' && $row->object !== '—' ? $row->object : '')),
+                        'i' => (string) $row->ip,
+                        't' => (int) $row->time,
+                        'k' => $kinds[$row->action],
+                    ];
+                }
+
+                // the same attempt kept and in Historia – once
+                $seen = [];
+                $all = array_values(array_filter($all, static function (array $entry) use (&$seen): bool {
+                    $key = ($entry['k'] ?? 'ok') . '|' . $entry['t'] . '|' . $entry['l'];
+
+                    return !isset($seen[$key]) && ($seen[$key] = true);
+                }));
+                usort($all, static fn (array $a, array $b): int => (int) $b['t'] <=> (int) $a['t']);
+                $stats['logins'] = array_slice($all, 0, self::ATTEMPTS);
+            }
+        }
+
+        update_option(self::STATS, $stats, false);
+
+        return $stats;
+    }
+
+    /** an attempt to the widget's list, newest first */
+    private static function remember(array $stats, string $login, string $kind): array
+    {
+        array_unshift($stats['logins'], ['l' => $login, 'i' => self::ip(), 't' => time(), 'k' => $kind]);
+        $stats['logins'] = array_slice($stats['logins'], 0, self::ATTEMPTS);
+
         return $stats;
     }
 
@@ -253,15 +318,15 @@ final class Limit
         $stats['days'][$key] = $day;
         ksort($stats['days']);
         $stats['days'] = array_slice($stats['days'], -8, null, true);
-        array_unshift($stats['logins'], ['l' => $login, 'i' => self::ip(), 't' => time()]);
-        $stats['logins'] = array_slice($stats['logins'], 0, 20);
+        $stats = self::remember($stats, $login, 'ok');
 
         update_option(self::STATS, $stats, false);
     }
 
-    private static function count(bool $known, bool $lockout): void
+    private static function count(bool $known, bool $lockout, string $login = ''): void
     {
-        $stats = self::stats();
+        $stats = self::seed(self::stats());
+        $stats = self::remember($stats, $login, $lockout ? 'lock' : 'fail');
         $day = wp_date('Y-m-d');
         $stats['since'] = $stats['since'] ?: time();
 
@@ -338,7 +403,7 @@ final class Limit
         }
 
         $known = $login !== '' && (get_user_by('login', $login) || get_user_by('email', $login));
-        self::count($known, false);
+        self::count($known, false, sanitize_user($login));
 
         $data = self::entries();
         $now = time();
@@ -375,7 +440,7 @@ final class Limit
             }
 
             $this->left = -1;
-            self::count($known, true);
+            self::count($known, true, sanitize_user($login));
             $data[$ip] = $entry;
             self::save($data);
 
@@ -522,8 +587,14 @@ final class Limit
 
     // --- the dashboard widget „Próby logowania” ---------------------------------------------------------------
 
-    public function renderWidget(): void
+    /**
+     * @param mixed $page the list's page – WordPress calls it with its own arguments (the dashboard: '', the box)
+     * @param string $kind the list's filter: all, ok (logged in), fail (failed and the lockouts)
+     */
+    public function renderWidget($page = 1, $kind = 'all'): void
     {
+        $page = is_int($page) ? $page : 1;
+        $kind = in_array($kind, ['ok', 'fail'], true) ? $kind : 'all';
         $stats = self::seed(self::stats());
         $entries = self::entries();
         $now = time();
@@ -548,15 +619,21 @@ final class Limit
             }
         }
 
-        // the last day's addresses: the locked ones first, then the latest; all of them locked in sight, at least five
-        $entries = array_filter($entries, static fn (array $entry): bool => (int) $entry['u'] > $now || $now - (int) $entry['n'] < DAY_IN_SECONDS);
-        uasort($entries, static fn (array $a, array $b): int => [(int) ($b['u'] > $now), (int) $b['n']] <=> [(int) ($a['u'] > $now), (int) $a['n']]);
-        $shown = max(5, count($locked));
-        $recent = array_slice($entries, 0, $shown, true);
-        $hidden = array_slice($entries, $shown, null, true);
+        // the locked addresses, the longest lockout first – „Odblokuj”
+        uasort($locked, static fn (array $a, array $b): int => (int) $b['u'] <=> (int) $a['u']);
 
-        // who logged in lately – administrators
-        $logins = $admin ? array_slice($stats['logins'], 0, 5) : [];
+        // the attempts – successful and failed in one list, a page of it (administrators)
+        $all = $admin ? $stats['logins'] : [];
+        $isOk = static fn (array $entry): bool => ($entry['k'] ?? 'ok') === 'ok';
+        $counts = ['all' => count($all), 'ok' => count(array_filter($all, $isOk))];
+        $counts['fail'] = $counts['all'] - $counts['ok'];
+        $all = $kind === 'all' ? $all : array_values(array_filter($all, static fn (array $entry): bool => $isOk($entry) === ($kind === 'ok')));
+        $filter = $kind;
+        $pages = max(1, (int) ceil(count($all) / self::PER_PAGE));
+        $page = min(max(1, $page), $pages);
+        $logins = array_slice($all, ($page - 1) * self::PER_PAGE, self::PER_PAGE);
+        $total = count($all);
+        $per = self::PER_PAGE;
         $limit = $this;
         $settings = $admin ? SettingsPage::url('login') . '#limit' : '';
 

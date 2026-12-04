@@ -57,21 +57,71 @@ final class DashboardWidget implements Module
      */
     public static function coreBehind(): string
     {
-        $latest = get_transient(self::CORE_LATEST);
+        [$latest, $hash] = self::coreNewest();
 
-        if ($latest === false) {
-            $latest = self::newestTag((string) apply_filters('core/dashboard/core_repo', self::CORE_REPO));
-            set_transient(self::CORE_LATEST, $latest, $latest !== '' ? 6 * HOUR_IN_SECONDS : HOUR_IN_SECONDS);
+        if ($latest === '') {
+            return '';
         }
 
-        return $latest !== '' && version_compare(CORE_VERSION, $latest, '<') ? $latest : '';
+        // the version is the date (2026.12.04) – the day's later changes have the same one: then the commit tells
+        $mine = implode('.', array_slice(explode('.', CORE_VERSION), 0, 3));
+        $order = version_compare($mine, $latest);
+
+        if ($order === 0) {
+            $head = self::coreHead();
+
+            return $head !== '' && $hash !== '' && $head !== $hash ? $latest : '';
+        }
+
+        return $order < 0 ? $latest : '';
     }
 
-    /** the highest version tag (2026.12.04.5) of a git repository, '' – no git, no access, no tags */
-    private static function newestTag(string $repo): string
+    /** the repository's newest _Core version, '' – not known (no git, no access) */
+    public static function coreLatest(): string
+    {
+        return self::coreNewest()[0];
+    }
+
+    /** @return array{0: string, 1: string} the newest tag and its commit, cached */
+    private static function coreNewest(): array
+    {
+        $cached = get_transient(self::CORE_LATEST);
+
+        if (!is_string($cached) || !str_contains($cached, '|')) {
+            [$tag, $hash] = self::newestTag((string) apply_filters('core/dashboard/core_repo', self::CORE_REPO));
+            $cached = $tag . '|' . $hash;
+            set_transient(self::CORE_LATEST, $cached, $tag !== '' ? 6 * HOUR_IN_SECONDS : HOUR_IN_SECONDS);
+        }
+
+        [$tag, $hash] = explode('|', $cached, 2);
+
+        return [$tag, $hash];
+    }
+
+    /** the commit this _Core is at – composer installs it as a clone; '' – not a clone */
+    private static function coreHead(): string
+    {
+        $git = Plugin::instance()->path('.git');
+        $head = is_file($git . '/HEAD') ? trim((string) file_get_contents($git . '/HEAD')) : '';
+
+        if (str_starts_with($head, 'ref: ')) {
+            $ref = substr($head, 5);
+            $head = is_file($git . '/' . $ref) ? trim((string) file_get_contents($git . '/' . $ref)) : '';
+        }
+
+        return preg_match('/^[0-9a-f]{40}$/', $head) ? $head : '';
+    }
+
+    /**
+     * The newest version tag (2026.12.04) of a git repository and its commit; ['', ''] – no git, no access, no tags.
+     * The tags with a fourth number (2026.12.04.6) were before the versions became the date alone – not counted.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private static function newestTag(string $repo): array
     {
         if ($repo === '' || !function_exists('proc_open')) {
-            return '';
+            return ['', ''];
         }
 
         $process = @proc_open(
@@ -83,7 +133,7 @@ final class DashboardWidget implements Module
         );
 
         if (!is_resource($process)) {
-            return '';
+            return ['', ''];
         }
 
         stream_set_timeout($pipes[1], 10);
@@ -92,11 +142,11 @@ final class DashboardWidget implements Module
         fclose($pipes[2]);
         proc_close($process);
 
-        preg_match_all('#refs/tags/v?(\d{4}\.\d{2}\.\d{2}(?:\.\d+)?)$#m', $output, $match);
-        $tags = $match[1];
-        usort($tags, 'version_compare');
+        preg_match_all('#^([0-9a-f]{40})\s+refs/tags/v?(\d{4}\.\d{2}\.\d{2})$#m', $output, $match, PREG_SET_ORDER);
+        usort($match, static fn (array $a, array $b): int => version_compare($a[2], $b[2]));
+        $newest = end($match);
 
-        return (string) end($tags) ?: '';
+        return $newest ? [$newest[2], $newest[1]] : ['', ''];
     }
 
     public function register(): void
@@ -135,7 +185,11 @@ final class DashboardWidget implements Module
             return;
         }
 
-        wp_enqueue_style('core-dashboard', Plugin::instance()->url('assets/css/dashboard.css'), [], Plugin::instance()->assetVersion('assets/css/dashboard.css'));
+        // the shared pager (assets/css/pager.css)
+        wp_register_style('core-pager', \Core\Plugin::instance()->url('assets/css/pager.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/pager.css'));
+        // the shared chips (assets/css/chips.css)
+        wp_register_style('core-chips', \Core\Plugin::instance()->url('assets/css/chips.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/chips.css'));
+        wp_enqueue_style('core-dashboard', Plugin::instance()->url('assets/css/dashboard.css'), ['core-pager', 'core-chips'], Plugin::instance()->assetVersion('assets/css/dashboard.css'));
 
         // „Informacje o serwisie” and „Próby logowania” asked again every 30 s – „Historia” has its own (history.js)
         wp_enqueue_script('core-dashboard', Plugin::instance()->url('assets/js/dashboard.js'), [], Plugin::instance()->assetVersion('assets/js/dashboard.js'), true);
@@ -163,7 +217,7 @@ final class DashboardWidget implements Module
         if ($id === 'info') {
             $this->render();
         } elseif ($id === 'logins' && $limit) {
-            $limit->renderWidget();
+            $limit->renderWidget(max(1, (int) ($_POST['page'] ?? 1)), sanitize_key((string) ($_POST['kind'] ?? 'all')));
         } else {
             ob_end_clean();
             wp_send_json_error(null, 404);

@@ -159,5 +159,5 @@ $choices = static function (string $name, array $options, string $none): void {
     <div class="core-history__list" aria-live="polite">
         <p class="core-history__empty"><?php esc_html_e('Wczytuję…', 'core'); ?></p>
     </div>
-    <nav class="core-history__pager" aria-label="<?php esc_attr_e('Strony historii', 'core'); ?>" hidden></nav>
+    <nav class="core-history__pager core-pager" aria-label="<?php esc_attr_e('Strony historii', 'core'); ?>" hidden></nav>
 </section>

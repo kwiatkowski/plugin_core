@@ -314,7 +314,11 @@ final class History implements Describes, Configurable
 
         $core = Plugin::instance();
 
-        wp_enqueue_style('core-history', $core->url('addons/history/assets/history.css'), [], $core->assetVersion('addons/history/assets/history.css'));
+        // the shared pager (assets/css/pager.css)
+        wp_register_style('core-pager', \Core\Plugin::instance()->url('assets/css/pager.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/pager.css'));
+        // the shared chips (assets/css/chips.css)
+        wp_register_style('core-chips', \Core\Plugin::instance()->url('assets/css/chips.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/chips.css'));
+        wp_enqueue_style('core-history', $core->url('addons/history/assets/history.css'), ['core-pager', 'core-chips'], $core->assetVersion('addons/history/assets/history.css'));
         // in the head: the widget draws its first page right after its markup (views/widget.php), not after the page
         wp_enqueue_script('core-history', $core->url('addons/history/assets/history.js'), [], $core->assetVersion('addons/history/assets/history.js'), false);
         wp_localize_script('core-history', 'coreHistory', [

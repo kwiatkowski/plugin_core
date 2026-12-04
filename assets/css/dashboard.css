@@ -621,9 +621,60 @@ p.core-logins__faint {
 .core-logins .core-logins__day--today .core-logins__bar--ok { background: #94ab4c; }
 .core-logins .core-logins__day--today .core-logins__bar--fail { background: #d63638; }
 
-.core-logins__item--ok {
+.core-logins__item--attempt {
     grid-template-columns: 28px 1fr auto;
 }
+
+/* the attempt's kind – a key on the avatar: green logged in, red failed, dark red the address locked */
+.core-logins__face {
+    position: relative;
+    width: 28px;
+    height: 28px;
+}
+
+.core-logins__blank {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 16px;
+    color: #a7aaad;
+    background: #f0f0f1;
+}
+
+.core-logins__badge {
+    position: absolute;
+    right: -4px;
+    bottom: -3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    font-size: 9px;
+    color: #fff;
+    background: #3c8b3c;
+}
+
+.core-logins__item--fail .core-logins__badge {
+    background: #d63638;
+}
+
+.core-logins__item--lock .core-logins__badge {
+    background: #8a2424;
+}
+
+.core-logins__item--fail .core-logins__faint,
+.core-logins__item--lock .core-logins__faint,
+.core-logins__item--fail .core-logins__time,
+.core-logins__item--lock .core-logins__time {
+    color: #b32d2e;
+}
+
 
 .core-logins__face img {
     display: block;
@@ -645,8 +696,28 @@ p.core-logins__faint {
 
 /* _Core behind the repository's newest tag – grey */
 .core-package__version--old {
-    color: #646970;
-    background: #f0f0f1;
+    gap: 4px;
+    color: #b32d2e;
+    background: rgba(214, 54, 56, .1);
+}
+
+.core-package__version--current {
+    gap: 4px;
+}
+
+.core-package__version--old::before,
+.core-package__version--current::before {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.core-package__version--old::before {
+    content: "\00d7";
+}
+
+.core-package__version--current::before {
+    content: "\2713";
+    font-size: 11px;
 }
 
 /* a narrow column: the lockouts give way (they're in the list below and in the tooltip of the failed ones) */
@@ -681,12 +752,27 @@ p.core-logins__faint {
     position: relative;
 }
 
-.core-info:not(.core-history).is-loading > :not(.core-info__header) {
+.core-info:not(.core-history).is-loading > :not(.core-info__header),
+.core-logins__attempts.is-loading > * {
     opacity: .35;
     transition: opacity .15s;
 }
 
-.core-info:not(.core-history).is-loading::after {
+/* a page of „Ostatnie logowania” – the loader on the list only, the rest stays as it is */
+.core-logins__attempts {
+    position: relative;
+}
+
+/* Wszystkie / Udane / Nieudane – the chips themselves: assets/css/chips.css */
+.core-logins__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 6px;
+}
+
+.core-info:not(.core-history).is-loading::after,
+.core-logins__attempts.is-loading::after {
     content: "";
     position: absolute;
     top: calc(50% + 36px);
@@ -700,12 +786,17 @@ p.core-logins__faint {
     animation: core-info-spin .7s linear infinite;
 }
 
+.core-logins__attempts.is-loading::after {
+    top: 50%;
+}
+
 @keyframes core-info-spin {
     to { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .core-info:not(.core-history).is-loading::after {
+    .core-info:not(.core-history).is-loading::after,
+    .core-logins__attempts.is-loading::after {
         animation-duration: 2s;
     }
 }

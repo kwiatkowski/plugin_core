@@ -2992,84 +2992,10 @@ textarea.core-set__input {
     background: #f3f4ee;
 }
 
-/* the pager: the range on the left, the pages like the tabs on the right */
+/* the pager: assets/css/pager.css (core-pager) – here straight under the table */
 .core-accounts__pager {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
     margin-top: 0;
-    padding-top: 12px;
-    border-top: 1px solid var(--core-border);
-}
-
-.core-accounts__pager[hidden] {
-    display: none;
-}
-
-.core-accounts__range {
-    font-size: 12px;
-    color: var(--core-muted);
-    font-variant-numeric: tabular-nums;
-}
-
-.core-accounts__pages {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 3px;
-    border-radius: 6px;
-    background: #f0f0ea;
-}
-
-.core-accounts__page {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 32px;
-    height: 30px;
-    padding: 0 8px;
-    border: 0;
-    border-radius: 4px;
-    font-size: 13px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--core-muted);
-    background: transparent;
-    cursor: pointer;
-    transition: color .15s, background-color .15s, box-shadow .15s;
-}
-
-.core-accounts__page:not(:disabled):hover {
-    color: var(--core-ink);
-}
-
-.core-accounts__page.is-current {
-    color: var(--core-ink);
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 0 0 1px rgba(0, 0, 0, .03);
-}
-
-.core-accounts__page:disabled:not(.is-current) {
-    opacity: .35;
-    cursor: default;
-}
-
-.core-accounts__page:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
-}
-
-.core-accounts__page .dashicons {
-    width: 16px;
-    height: 16px;
-    font-size: 16px;
-}
-
-.core-accounts__gap {
-    padding: 0 4px;
-    color: var(--core-muted);
+    border-top-color: var(--core-border);
 }
 
 /* the new password dialog – the plugin's dialog, a little wider */
@@ -3263,12 +3189,6 @@ textarea.core-set__input {
 .core-accounts__action--unblock:hover {
     border-color: var(--core-accent-dark);
     color: var(--core-primary, #3c8b3c);
-}
-
-/* a page number: digits sit low in this font – lifted to the middle (the arrows are centred icons already) */
-.core-accounts__page:not(:has(.dashicons)) {
-    padding-bottom: 2px;
-    line-height: 1;
 }
 
 /* the list runs straight into its footer */

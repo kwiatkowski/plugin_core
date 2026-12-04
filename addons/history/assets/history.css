@@ -361,39 +361,7 @@
     display: none;
 }
 
-.core-history__chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
-    border: 1px solid #dcdcde;
-    border-radius: 999px;
-    font-size: 12px;
-    color: #50575e;
-    background: #fff;
-    cursor: pointer;
-}
-
-.core-history__chip:hover {
-    border-color: #a7aaad;
-    color: var(--ch-ink);
-}
-
-.core-history__chip b {
-    font-weight: 600;
-    opacity: .7;
-}
-
-.core-history__chip.is-on {
-    border-color: var(--ch-ink);
-    color: #fff;
-    background: var(--ch-ink);
-}
-
-.core-history__chip:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
-}
+/* a chip itself: assets/css/chips.css (core-chip) */
 
 /* „Nowe zdarzenia: 3 – pokaż” (not on the first page) */
 .core-history__fresh {
@@ -761,89 +729,7 @@
     color: #a7aaad;
 }
 
-/* ---- the pager: the range on the left, the pages on the right ---- */
-
-.core-history__pager {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 4px;
-    padding-top: 12px;
-    border-top: 1px solid #f0f0f1;
-}
-
-.core-history__pager[hidden] {
-    display: none;
-}
-
-.core-history__range {
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    color: var(--ch-muted);
-}
-
-.core-history__pages {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 3px;
-    border-radius: 6px;
-    background: #f0f0ea;
-}
-
-.core-history__page {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 30px;
-    height: 28px;
-    padding: 0 8px;
-    border: 0;
-    border-radius: 4px;
-    font-size: 12px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--ch-muted);
-    background: transparent;
-    cursor: pointer;
-}
-
-.core-history__page:not(:disabled):hover {
-    color: var(--ch-ink);
-}
-
-.core-history__page.is-current {
-    color: var(--ch-ink);
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 0 0 1px rgba(0, 0, 0, .03);
-}
-
-.core-history__page:disabled:not(.is-current) {
-    opacity: .35;
-    cursor: default;
-}
-
-.core-history__page:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
-}
-
-.core-history__page .dashicons {
-    width: 16px;
-    height: 16px;
-    font-size: 16px;
-}
-
-.core-history__pages.is-single {
-    opacity: .3;
-}
-
-.core-history__gap {
-    padding: 0 4px;
-    color: var(--ch-hint);
-}
+/* ---- the pager: assets/css/pager.css (core-pager) ---- */
 
 /* ---- the widget ---- */
 

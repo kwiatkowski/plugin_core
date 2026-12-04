@@ -316,7 +316,7 @@
 
             [''].concat(types).forEach(function (type) {
                 var on = state.type === type && !(only && !type);
-                var chip = el('button', 'core-history__chip' + (on ? ' is-on' : ''));
+                var chip = el('button', 'core-chip core-history__chip' + (on ? ' is-on' : ''));
 
                 chip.type = 'button';
                 chip.setAttribute('role', 'tab');
@@ -339,7 +339,7 @@
 
             // the warnings only – a chip that says so, × to go back
             if (only) {
-                var off = el('button', 'core-history__chip core-history__chip--problems is-on', W.problemsOnly);
+                var off = el('button', 'core-chip core-history__chip core-history__chip--problems is-on', W.problemsOnly);
 
                 off.type = 'button';
                 off.title = W.problemsOff;
@@ -706,12 +706,12 @@
         function drawPager(total) {
             var from = total ? (state.page - 1) * per + 1 : 0;
             var to = Math.min(total, state.page * per);
-            var numbers = el('span', 'core-history__pages');
+            var numbers = el('span', 'core-pager__pages');
             var shown = [];
 
             pager.textContent = '';
             pager.hidden = total === 0;
-            pager.appendChild(el('span', 'core-history__range', number(from) + '–' + number(to) + ' ' + W.of + ' ' + number(total)));
+            pager.appendChild(el('span', 'core-pager__range', number(from) + '–' + number(to) + ' ' + W.of + ' ' + number(total)));
 
             for (var page = 1; page <= pages; page++) {
                 if (page === 1 || page === pages || Math.abs(page - state.page) <= 1) {
@@ -720,7 +720,7 @@
             }
 
             function button(label, page, current, title) {
-                var node = el('button', 'core-history__page' + (current ? ' is-current' : ''));
+                var node = el('button', 'core-pager__page' + (current ? ' is-current' : ''));
 
                 node.type = 'button';
                 node.disabled = current || page < 1 || page > pages;
@@ -756,7 +756,7 @@
 
             shown.forEach(function (page, i) {
                 if (i && page - shown[i - 1] > 1) {
-                    numbers.appendChild(el('span', 'core-history__gap', '…'));
+                    numbers.appendChild(el('span', 'core-pager__gap', '…'));
                 }
 
                 numbers.appendChild(button(String(page), page, page === state.page));

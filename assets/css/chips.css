@@ -1,0 +1,36 @@
+/* _Core – the filter chips, one look for all the lists: Historia (widget and tab), Próby logowania.
+   „Wszystko 23”, „Logowanie 5” – the chosen one dark. */
+
+.core-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid #dcdcde;
+    border-radius: 999px;
+    font-size: 12px;
+    color: #50575e;
+    background: #fff;
+    cursor: pointer;
+}
+
+.core-chip:hover {
+    border-color: #a7aaad;
+    color: #1d2327;
+}
+
+.core-chip b {
+    font-weight: 600;
+    opacity: .7;
+}
+
+.core-chip.is-on {
+    border-color: #1d2327;
+    color: #fff;
+    background: #1d2327;
+}
+
+.core-chip:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
+}

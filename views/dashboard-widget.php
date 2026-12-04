@@ -49,10 +49,14 @@ $pillState = static fn (string $status): string => ['current' => 'on', 'outdated
                         <strong><?php echo esc_html($package->name); ?></strong>
 
                         <?php if ($package->version):
-                            // _Core older than the repository's newest tag – grey, the newest in its tooltip
-                            $newer = $package->name === CORE_NAME ? \Core\Modules\Dashboard\DashboardWidget::coreBehind() : '';
+                            // _Core against the repository's newest tag: older – red with ×, the newest in its tooltip;
+                            // the newest – ✓; not known (no access to the repository) – plain
+                            $latest = $package->name === CORE_NAME ? \Core\Modules\Dashboard\DashboardWidget::coreLatest() : '';
+                            $newer = \Core\Modules\Dashboard\DashboardWidget::coreBehind();
+                            $state = $latest === '' ? '' : ($newer !== '' ? ' core-package__version--old' : ' core-package__version--current');
+                            $title = $latest === '' ? '' : ($newer !== '' ? sprintf(__('Najnowsza wersja: %s', 'core'), $newer) : __('Najnowsza wersja', 'core'));
                             ?>
-                            <span class="core-package__version<?php echo $newer ? ' core-package__version--old' : ''; ?>"<?php echo $newer ? ' title="' . esc_attr(sprintf(__('Najnowsza wersja: %s', 'core'), $newer)) . '"' : ''; ?>>v<?php echo esc_html($package->version); ?></span>
+                            <span class="core-package__version<?php echo $state; ?>"<?php echo $title !== '' ? ' title="' . esc_attr($title) . '"' : ''; ?>>v<?php echo esc_html($package->version); ?></span>
                         <?php endif; ?>
                     </div>
 

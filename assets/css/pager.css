@@ -1,0 +1,92 @@
+/* _Core – the pager, one for all the lists: Historia (widget and tab), Użytkownicy, Próby logowania.
+   „1–10 z 23” on the left, ‹ 1 2 3 › on the right – the pages like the panel's tabs. */
+
+.core-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f1;
+}
+
+.core-pager[hidden] {
+    display: none;
+}
+
+.core-pager__range {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: #646970;
+}
+
+.core-pager__pages {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 6px;
+    background: #f0f0ea;
+}
+
+/* one page only – the pager barely there */
+.core-pager__pages.is-single {
+    opacity: .3;
+}
+
+.core-pager__page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 28px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #646970;
+    background: transparent;
+    cursor: pointer;
+    transition: color .15s, background-color .15s, box-shadow .15s;
+}
+
+/* a page number: digits sit low in this font – lifted to the middle (the arrows are centred icons already) */
+.core-pager__page:not(:has(.dashicons)) {
+    padding-bottom: 2px;
+    line-height: 1;
+}
+
+.core-pager__page:not(:disabled):hover {
+    color: #1d2327;
+}
+
+.core-pager__page.is-current {
+    color: #1d2327;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 0 0 1px rgba(0, 0, 0, .03);
+}
+
+.core-pager__page:disabled:not(.is-current) {
+    opacity: .35;
+    cursor: default;
+}
+
+.core-pager__page:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
+}
+
+.core-pager__page .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+}
+
+.core-pager__gap {
+    padding: 0 4px;
+    color: #8c8f94;
+}

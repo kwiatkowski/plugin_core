@@ -890,12 +890,12 @@
 
         var first = count ? (page - 1) * perPage + 1 : 0;
 
-        pager.appendChild(el('span', 'core-accounts__range', first + '–' + Math.min(count, page * perPage) + ' ' + config.of + ' ' + count));
+        pager.appendChild(el('span', 'core-pager__range', first + '–' + Math.min(count, page * perPage) + ' ' + config.of + ' ' + count));
 
-        var list = el('span', 'core-accounts__pages');
+        var list = el('span', 'core-pager__pages');
 
         function go(target, label, content, current) {
-            var button = el('button', 'core-accounts__page' + (current ? ' is-current' : ''));
+            var button = el('button', 'core-pager__page' + (current ? ' is-current' : ''));
 
             button.type = 'button';
             button.setAttribute('aria-label', label);
@@ -932,7 +932,7 @@
 
         shown.forEach(function (n, index) {
             if (index && n - shown[index - 1] > 1) {
-                list.appendChild(el('span', 'core-accounts__gap', '…'));
+                list.appendChild(el('span', 'core-pager__gap', '…'));
             }
 
             go(n, config.pageLabel.replace('%d', n), String(n), n === page);

@@ -57,7 +57,7 @@ $period = static function (string $label, array $numbers) use ($admin): void {
         <button type="button" class="core-history__fresh" hidden></button>
         <div class="core-history__list" aria-live="polite">
         </div>
-        <nav class="core-history__pager" aria-label="<?php esc_attr_e('Strony historii', 'core'); ?>" hidden></nav>
+        <nav class="core-history__pager core-pager" aria-label="<?php esc_attr_e('Strony historii', 'core'); ?>" hidden></nav>
     </div>
 
     <div class="core-info__footer">
