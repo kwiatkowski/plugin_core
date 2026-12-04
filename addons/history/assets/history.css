@@ -12,9 +12,38 @@
     --ch-fresh: #f3f8e9;
 }
 
-.core-history.is-loading .core-history__list {
-    opacity: .55;
+.core-history__list {
+    position: relative;
+}
+
+.core-history.is-loading .core-history__list > * {
+    opacity: .35;
     transition: opacity .15s;
+}
+
+/* the loader: a ring in the middle of the list while it's asked again */
+.core-history.is-loading .core-history__list::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    border: 3px solid rgba(148, 171, 76, .25);
+    border-top-color: #94ab4c;
+    border-radius: 50%;
+    animation: core-history-spin .7s linear infinite;
+}
+
+@keyframes core-history-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .core-history.is-loading .core-history__list::after {
+        animation-duration: 2s;
+    }
 }
 
 /* ---- the tab: search, the period, Filtry, CSV ---- */
@@ -32,7 +61,7 @@
     flex: 1 1 320px;
 }
 
-.core-history__period-box .mk-core-set__dropdown {
+.core-history__period-box .core-set__dropdown {
     min-width: 180px;
 }
 
@@ -80,11 +109,11 @@
     color: var(--ch-muted);
 }
 
-.core-history__toggle .mk-core-accounts__caret {
+.core-history__toggle .core-accounts__caret {
     transition: transform .15s;
 }
 
-.core-history__toggle.is-open .mk-core-accounts__caret {
+.core-history__toggle.is-open .core-accounts__caret {
     transform: rotate(180deg);
 }
 
@@ -192,48 +221,48 @@
 }
 
 /* the choices (Użytkownicy, Role) and the source on graphite: the fields a shade lighter, their lists too */
-.core-history__panel .mk-core-set__choices,
-.core-history__panel .mk-core-set__dropdown {
+.core-history__panel .core-set__choices,
+.core-history__panel .core-set__dropdown {
     min-width: 0;
     width: 100%;
 }
 
-.mk-core-set .core-history__panel .mk-core-set__choices-toggle {
+.core-set .core-history__panel .core-set__choices-toggle {
     width: 100%;
     border-color: #3c434a;
     color: #f0f0f1;
     background: #2c3338;
 }
 
-.mk-core-set .core-history__panel .mk-core-set__choices-toggle:hover {
+.core-set .core-history__panel .core-set__choices-toggle:hover {
     border-color: #646970;
     color: #fff;
     background: #2c3338;
 }
 
-.mk-core-set .core-history__panel .mk-core-set__choices.is-open .mk-core-set__choices-toggle {
+.core-set .core-history__panel .core-set__choices.is-open .core-set__choices-toggle {
     border-color: #9ec25a;
     box-shadow: 0 0 0 3px rgba(158, 194, 90, .25);
 }
 
-.core-history__panel .mk-core-set__choices-count {
+.core-history__panel .core-set__choices-count {
     color: #a7aaad;
 }
 
-.mk-core-set .core-history__panel .mk-core-set__choices .mk-core-set__choices-list {
+.core-set .core-history__panel .core-set__choices .core-set__choices-list {
     max-height: 260px;
     overflow-y: auto;
     background: #2c3338;
 }
 
-.mk-core-set .core-history__panel .mk-core-set__choices .mk-core-set__choice:hover,
-.mk-core-set .core-history__panel .mk-core-set__choices .mk-core-set__option.is-chosen,
-.mk-core-set .core-history__panel .mk-core-set__choices .mk-core-set__option:focus-visible {
+.core-set .core-history__panel .core-set__choices .core-set__choice:hover,
+.core-set .core-history__panel .core-set__choices .core-set__option.is-chosen,
+.core-set .core-history__panel .core-set__choices .core-set__option:focus-visible {
     background: #3c434a;
 }
 
 /* „Ukryj moje zdarzenia” – a box like the lists' */
-.mk-core-set .core-history__check {
+.core-set .core-history__check {
     display: inline-flex;
     min-height: 0;
     margin-top: 10px;
@@ -241,11 +270,11 @@
     color: #f0f0f1;
 }
 
-.mk-core-set .core-history__check:hover {
+.core-set .core-history__check:hover {
     background: none;
 }
 
-.core-history__check .mk-core-set__choice-box {
+.core-history__check .core-set__choice-box {
     border-color: #646970;
     background-color: #2c3338;
 }
@@ -1115,4 +1144,17 @@
 
 .core-history--widget .core-history__bar .core-history__chips {
     border-bottom: 0;
+}
+
+/* before the first answer: the bar of filters already as tall as with its chips, the loader alone on the list */
+.core-history--widget .core-history__bar {
+    min-height: 30px;
+}
+
+.core-history.is-loading .core-history__list {
+    min-height: 120px;
+}
+
+.core-history.is-loading .core-history__empty {
+    visibility: hidden;
 }

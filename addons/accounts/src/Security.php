@@ -1,11 +1,11 @@
 <?php
 
-namespace MKCore\Addons\Accounts;
+namespace Core\Addons\Accounts;
 
-use MKCore\Modules\Settings\SettingsPage;
-use MKCore\Modules\Slack\Notifier;
-use MKCore\Modules\Users\UserActivity;
-use MKCore\Support\Settings;
+use Core\Modules\Settings\SettingsPage;
+use Core\Modules\Slack\Notifier;
+use Core\Modules\Users\UserActivity;
+use Core\Support\Settings;
 
 /**
  * Użytkownicy – what guards the accounts (the settings in Accounts, Ochrona kont):
@@ -21,10 +21,10 @@ use MKCore\Support\Settings;
  */
 final class Security
 {
-    public const BLOCKED = 'mk_core_blocked';
-    public const EXPIRES = 'mk_core_expires';
-    public const FORCE_PASSWORD = 'mk_core_force_password';
-    public const ACTIVATED = 'mk_core_activated';
+    public const BLOCKED = 'core_blocked';
+    public const EXPIRES = 'core_expires';
+    public const FORCE_PASSWORD = 'core_force_password';
+    public const ACTIVATED = 'core_activated';
 
     /** the events watched by default */
     public const EVENTS_DEFAULT = ['new', 'admin', 'email', 'password', 'login_admin', 'inactive', 'locked'];
@@ -33,15 +33,15 @@ final class Security
     public static function events(): array
     {
         return [
-            'new' => __('Nowe konto', 'mk-core'),
-            'admin' => __('Rola administratora', 'mk-core'),
-            'email' => __('Zmiana e-maila', 'mk-core'),
-            'password' => __('Zmiana hasła', 'mk-core'),
-            'login_admin' => __('Logowanie administratora', 'mk-core'),
-            'login' => __('Logowanie każdego konta', 'mk-core'),
-            'failed' => __('Nieudane logowanie na istniejące konto', 'mk-core'),
-            'inactive' => __('Próba logowania nieaktywnego konta', 'mk-core'),
-            'locked' => __('Blokada adresu IP (Logowanie → Limit prób)', 'mk-core'),
+            'new' => __('Nowe konto', 'core'),
+            'admin' => __('Rola administratora', 'core'),
+            'email' => __('Zmiana e-maila', 'core'),
+            'password' => __('Zmiana hasła', 'core'),
+            'login_admin' => __('Logowanie administratora', 'core'),
+            'login' => __('Logowanie każdego konta', 'core'),
+            'failed' => __('Nieudane logowanie na istniejące konto', 'core'),
+            'inactive' => __('Próba logowania nieaktywnego konta', 'core'),
+            'locked' => __('Blokada adresu IP (Logowanie → Limit prób)', 'core'),
         ];
     }
 
@@ -52,7 +52,7 @@ final class Security
     }
 
     /** since when inactivity counts – accounts older than the feature don't fall inactive at once */
-    public const SINCE_OPTION = 'mk_core_inactive_since';
+    public const SINCE_OPTION = 'core_inactive_since';
 
     public function __construct(private Accounts $accounts)
     {
@@ -103,7 +103,7 @@ final class Security
         }
 
         if ($this->watched('locked')) {
-            add_action('mk_core/login/locked', [$this, 'notifyLocked'], 10, 3);
+            add_action('core/login/locked', [$this, 'notifyLocked'], 10, 3);
         }
 
         if (!Settings::get($this->accounts, 'app_passwords')) {
@@ -168,11 +168,11 @@ final class Security
     public function refusal(\WP_User $user): ?\WP_Error
     {
         if (get_user_meta($user->ID, self::BLOCKED, true)) {
-            return new \WP_Error('mk_core_blocked', __('<strong>Błąd:</strong> to konto jest zablokowane.', 'mk-core'));
+            return new \WP_Error('core_blocked', __('<strong>Błąd:</strong> to konto jest zablokowane.', 'core'));
         }
 
         if (self::expired($user)) {
-            return new \WP_Error('mk_core_expired', __('<strong>Konto wygasło.</strong> Aby je przedłużyć, skontaktuj się z administratorem strony.', 'mk-core'));
+            return new \WP_Error('core_expired', __('<strong>Konto wygasło.</strong> Aby je przedłużyć, skontaktuj się z administratorem strony.', 'core'));
         }
 
         if ($this->inactive($user)) {
@@ -180,7 +180,7 @@ final class Security
                 $this->tellAdmin($user);
             }
 
-            return new \WP_Error('mk_core_inactive', __('<strong>Twoje konto jest nieaktywne.</strong> Aby je aktywować, skontaktuj się z administratorem strony – właśnie dostał wiadomość o Twojej próbie logowania.', 'mk-core'));
+            return new \WP_Error('core_inactive', __('<strong>Twoje konto jest nieaktywne.</strong> Aby je aktywować, skontaktuj się z administratorem strony – właśnie dostał wiadomość o Twojej próbie logowania.', 'core'));
         }
 
         return null;
@@ -218,7 +218,7 @@ final class Security
     /** an inactive account tried to log in: the site's administrator learns it – once a day for an account */
     private function tellAdmin(\WP_User $user): void
     {
-        $key = 'mk_core_inactive_told_' . $user->ID;
+        $key = 'core_inactive_told_' . $user->ID;
 
         if (get_transient($key)) {
             return;
@@ -230,14 +230,14 @@ final class Security
 
         $this->tell(
             /* translators: %s: login */
-            sprintf(__('Nieaktywne konto chce się zalogować: %s', 'mk-core'), $user->user_login),
+            sprintf(__('Nieaktywne konto chce się zalogować: %s', 'core'), $user->user_login),
             [
-                __('Konto', 'mk-core') => $user->user_login,
-                __('E-mail', 'mk-core') => $user->user_email,
+                __('Konto', 'core') => $user->user_login,
+                __('E-mail', 'core') => $user->user_email,
                 /* translators: %d: days */
-                __('Nieaktywne', 'mk-core') => sprintf(_n('od %d dnia', 'od %d dni', $days, 'mk-core'), $days),
-                __('Co zrobić', 'mk-core') => __('Aktywuj przy koncie w Użytkownikach', 'mk-core'),
-                __('Adres IP', 'mk-core') => self::ip(),
+                __('Nieaktywne', 'core') => sprintf(_n('od %d dnia', 'od %d dni', $days, 'core'), $days),
+                __('Co zrobić', 'core') => __('Aktywuj przy koncie w Użytkownikach', 'core'),
+                __('Adres IP', 'core') => self::ip(),
             ],
             false
         );
@@ -283,7 +283,7 @@ final class Security
     public function forceNote($user): void
     {
         if ($user instanceof \WP_User && get_user_meta($user->ID, self::FORCE_PASSWORD, true)) {
-            echo '<p class="message mk-core-force-note">' . esc_html__('Administrator poprosił o zmianę hasła – ustaw nowe, aby się zalogować.', 'mk-core') . '</p>';
+            echo '<p class="message core-force-note">' . esc_html__('Administrator poprosił o zmianę hasła – ustaw nowe, aby się zalogować.', 'core') . '</p>';
         }
     }
 
@@ -307,10 +307,10 @@ final class Security
             if ($this->watched('password')) {
                 $this->tell(
                     /* translators: %s: login */
-                    sprintf(__('Zmiana hasła: %s', 'mk-core'), $user->user_login),
+                    sprintf(__('Zmiana hasła: %s', 'core'), $user->user_login),
                     [
-                        __('Konto', 'mk-core') => $user->user_login,
-                        __('Sposób', 'mk-core') => __('profil w panelu', 'mk-core'),
+                        __('Konto', 'core') => $user->user_login,
+                        __('Sposób', 'core') => __('profil w panelu', 'core'),
                     ]
                 );
             }
@@ -319,11 +319,11 @@ final class Security
         if ($this->watched('email') && strtolower($user->user_email) !== strtolower($old->user_email)) {
             $this->tell(
                 /* translators: %s: login */
-                sprintf(__('Zmiana e-maila: %s', 'mk-core'), $user->user_login),
+                sprintf(__('Zmiana e-maila: %s', 'core'), $user->user_login),
                 [
-                    __('Konto', 'mk-core') => $user->user_login,
-                    __('Poprzedni e-mail', 'mk-core') => $old->user_email,
-                    __('Nowy e-mail', 'mk-core') => $user->user_email,
+                    __('Konto', 'core') => $user->user_login,
+                    __('Poprzedni e-mail', 'core') => $old->user_email,
+                    __('Nowy e-mail', 'core') => $user->user_email,
                 ]
             );
         }
@@ -372,11 +372,11 @@ final class Security
         if ($user) {
             $this->tell(
                 /* translators: %s: login */
-                sprintf(__('Nowe konto: %s', 'mk-core'), $user->user_login),
+                sprintf(__('Nowe konto: %s', 'core'), $user->user_login),
                 [
-                    __('Konto', 'mk-core') => $user->user_login,
-                    __('E-mail', 'mk-core') => $user->user_email,
-                    __('Rola', 'mk-core') => implode(', ', $user->roles) ?: '—',
+                    __('Konto', 'core') => $user->user_login,
+                    __('E-mail', 'core') => $user->user_email,
+                    __('Rola', 'core') => implode(', ', $user->roles) ?: '—',
                 ]
             );
         }
@@ -407,11 +407,11 @@ final class Security
 
         $this->tell(
             /* translators: %s: login */
-            sprintf(__('Logowanie: %s', 'mk-core'), $user->user_login),
+            sprintf(__('Logowanie: %s', 'core'), $user->user_login),
             [
-                __('Konto', 'mk-core') => $user->user_login,
-                __('Adres IP', 'mk-core') => self::ip(),
-                __('Urządzenie', 'mk-core') => self::device((string) ($_SERVER['HTTP_USER_AGENT'] ?? '')),
+                __('Konto', 'core') => $user->user_login,
+                __('Adres IP', 'core') => self::ip(),
+                __('Urządzenie', 'core') => self::device((string) ($_SERVER['HTTP_USER_AGENT'] ?? '')),
             ],
             false
         );
@@ -424,7 +424,7 @@ final class Security
      */
     public function notifyLocked(string $ip, array $entry, bool $long): void
     {
-        $key = 'mk_core_locked_told_' . md5($ip);
+        $key = 'core_locked_told_' . md5($ip);
 
         if (get_transient($key)) {
             return;
@@ -436,12 +436,12 @@ final class Security
 
         $this->tell(
             /* translators: %s: IP */
-            sprintf(__('Blokada IP: %s', 'mk-core'), $ip),
+            sprintf(__('Blokada IP: %s', 'core'), $ip),
             array_filter([
-                __('Próbowane loginy', 'mk-core') => $who,
-                __('Urządzenie', 'mk-core') => self::device((string) ($_SERVER['HTTP_USER_AGENT'] ?? '')),
-                __('Blokada', 'mk-core') => wp_date('d.m.Y, H:i', (int) ($entry['u'] ?? time())) . ($long ? ' ' . __('(dłuższa)', 'mk-core') : ''),
-                __('Uwaga', 'mk-core') => __('kolejne blokady tego adresu przez dobę – bez wiadomości; odblokowanie – widget „Próby logowania” w kokpicie', 'mk-core'),
+                __('Próbowane loginy', 'core') => $who,
+                __('Urządzenie', 'core') => self::device((string) ($_SERVER['HTTP_USER_AGENT'] ?? '')),
+                __('Blokada', 'core') => wp_date('d.m.Y, H:i', (int) ($entry['u'] ?? time())) . ($long ? ' ' . __('(dłuższa)', 'core') : ''),
+                __('Uwaga', 'core') => __('kolejne blokady tego adresu przez dobę – bez wiadomości; odblokowanie – widget „Próby logowania” w kokpicie', 'core'),
             ]),
             false
         );
@@ -457,7 +457,7 @@ final class Security
         }
 
         // once an hour per account – a bot trying passwords would flood the inbox
-        $key = 'mk_core_failed_told_' . $user->ID;
+        $key = 'core_failed_told_' . $user->ID;
 
         if (get_transient($key)) {
             return;
@@ -467,12 +467,12 @@ final class Security
 
         $this->tell(
             /* translators: %s: login */
-            sprintf(__('Nieudane logowanie: %s', 'mk-core'), $user->user_login),
+            sprintf(__('Nieudane logowanie: %s', 'core'), $user->user_login),
             [
-                __('Konto', 'mk-core') => $user->user_login,
-                __('Adres IP', 'mk-core') => self::ip(),
-                __('Urządzenie', 'mk-core') => self::device((string) ($_SERVER['HTTP_USER_AGENT'] ?? '')),
-                __('Uwaga', 'mk-core') => __('kolejne próby w ciągu godziny – bez wiadomości', 'mk-core'),
+                __('Konto', 'core') => $user->user_login,
+                __('Adres IP', 'core') => self::ip(),
+                __('Urządzenie', 'core') => self::device((string) ($_SERVER['HTTP_USER_AGENT'] ?? '')),
+                __('Uwaga', 'core') => __('kolejne próby w ciągu godziny – bez wiadomości', 'core'),
             ],
             false
         );
@@ -482,10 +482,10 @@ final class Security
     {
         $this->tell(
             /* translators: %s: login */
-            sprintf(__('Zmiana hasła: %s', 'mk-core'), $user->user_login),
+            sprintf(__('Zmiana hasła: %s', 'core'), $user->user_login),
             [
-                __('Konto', 'mk-core') => $user->user_login,
-                __('Sposób', 'mk-core') => __('formularz resetu hasła', 'mk-core'),
+                __('Konto', 'core') => $user->user_login,
+                __('Sposób', 'core') => __('formularz resetu hasła', 'core'),
             ],
             false
         );
@@ -503,10 +503,10 @@ final class Security
         if ($user) {
             $this->tell(
                 /* translators: %s: login */
-                sprintf(__('Rola administratora: %s', 'mk-core'), $user->user_login),
+                sprintf(__('Rola administratora: %s', 'core'), $user->user_login),
                 [
-                    __('Konto', 'mk-core') => $user->user_login,
-                    __('Nowa rola', 'mk-core') => __('administrator', 'mk-core'),
+                    __('Konto', 'core') => $user->user_login,
+                    __('Nowa rola', 'core') => __('administrator', 'core'),
                 ]
             );
         }
@@ -520,11 +520,11 @@ final class Security
      */
     private function tell(string $what, array $details, bool $who = true): void
     {
-        $details[__('Kiedy', 'mk-core')] = wp_date('d.m.Y, H:i');
+        $details[__('Kiedy', 'core')] = wp_date('d.m.Y, H:i');
 
         if ($who) {
             $by = wp_get_current_user();
-            $details[__('Kto', 'mk-core')] = $by->exists() ? $by->user_login : __('bez zalogowania (rejestracja, WP-CLI albo wtyczka)', 'mk-core');
+            $details[__('Kto', 'core')] = $by->exists() ? $by->user_login : __('bez zalogowania (rejestracja, WP-CLI albo wtyczka)', 'core');
         }
 
         $site = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
@@ -539,7 +539,7 @@ final class Security
     /** „Logowanie: kwiatkowski.marcin (Administrator)” – what happened, the account's role (the domain is the sender) */
     public static function subject(string $what, array $details): string
     {
-        $user = get_user_by('login', (string) ($details[__('Konto', 'mk-core')] ?? ''));
+        $user = get_user_by('login', (string) ($details[__('Konto', 'core')] ?? ''));
         $roles = $user ? array_map(static fn (string $role): string => translate_user_role((string) (wp_roles()->roles[$role]['name'] ?? $role)), $user->roles) : [];
 
         return $what . ($roles ? ' (' . implode(', ', $roles) . ')' : '');
@@ -561,9 +561,9 @@ final class Security
     {
         [$event, $whose] = array_pad(explode(': ', $what, 2), 2, '');
 
-        return [__('Domena', 'mk-core') => self::domain()]
-            + ($whose !== '' ? [$event => $whose] : [__('Zdarzenie', 'mk-core') => $what])
-            + array_diff_key($details, [__('Konto', 'mk-core') => true]);
+        return [__('Domena', 'core') => self::domain()]
+            + ($whose !== '' ? [$event => $whose] : [__('Zdarzenie', 'core') => $what])
+            + array_diff_key($details, [__('Konto', 'core') => true]);
     }
 
     /**
@@ -587,9 +587,9 @@ final class Security
                 . '</tr>';
         }
 
-        // on top: the site's logo, centred – a wide one (the filter mk_core/mail/logo, the Customizer's logo) at most 50% of
+        // on top: the site's logo, centred – a wide one (the filter core/mail/logo, the Customizer's logo) at most 50% of
         // the card, else the site's icon (Site Icon, the theme's favicon) small
-        $logo = (string) apply_filters('mk_core/mail/logo', ($id = (int) get_theme_mod('custom_logo')) ? (string) wp_get_attachment_image_url($id, 'medium') : '');
+        $logo = (string) apply_filters('core/mail/logo', ($id = (int) get_theme_mod('custom_logo')) ? (string) wp_get_attachment_image_url($id, 'medium') : '');
         $image = $logo !== ''
             ? '<img src="' . esc_url($logo) . '" alt="' . esc_attr($domain) . '" width="234" style="display:block;width:50%;max-width:234px;height:auto;margin:0 auto;border:0">'
             : ((($icon = Notifier::icon()) !== '') ? '<img src="' . esc_url($icon) . '" alt="' . esc_attr($domain) . '" width="56" height="56" style="display:block;width:56px;height:56px;margin:0 auto;border:0;border-radius:10px">' : '');
@@ -605,8 +605,8 @@ final class Security
             . '</table>'
             . '<p style="margin:14px 0 0;color:#8c8f94;font-size:12px;line-height:1.5;' . $font . '">'
             /* translators: %s: the site's domain */
-            . str_replace(esc_html($domain), str_replace('.', '&#8203;.', esc_html($domain)), esc_html(sprintf(__('Wiadomość wysłana automatycznie ze strony %s.', 'mk-core'), $domain)))
-            . ' <a href="' . esc_url($url) . '" style="color:#8c8f94;text-decoration:underline">' . esc_html__('Ustawienia powiadomień', 'mk-core') . '</a>'
+            . str_replace(esc_html($domain), str_replace('.', '&#8203;.', esc_html($domain)), esc_html(sprintf(__('Wiadomość wysłana automatycznie ze strony %s.', 'core'), $domain)))
+            . ' <a href="' . esc_url($url) . '" style="color:#8c8f94;text-decoration:underline">' . esc_html__('Ustawienia powiadomień', 'core') . '</a>'
             . '</p>'
             . '</td></tr></table></body></html>';
     }
@@ -649,13 +649,13 @@ final class Security
         $emoji = '';
 
         foreach ([
-            __('Logowanie', 'mk-core') => '',
-            __('Nieudane logowanie', 'mk-core') => ':warning:',
-            __('Nowe konto', 'mk-core') => ':new:',
-            __('Rola administratora', 'mk-core') => ':crown:',
-            __('Zmiana hasła', 'mk-core') => ':key:',
-            __('Zmiana e-maila', 'mk-core') => ':envelope:',
-            __('Nieaktywne konto', 'mk-core') => ':zzz:',
+            __('Logowanie', 'core') => '',
+            __('Nieudane logowanie', 'core') => ':warning:',
+            __('Nowe konto', 'core') => ':new:',
+            __('Rola administratora', 'core') => ':crown:',
+            __('Zmiana hasła', 'core') => ':key:',
+            __('Zmiana e-maila', 'core') => ':envelope:',
+            __('Nieaktywne konto', 'core') => ':zzz:',
         ] as $start => $icon) {
             if (str_starts_with($what, $start . ':') || str_starts_with($what, $start . ' ')) {
                 $emoji = $icon;
@@ -721,7 +721,7 @@ final class Security
             str_contains($agent, 'Chrome/') => 'Chrome',
             str_contains($agent, 'Safari/') => 'Safari',
             str_contains($agent, 'curl') || str_contains($agent, 'WP-CLI') || str_contains($agent, 'WP CLI') => 'WP-CLI',
-            default => $agent === '' ? __('nieznane urządzenie', 'mk-core') : __('przeglądarka', 'mk-core'),
+            default => $agent === '' ? __('nieznane urządzenie', 'core') : __('przeglądarka', 'core'),
         };
         $system = match (true) {
             str_contains($agent, 'iPhone') => 'iPhone',

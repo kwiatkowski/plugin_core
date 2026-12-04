@@ -1,28 +1,28 @@
-/* MK Core – Settings → MK Core → Przegląd → Dodatki: a switch saves at once (wp_ajax_mk_core_addons) and its tab and
+/* _Core – Settings → _Core → Przegląd → Dodatki: a switch saves at once (wp_ajax_core_addons) and its tab and
    "Otwórz" button follow, without a reload; on an error the switch goes back. The form's button stays for no JS. */
 (function () {
-    var form = document.querySelector('.mk-core-set__addons');
+    var form = document.querySelector('.core-set__addons');
 
-    if (!form || !window.mkCoreAddons) {
+    if (!form || !window.coreAddons) {
         return;
     }
 
-    var config = window.mkCoreAddons;
+    var config = window.coreAddons;
 
-    form.classList.add('mk-core-set__addons--live');
+    form.classList.add('core-set__addons--live');
 
     function say(text, isError) {
-        window.mkCoreNotice(text, isError);
+        window.coreNotice(text, isError);
     }
 
     // the tab up top and the "Otwórz" button of one add-on
     function show(id, on) {
-        var tab = document.querySelector('.mk-core-set__tabs [data-mk-addon="' + id + '"]');
+        var tab = document.querySelector('.core-set__tabs [data-core-addon="' + id + '"]');
         var input = form.querySelector('input[name="addons[]"][value="' + id + '"]');
-        var open = input && input.closest('.mk-core-set__addon').querySelector('.mk-core-set__open');
+        var open = input && input.closest('.core-set__addon').querySelector('.core-set__open');
 
         if (tab) {
-            tab.classList.toggle('mk-core-set__tab--off', !on);
+            tab.classList.toggle('core-set__tab--off', !on);
 
             if (on) {
                 tab.removeAttribute('aria-disabled');
@@ -49,7 +49,7 @@
 
         var data = new FormData();
 
-        data.append('action', 'mk_core_addons');
+        data.append('action', 'core_addons');
         data.append('_wpnonce', form.querySelector('[name="_wpnonce"]').value);
         form.querySelectorAll('input[name="addons[]"]:checked').forEach(function (box) {
             data.append('addons[]', box.value);
@@ -85,7 +85,7 @@
 
     // a locked tab can't be followed – also by keyboard or a stray click
     document.addEventListener('click', function (event) {
-        var tab = event.target.closest && event.target.closest('.mk-core-set__tab--off');
+        var tab = event.target.closest && event.target.closest('.core-set__tab--off');
 
         if (tab) {
             event.preventDefault();

@@ -1,6 +1,6 @@
 <?php
 
-namespace MKCore\Support;
+namespace Core\Support;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
  * The project plugin – the must-use plugin with `Core Role: project` in its header (_Theme): the site's fields
  * (acf-json/), its mail logo (assets/mail/logo.png) and what only this project does. Looked up once per request.
  *
- * Filter `mk_core/dashboard/project_plugin_prefix` – the older way: a plugin whose name starts with it (_THEME).
+ * Filter `core/dashboard/project_plugin_prefix` – the older way: a plugin whose name starts with it (_THEME).
  */
 final class Project
 {
@@ -57,7 +57,7 @@ final class Project
             return null;
         }
 
-        $prefix = (string) apply_filters('mk_core/dashboard/project_plugin_prefix', '_THEME');
+        $prefix = (string) apply_filters('core/dashboard/project_plugin_prefix', '_THEME');
         $fallback = null;
 
         foreach (glob(WPMU_PLUGIN_DIR . '/*/*.php') ?: [] as $file) {

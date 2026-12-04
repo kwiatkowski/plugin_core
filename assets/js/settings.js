@@ -1,14 +1,14 @@
-/* MK Core – a module's tab in Settings → MK Core: colour pickers, the media library for image fields, the switches that
+/* _Core – a module's tab in Settings → _Core: colour pickers, the media library for image fields, the switches that
    depend on others, saving without a reload – and the unsaved changes: Zapisz only when something changed, the changed
    rows marked, their list by Zapisz, a dot on the tab, a question before leaving the page. */
 (function ($) {
-    var forms = $('.mk-core-set__module-form');
+    var forms = $('.core-set__module-form');
 
     // ---- the unsaved changes
 
-    // a field's key from its name: mk[slug] / mk[sliding_roles][]
+    // a field's key from its name: core[slug] / core[sliding_roles][]
     function keyOf(input) {
-        var match = /^mk\[([^\]]+)\]/.exec(input.name || '');
+        var match = /^core\[([^\]]+)\]/.exec(input.name || '');
 
         return match ? match[1] : null;
     }
@@ -17,7 +17,7 @@
     function fields(form) {
         var found = {};
 
-        $(form).find('input[name^="mk["], textarea[name^="mk["], select[name^="mk["]').each(function () {
+        $(form).find('input[name^="core["], textarea[name^="core["], select[name^="core["]').each(function () {
             var key = keyOf(this);
 
             if (!key || (this.type === 'hidden' && $(form).find('[name="' + this.name + '"]').not('[type="hidden"]').length)) {
@@ -63,7 +63,7 @@
             saved[key] = read(inputs);
         });
 
-        $(form).data('mkSaved', saved);
+        $(form).data('coreSaved', saved);
     }
 
     function plural(count) {
@@ -78,10 +78,10 @@
     }
 
     function check(form) {
-        var saved = $(form).data('mkSaved') || {};
+        var saved = $(form).data('coreSaved') || {};
         var changes = [];
 
-        $(form).find('.mk-core-set__row').removeClass('is-dirty');
+        $(form).find('.core-set__row').removeClass('is-dirty');
 
         $.each(fields(form), function (key, inputs) {
             var now = read(inputs);
@@ -91,45 +91,45 @@
                 return;
             }
 
-            var row = $(inputs[0]).closest('.mk-core-set__row');
+            var row = $(inputs[0]).closest('.core-set__row');
 
             row.addClass('is-dirty');
-            var label = row.find('label.mk-core-set__label').first();
+            var label = row.find('label.core-set__label').first();
 
             changes.push({ label: label.attr('data-full') || label.text().trim(), before: before.text, now: now.text });
         });
 
-        var pending = $(form).find('.mk-core-set__pending');
-        var list = pending.find('.mk-core-set__pending-list').empty();
+        var pending = $(form).find('.core-set__pending');
+        var list = pending.find('.core-set__pending-list').empty();
 
         changes.forEach(function (change) {
-            $('<span class="mk-core-set__pending-item">')
+            $('<span class="core-set__pending-item">')
                 .append($('<strong>').text(change.label + ': '))
-                .append($('<span class="mk-core-set__was">').text(change.before))
+                .append($('<span class="core-set__was">').text(change.before))
                 .append(' → ')
                 .append($('<span>').text(change.now))
                 .appendTo(list);
         });
 
-        pending.prop('hidden', !changes.length).find('.mk-core-set__pending-count').text(plural(changes.length));
+        pending.prop('hidden', !changes.length).find('.core-set__pending-count').text(plural(changes.length));
 
         if (!$(form).hasClass('is-saving')) {
             // nothing to save – or a field that's wrong (its bubble says why)
-            $(form).find('.mk-core-set__save').prop('disabled', !changes.length || $(form).find('.is-invalid').length > 0);
+            $(form).find('.core-set__save').prop('disabled', !changes.length || $(form).find('.is-invalid').length > 0);
         }
 
         // the dot on the tab of this form
-        var panel = $(form).closest('.mk-core-set__panel').attr('data-mk-panel');
+        var panel = $(form).closest('.core-set__panel').attr('data-core-panel');
 
-        $('.mk-core-set__tabs [data-mk-tab="' + panel + '"]').toggleClass('is-dirty', changes.length > 0);
+        $('.core-set__tabs [data-core-tab="' + panel + '"]').toggleClass('is-dirty', changes.length > 0);
 
         return changes.length;
     }
 
     // a number over its max (or below 0): a red border and a red bubble under it, at once
     function validate(field) {
-        var control = $(field).closest('.mk-core-set__control');
-        var bubble = control.find('.mk-core-set__invalid');
+        var control = $(field).closest('.core-set__control');
+        var bubble = control.find('.core-set__invalid');
         var raw = String(field.value).trim().replace(',', '.');
         var value = parseFloat(raw);
         var max = parseFloat(field.getAttribute('max'));
@@ -151,13 +151,13 @@
         }
 
         if (!bubble.length) {
-            bubble = $('<span class="mk-core-set__invalid" role="alert">').appendTo(control);
+            bubble = $('<span class="core-set__invalid" role="alert">').appendTo(control);
         }
 
         bubble.text(message);
     }
 
-    $(document).on('input change', '.mk-core-set__module-form input[type="number"]', function () {
+    $(document).on('input change', '.core-set__module-form input[type="number"]', function () {
         validate(this);
         checkAll();
     });
@@ -168,19 +168,19 @@
 
     // the hex by a colour field, and its copy icon
     function hexes() {
-        $('.mk-core-set__hex').each(function () {
+        $('.core-set__hex').each(function () {
             var value = String(document.getElementById(this.getAttribute('data-for')).value).trim();
 
-            $(this).find('.mk-core-set__hex-value').text(value || '—');
-            $(this).find('.mk-core-set__hex-copy, .mk-core-set__hex-clear').prop('disabled', !value);
+            $(this).find('.core-set__hex-value').text(value || '—');
+            $(this).find('.core-set__hex-copy, .core-set__hex-clear').prop('disabled', !value);
             // no colour: the swatch shows a red ✕
             $('#' + this.getAttribute('data-for')).closest('.wp-picker-container').toggleClass('is-empty', !value);
         });
     }
 
     // „Usuń kolor”: the picker's own clear – it empties the field and the swatch and tells colourChanged
-    $(document).on('click', '.mk-core-set__hex-clear', function () {
-        var field = $('#' + $(this).closest('.mk-core-set__hex').attr('data-for'));
+    $(document).on('click', '.core-set__hex-clear', function () {
+        var field = $('#' + $(this).closest('.core-set__hex').attr('data-for'));
         var clear = field.closest('.wp-picker-container').find('.wp-picker-clear, .wp-picker-default').first();
 
         if (clear.length) {
@@ -200,22 +200,22 @@
         colourTimer = setTimeout(function () { checkAll(); hexes(); }, 30);
     }
 
-    $('.mk-core-color').wpColorPicker({ change: colourChanged, clear: colourChanged });
+    $('.core-color').wpColorPicker({ change: colourChanged, clear: colourChanged });
 
     // a copy icon in the colour's box, before ✕ (the hex chip with its own copy is hidden in the module forms)
-    $('.mk-core-color').each(function () {
+    $('.core-color').each(function () {
         var wrap = $(this).closest('.wp-picker-container');
         var clear = wrap.find('.wp-picker-clear, .wp-picker-default').first();
 
-        if (!wrap.find('.mk-core-set__pick-copy').length) {
-            var copy = $('<button type="button" class="mk-core-set__pick-copy" title="Kopiuj kolor" aria-label="Kopiuj kolor"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span></button>');
+        if (!wrap.find('.core-set__pick-copy').length) {
+            var copy = $('<button type="button" class="core-set__pick-copy" title="Kopiuj kolor" aria-label="Kopiuj kolor"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span></button>');
             clear.length ? copy.insertBefore(clear) : wrap.append(copy);
         }
     });
 
-    $(document).on('click', '.mk-core-set__pick-copy', function (event) {
+    $(document).on('click', '.core-set__pick-copy', function (event) {
         var button = this;
-        var value = String($(button).closest('.wp-picker-container').find('.mk-core-color').val() || '').trim();
+        var value = String($(button).closest('.wp-picker-container').find('.core-color').val() || '').trim();
 
         event.preventDefault();
         event.stopPropagation();
@@ -229,19 +229,19 @@
 
             icon.removeClass('dashicons-admin-page').addClass('dashicons-yes');
             setTimeout(function () { icon.removeClass('dashicons-yes').addClass('dashicons-admin-page'); }, 1500);
-            window.mkCoreNotice('Skopiowano: ' + value);
+            window.coreNotice('Skopiowano: ' + value);
         }).catch(function () {
-            window.mkCoreNotice('Nie udało się skopiować.', true);
+            window.coreNotice('Nie udało się skopiować.', true);
         });
     });
 
     // Iris shows itself the first time the hex field gets focus – behind WordPress's back (its „open” state stays off, so
     // nothing could close it); the field is always in sight now, so that happened on the first click into it. Instead a
     // click into the field opens the picker the WordPress way
-    $('.mk-core-color').off('focus');
+    $('.core-color').off('focus');
 
     // on the field itself – WordPress stops a click inside the picker from going further up
-    $('.mk-core-color').on('click', function () {
+    $('.core-color').on('click', function () {
         var toggle = $(this).closest('.wp-picker-container').find('.wp-color-result')[0];
 
         if (toggle && !toggle.classList.contains('wp-picker-open')) {
@@ -304,9 +304,9 @@
     // CSS fields: WordPress' code editor – it writes back to the field on every change (the unsaved changes see it)
     var editors = {};
 
-    if (window.wp && wp.codeEditor && window.mkCoreSettings && mkCoreSettings.codeEditor) {
-        $('.mk-core-set__code').each(function () {
-            var editor = wp.codeEditor.initialize(this, mkCoreSettings.codeEditor);
+    if (window.wp && wp.codeEditor && window.coreSettings && coreSettings.codeEditor) {
+        $('.core-set__code').each(function () {
+            var editor = wp.codeEditor.initialize(this, coreSettings.codeEditor);
             var field = this;
 
             editors[field.id] = editor.codemirror;
@@ -317,7 +317,7 @@
         });
     }
 
-    $(document).on('click', '.mk-core-media', function (event) {
+    $(document).on('click', '.core-media', function (event) {
         event.preventDefault();
 
         var target = document.getElementById(this.getAttribute('data-target'));
@@ -358,12 +358,12 @@
     }
 
     function copyState() {
-        $('.mk-core-set__copy').each(function () {
+        $('.core-set__copy').each(function () {
             this.disabled = !String(document.getElementById(this.getAttribute('data-target')).value).trim();
         });
 
         // „open in a new tab”: the address as typed – nothing typed, nothing to open
-        $('.mk-core-set__visit').each(function () {
+        $('.core-set__visit').each(function () {
             var value = String(document.getElementById(this.getAttribute('data-target')).value).trim().replace(/^\/+|\/+$/g, '');
 
             this.href = this.getAttribute('data-prefix') + value + (value ? this.getAttribute('data-suffix') : '');
@@ -374,12 +374,12 @@
 
     // „Usuń obrazek”: the field emptied, its preview hidden – and the icon gone until there's an image again
     function imageClearState() {
-        $('.mk-core-set__image-clear').each(function () {
+        $('.core-set__image-clear').each(function () {
             this.disabled = !String(document.getElementById(this.getAttribute('data-target')).value).trim();
         });
     }
 
-    $(document).on('click', '.mk-core-set__image-clear', function () {
+    $(document).on('click', '.core-set__image-clear', function () {
         var field = document.getElementById(this.getAttribute('data-target'));
         var preview = document.getElementById(field.id + '-preview');
 
@@ -396,14 +396,14 @@
         field.focus();
     });
 
-    $(document).on('input change', '.mk-core-set__control input[type="url"]', imageClearState);
+    $(document).on('input change', '.core-set__control input[type="url"]', imageClearState);
     imageClearState();
 
-    $(document).on('click', '.mk-core-set__visit.is-disabled', function (event) {
+    $(document).on('click', '.core-set__visit.is-disabled', function (event) {
         event.preventDefault();
     });
 
-    $(document).on('click', '.mk-core-set__copy', function () {
+    $(document).on('click', '.core-set__copy', function () {
         var button = this;
         var value = String(document.getElementById(button.getAttribute('data-target')).value).trim();
         var address = button.getAttribute('data-prefix') + value.replace(/^\/+|\/+$/g, '') + button.getAttribute('data-suffix');
@@ -413,32 +413,32 @@
 
             icon.removeClass('dashicons-admin-page').addClass('dashicons-yes');
             setTimeout(function () { icon.removeClass('dashicons-yes').addClass('dashicons-admin-page'); }, 1500);
-            window.mkCoreNotice('Skopiowano: ' + address);
+            window.coreNotice('Skopiowano: ' + address);
         }).catch(function () {
-            window.mkCoreNotice('Nie udało się skopiować.', true);
+            window.coreNotice('Nie udało się skopiować.', true);
         });
     });
 
-    $(document).on('input', '.mk-core-set__module-form input', copyState);
+    $(document).on('input', '.core-set__module-form input', copyState);
     copyState();
 
     // the copy icon by a colour's hex
-    $(document).on('click', '.mk-core-set__hex-copy', function () {
+    $(document).on('click', '.core-set__hex-copy', function () {
         var button = this;
-        var value = $(button).closest('.mk-core-set__hex').find('.mk-core-set__hex-value').text();
+        var value = $(button).closest('.core-set__hex').find('.core-set__hex-value').text();
 
         copyText(value).then(function () {
             var icon = $(button).find('.dashicons');
 
             icon.removeClass('dashicons-admin-page').addClass('dashicons-yes');
             setTimeout(function () { icon.removeClass('dashicons-yes').addClass('dashicons-admin-page'); }, 1500);
-            window.mkCoreNotice('Skopiowano: ' + value);
+            window.coreNotice('Skopiowano: ' + value);
         }).catch(function () {
-            window.mkCoreNotice('Nie udało się skopiować.', true);
+            window.coreNotice('Nie udało się skopiować.', true);
         });
     });
 
-    $(document).on('input change', '.mk-core-color', hexes);
+    $(document).on('input change', '.core-color', hexes);
     hexes();
 
     // an image's width (data-preview-width): its preview follows as you type – empty: the default (the placeholder)
@@ -455,7 +455,7 @@
     $('[data-preview-width]').each(function () { previewWidth(this); });
 
     // an address typed by hand – the preview follows
-    $(document).on('change', '.mk-core-set__control input[type="url"]', function () {
+    $(document).on('change', '.core-set__control input[type="url"]', function () {
         var preview = document.getElementById(this.id + '-preview');
 
         if (preview) {
@@ -475,7 +475,7 @@
             }
 
             this.disabled = off;
-            $(this).closest('.mk-core-set__row').toggleClass('is-off', off);
+            $(this).closest('.core-set__row').toggleClass('is-off', off);
         });
 
         // data-needs – a switch: greyed out while it's off; a select: hidden while it's on another value (nothing
@@ -484,14 +484,14 @@
         $('[data-needs]').each(function () {
             var need = this.getAttribute('data-needs').split('=');
             var master = document.getElementById(need[0]);
-            var masterRow = $(master).closest('.mk-core-set__row');
+            var masterRow = $(master).closest('.core-set__row');
             var select = !!master && master.tagName === 'SELECT';
             var on = !!master && (select ? (need.length > 1 ? need[1].split('|').indexOf(master.value) !== -1 : master.value !== '') : master.checked);
             var hidden = (select && !on) || masterRow.hasClass('is-hidden');
             var off = !hidden && (!on || masterRow.hasClass('is-off'));
 
-            $(this).closest('.mk-core-set__field').find('input, textarea, select, button').attr('tabindex', off || hidden ? '-1' : null);
-            $(this).closest('.mk-core-set__row').toggleClass('is-off', off).toggleClass('is-hidden', hidden);
+            $(this).closest('.core-set__field').find('input, textarea, select, button').attr('tabindex', off || hidden ? '-1' : null);
+            $(this).closest('.core-set__row').toggleClass('is-off', off).toggleClass('is-hidden', hidden);
         });
 
         tidy();
@@ -499,17 +499,17 @@
 
     // with rows hidden: a line of columns, a group's name, a card – hidden too when nothing of theirs is left
     function tidy() {
-        $('.mk-core-set__module-form .mk-core-set__row--split').each(function () {
-            var rows = $(this).children('.mk-core-set__row');
+        $('.core-set__module-form .core-set__row--split').each(function () {
+            var rows = $(this).children('.core-set__row');
 
             $(this).toggleClass('is-hidden', rows.length > 0 && rows.filter(':not(.is-hidden)').length === 0);
         });
 
-        $('.mk-core-set__module-form .mk-core-set__row--parent').each(function () {
+        $('.core-set__module-form .core-set__row--parent').each(function () {
             var shown = false;
             var next = this.nextElementSibling;
 
-            while (next && next.classList.contains('mk-core-set__row--child') && !next.classList.contains('mk-core-set__row--parent')) {
+            while (next && next.classList.contains('core-set__row--child') && !next.classList.contains('core-set__row--parent')) {
                 shown = shown || !next.classList.contains('is-hidden');
                 next = next.nextElementSibling;
             }
@@ -517,14 +517,14 @@
             $(this).toggleClass('is-hidden', !shown);
         });
 
-        $('.mk-core-set__module-form .mk-core-set__card').each(function () {
-            var rows = $(this).find('.mk-core-set__rows').children('.mk-core-set__row');
+        $('.core-set__module-form .core-set__card').each(function () {
+            var rows = $(this).find('.core-set__rows').children('.core-set__row');
 
             $(this).toggleClass('is-hidden', rows.length > 0 && rows.filter(':not(.is-hidden)').length === 0);
         });
     }
 
-    $(document).on('change', '.mk-core-set__module-form input[type="checkbox"], .mk-core-set__module-form select', follow);
+    $(document).on('change', '.core-set__module-form input[type="checkbox"], .core-set__module-form select', follow);
     follow();
 
     // the state as the page came – then every change is compared with it
@@ -537,20 +537,20 @@
 
     function drawTags(hidden) {
         var box = document.querySelector('[data-tags-for="' + hidden.id + '"]');
-        var typing = box ? box.querySelector('.mk-core-set__tags-input') : null;
+        var typing = box ? box.querySelector('.core-set__tags-input') : null;
 
         if (!box) {
             return;
         }
 
-        box.querySelectorAll('.mk-core-set__tag').forEach(function (chip) { chip.remove(); });
+        box.querySelectorAll('.core-set__tag').forEach(function (chip) { chip.remove(); });
 
         tagsOf(hidden).forEach(function (tag) {
             var chip = document.createElement('span');
             var text = document.createElement('span');
 
-            chip.className = 'mk-core-set__tag';
-            text.className = 'mk-core-set__tag-text';
+            chip.className = 'core-set__tag';
+            text.className = 'core-set__tag-text';
             text.textContent = tag;
             chip.appendChild(text);
 
@@ -558,7 +558,7 @@
                 var remove = document.createElement('button');
 
                 remove.type = 'button';
-                remove.className = 'mk-core-set__tag-remove';
+                remove.className = 'core-set__tag-remove';
                 remove.setAttribute('aria-label', 'Usuń ' + tag);
                 remove.innerHTML = '<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>';
                 chip.appendChild(remove);
@@ -591,7 +591,7 @@
         typing.value = '';
     }
 
-    $(document).on('keydown', '.mk-core-set__tags-input', function (event) {
+    $(document).on('keydown', '.core-set__tags-input', function (event) {
         var hidden = document.getElementById(this.closest('[data-tags-for]').getAttribute('data-tags-for'));
 
         if (event.key === 'Enter' || event.key === ',' || event.key === ';') {
@@ -603,26 +603,26 @@
     });
 
     // a pasted list, or what was typed when leaving the box
-    $(document).on('blur', '.mk-core-set__tags-input', function () { addTyped(this); });
-    $(document).on('paste', '.mk-core-set__tags-input', function () {
+    $(document).on('blur', '.core-set__tags-input', function () { addTyped(this); });
+    $(document).on('paste', '.core-set__tags-input', function () {
         var typing = this;
 
         setTimeout(function () { if (/[\n,;]/.test(typing.value)) { addTyped(typing); } }, 0);
     });
 
-    $(document).on('click', '.mk-core-set__tag-remove', function () {
+    $(document).on('click', '.core-set__tag-remove', function () {
         var box = this.closest('[data-tags-for]');
         var hidden = document.getElementById(box.getAttribute('data-tags-for'));
-        var tag = this.closest('.mk-core-set__tag').querySelector('.mk-core-set__tag-text').textContent;
+        var tag = this.closest('.core-set__tag').querySelector('.core-set__tag-text').textContent;
 
         setTags(hidden, tagsOf(hidden).filter(function (one) { return one !== tag; }));
-        box.querySelector('.mk-core-set__tags-input').focus();
+        box.querySelector('.core-set__tags-input').focus();
     });
 
     // a click on the box – type
-    $(document).on('click', '.mk-core-set__tags', function (event) {
+    $(document).on('click', '.core-set__tags', function (event) {
         if (event.target === this) {
-            $(this).find('.mk-core-set__tags-input').trigger('focus');
+            $(this).find('.core-set__tags-input').trigger('focus');
         }
     });
 
@@ -637,86 +637,86 @@
         var tens = value % 100;
         var ones = value % 10;
         var unit = value === 1 ? units[0] : (ones >= 2 && ones <= 4 && (tens < 12 || tens > 14) ? units[1] : units[2]);
-        var out = range.parentNode.querySelector('.mk-core-set__slider-value');
+        var out = range.parentNode.querySelector('.core-set__slider-value');
 
         out.textContent = value === 0 && units[3] ? units[3] : value + (unit ? ' ' + unit : '');
         out.classList.toggle('is-zero', value === 0);
         // the filled part of the track
         var low = parseFloat(range.min) || 0;
 
-        range.style.setProperty('--mk-core-range', ((value - low) / ((parseFloat(range.max) || 1) - low) * 100) + '%');
+        range.style.setProperty('--core-range', ((value - low) / ((parseFloat(range.max) || 1) - low) * 100) + '%');
     }
 
-    $(document).on('input change', '.mk-core-set__slider input[type="range"]', function () { sayRange(this); });
-    $('.mk-core-set__slider input[type="range"]').each(function () { sayRange(this); });
+    $(document).on('input change', '.core-set__slider input[type="range"]', function () { sayRange(this); });
+    $('.core-set__slider input[type="range"]').each(function () { sayRange(this); });
 
     // ---- choices: a dropdown with checkboxes – its button says what's chosen
     function sayChoices(box) {
-        var ticked = Array.prototype.slice.call(box.querySelectorAll('.mk-core-set__choice input')).filter(function (input) { return input.checked; });
-        var all = box.querySelectorAll('.mk-core-set__choice input').length;
-        var names = ticked.map(function (input) { return input.parentNode.querySelector('.mk-core-set__choice-label').textContent.trim(); });
+        var ticked = Array.prototype.slice.call(box.querySelectorAll('.core-set__choice input')).filter(function (input) { return input.checked; });
+        var all = box.querySelectorAll('.core-set__choice input').length;
+        var names = ticked.map(function (input) { return input.parentNode.querySelector('.core-set__choice-label').textContent.trim(); });
 
-        box.querySelector('.mk-core-set__choices-text').textContent = !ticked.length ? box.getAttribute('data-none')
+        box.querySelector('.core-set__choices-text').textContent = !ticked.length ? box.getAttribute('data-none')
             : (ticked.length === all ? box.getAttribute('data-all') : names.slice(0, 2).join(', ') + (names.length > 2 ? ' …' : ''));
-        box.querySelector('.mk-core-set__choices-count').textContent = ticked.length + ' / ' + all;
+        box.querySelector('.core-set__choices-count').textContent = ticked.length + ' / ' + all;
     }
 
     function openChoices(box, open) {
-        var list = box.querySelector('.mk-core-set__choices-list');
+        var list = box.querySelector('.core-set__choices-list');
 
         list.hidden = !open;
         box.classList.toggle('is-open', open);
-        box.querySelector('.mk-core-set__choices-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+        box.querySelector('.core-set__choices-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
-    $('.mk-core-set__choices').each(function () { sayChoices(this); });
+    $('.core-set__choices').each(function () { sayChoices(this); });
 
-    $(document).on('click', '.mk-core-set__choices-toggle', function () {
-        var box = this.closest('.mk-core-set__choices');
+    $(document).on('click', '.core-set__choices-toggle', function () {
+        var box = this.closest('.core-set__choices');
 
-        $('.mk-core-set__choices.is-open').not(box).each(function () { openChoices(this, false); });
-        openChoices(box, box.querySelector('.mk-core-set__choices-list').hidden);
+        $('.core-set__choices.is-open').not(box).each(function () { openChoices(this, false); });
+        openChoices(box, box.querySelector('.core-set__choices-list').hidden);
     });
 
-    $(document).on('change', '.mk-core-set__choice input', function () { sayChoices(this.closest('.mk-core-set__choices')); });
+    $(document).on('change', '.core-set__choice input', function () { sayChoices(this.closest('.core-set__choices')); });
 
     $(document).on('click', function (event) {
-        if (!$(event.target).closest('.mk-core-set__choices').length) {
-            $('.mk-core-set__choices.is-open').each(function () { openChoices(this, false); });
+        if (!$(event.target).closest('.core-set__choices').length) {
+            $('.core-set__choices.is-open').each(function () { openChoices(this, false); });
         }
     });
 
     $(document).on('keydown', function (event) {
         if (event.key === 'Escape') {
-            $('.mk-core-set__choices.is-open').each(function () {
+            $('.core-set__choices.is-open').each(function () {
                 openChoices(this, false);
-                this.querySelector('.mk-core-set__choices-toggle').focus();
+                this.querySelector('.core-set__choices-toggle').focus();
             });
         }
     });
 
 
-    // ---- a select: MK Core's dropdown over it (the choices field's look) – one option, a tick by it; the select
+    // ---- a select: _Core's dropdown over it (the choices field's look) – one option, a tick by it; the select
     // stays hidden and keeps the value, a pick sets it and sends `change` (dirty, the fields that need it)
     function sayDropdown(select) {
         var box = select.nextElementSibling;
         var chosen = select.options[select.selectedIndex];
 
-        if (!box || !box.classList.contains('mk-core-set__dropdown')) {
+        if (!box || !box.classList.contains('core-set__dropdown')) {
             return;
         }
 
-        box.querySelector('.mk-core-set__choices-text').textContent = chosen ? chosen.textContent : '';
-        $(box).find('.mk-core-set__option').each(function () {
+        box.querySelector('.core-set__choices-text').textContent = chosen ? chosen.textContent : '';
+        $(box).find('.core-set__option').each(function () {
             var on = this.getAttribute('data-value') === select.value;
 
             this.classList.toggle('is-chosen', on);
             this.setAttribute('aria-selected', on ? 'true' : 'false');
         });
-        box.querySelector('.mk-core-set__choices-toggle').disabled = select.disabled;
+        box.querySelector('.core-set__choices-toggle').disabled = select.disabled;
     }
 
-    var dropdowns = '.mk-core-set__module-form select.mk-core-set__select, .mk-core-set select.mk-core-accounts__filter';
+    var dropdowns = '.core-set__module-form select.core-set__select, .core-set select.core-accounts__filter';
 
     function dropdown(select) {
         if (select.classList.contains('is-enhanced')) {
@@ -727,13 +727,13 @@
         var toggle = document.createElement('button');
         var list = document.createElement('div');
 
-        box.className = 'mk-core-set__choices mk-core-set__dropdown';
+        box.className = 'core-set__choices core-set__dropdown';
         toggle.type = 'button';
-        toggle.className = 'mk-core-set__choices-toggle';
+        toggle.className = 'core-set__choices-toggle';
         toggle.setAttribute('aria-haspopup', 'listbox');
         toggle.setAttribute('aria-expanded', 'false');
-        toggle.innerHTML = '<span class="mk-core-set__choices-text"></span><span class="dashicons dashicons-arrow-down-alt2 mk-core-accounts__caret" aria-hidden="true"></span>';
-        list.className = 'mk-core-set__choices-list';
+        toggle.innerHTML = '<span class="core-set__choices-text"></span><span class="dashicons dashicons-arrow-down-alt2 core-accounts__caret" aria-hidden="true"></span>';
+        list.className = 'core-set__choices-list';
         list.setAttribute('role', 'listbox');
         list.hidden = true;
 
@@ -741,10 +741,10 @@
             var item = document.createElement('button');
 
             item.type = 'button';
-            item.className = 'mk-core-set__choice mk-core-set__option';
+            item.className = 'core-set__choice core-set__option';
             item.setAttribute('role', 'option');
             item.setAttribute('data-value', option.value);
-            item.innerHTML = '<span class="mk-core-set__option-label"></span><span class="dashicons dashicons-yes mk-core-set__option-tick" aria-hidden="true"></span>';
+            item.innerHTML = '<span class="core-set__option-label"></span><span class="dashicons dashicons-yes core-set__option-tick" aria-hidden="true"></span>';
             item.firstChild.textContent = option.textContent;
             list.appendChild(item);
         });
@@ -761,15 +761,15 @@
 
     $(dropdowns).each(function () { dropdown(this); });
     // for the other scripts' selects (Użytkownicy: the role in its dialog)
-    window.mkCoreDropdown = dropdown;
+    window.coreDropdown = dropdown;
 
     // the value came back (a save, a reset) or was set elsewhere
     $(document).on('change', 'select.is-enhanced', function () { sayDropdown(this); });
     // another script may set a value quietly (Użytkownicy: the remembered filter) – said again once all have run
     $(window).on('load', function () { $(dropdowns).each(function () { sayDropdown(this); }); });
 
-    $(document).on('click', '.mk-core-set__option', function () {
-        var box = this.closest('.mk-core-set__dropdown');
+    $(document).on('click', '.core-set__option', function () {
+        var box = this.closest('.core-set__dropdown');
         var select = box.previousElementSibling;
 
         if (select.value !== this.getAttribute('data-value')) {
@@ -780,13 +780,13 @@
         }
 
         openChoices(box, false);
-        box.querySelector('.mk-core-set__choices-toggle').focus();
+        box.querySelector('.core-set__choices-toggle').focus();
     });
 
     // the keys: ↓ / ↑ open it at the chosen one and move through the list, Home / End, Esc closes (above)
-    $(document).on('keydown', '.mk-core-set__dropdown', function (event) {
+    $(document).on('keydown', '.core-set__dropdown', function (event) {
         var box = this;
-        var items = $(box).find('.mk-core-set__option').get();
+        var items = $(box).find('.core-set__option').get();
         var at = items.indexOf(document.activeElement);
 
         if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(event.key) === -1) {
@@ -795,10 +795,10 @@
 
         event.preventDefault();
 
-        if (box.querySelector('.mk-core-set__choices-list').hidden) {
-            $('.mk-core-set__choices.is-open').not(box).each(function () { openChoices(this, false); });
+        if (box.querySelector('.core-set__choices-list').hidden) {
+            $('.core-set__choices.is-open').not(box).each(function () { openChoices(this, false); });
             openChoices(box, true);
-            (box.querySelector('.mk-core-set__option.is-chosen') || items[0]).focus();
+            (box.querySelector('.core-set__option.is-chosen') || items[0]).focus();
             return;
         }
 
@@ -809,13 +809,13 @@
     });
 
     // opened with the mouse: the chosen one in focus, so the keys go on from it
-    $(document).on('click', '.mk-core-set__dropdown .mk-core-set__choices-toggle', function () {
-        var box = this.closest('.mk-core-set__dropdown');
+    $(document).on('click', '.core-set__dropdown .core-set__choices-toggle', function () {
+        var box = this.closest('.core-set__dropdown');
 
         sayDropdown(box.previousElementSibling);
 
-        if (!box.querySelector('.mk-core-set__choices-list').hidden) {
-            var chosen = box.querySelector('.mk-core-set__option.is-chosen');
+        if (!box.querySelector('.core-set__choices-list').hidden) {
+            var chosen = box.querySelector('.core-set__option.is-chosen');
 
             if (chosen) {
                 chosen.focus();
@@ -824,7 +824,7 @@
     });
 
 
-    // ---- a date and a time: MK Core's own picker over the datetime-local field (the value stays Y-m-dTH:i)
+    // ---- a date and a time: _Core's own picker over the datetime-local field (the value stays Y-m-dTH:i)
     var MONTHS = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
     var DAYS = ['pon', 'wto', 'śro', 'czw', 'pią', 'sob', 'nie'];
 
@@ -841,16 +841,16 @@
         var dateOnly = input.type === 'date';
         var min = dateOnly && input.min ? input.min : '';
 
-        wrap.className = 'mk-core-set__dt';
+        wrap.className = 'core-set__dt';
         toggle.type = 'button';
-        toggle.className = 'mk-core-set__dt-toggle';
+        toggle.className = 'core-set__dt-toggle';
         toggle.setAttribute('aria-haspopup', 'dialog');
         toggle.setAttribute('aria-expanded', 'false');
         toggle.innerHTML = '<span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span>';
-        text.className = 'mk-core-set__dt-text';
+        text.className = 'core-set__dt-text';
         toggle.appendChild(text);
-        toggle.insertAdjacentHTML('beforeend', '<span class="mk-core-accounts__caret" aria-hidden="true"></span>');
-        pop.className = 'mk-core-set__dt-pop';
+        toggle.insertAdjacentHTML('beforeend', '<span class="core-accounts__caret" aria-hidden="true"></span>');
+        pop.className = 'core-set__dt-pop';
         pop.hidden = true;
 
         input.parentNode.insertBefore(wrap, input);
@@ -878,7 +878,7 @@
         }
 
         function select(cls, from, to, step, value, label) {
-            var s = '<label class="mk-core-set__dt-time-part"><span class="screen-reader-text">' + label + '</span><select class="' + cls + '">';
+            var s = '<label class="core-set__dt-time-part"><span class="screen-reader-text">' + label + '</span><select class="' + cls + '">';
 
             for (var i = from; i <= to; i += step) {
                 s += '<option value="' + i + '"' + (i === value ? ' selected' : '') + '>' + pad2(i) + '</option>';
@@ -899,10 +899,10 @@
             var today = new Date();
             var h = picked ? picked.h : 12;
             var mi = picked ? picked.mi : 0;
-            var html = '<div class="mk-core-set__dt-head"><button type="button" class="mk-core-set__dt-nav" data-step="-1" aria-label="Poprzedni miesiąc"><span class="dashicons dashicons-arrow-left-alt2"></span></button>'
+            var html = '<div class="core-set__dt-head"><button type="button" class="core-set__dt-nav" data-step="-1" aria-label="Poprzedni miesiąc"><span class="dashicons dashicons-arrow-left-alt2"></span></button>'
                 + '<strong>' + MONTHS[view.mo] + ' ' + view.y + '</strong>'
-                + '<button type="button" class="mk-core-set__dt-nav" data-step="1" aria-label="Następny miesiąc"><span class="dashicons dashicons-arrow-right-alt2"></span></button></div>'
-                + '<div class="mk-core-set__dt-grid">' + DAYS.map(function (d) { return '<span class="mk-core-set__dt-dow">' + d + '</span>'; }).join('');
+                + '<button type="button" class="core-set__dt-nav" data-step="1" aria-label="Następny miesiąc"><span class="dashicons dashicons-arrow-right-alt2"></span></button></div>'
+                + '<div class="core-set__dt-grid">' + DAYS.map(function (d) { return '<span class="core-set__dt-dow">' + d + '</span>'; }).join('');
 
             for (var i = 0; i < lead; i++) {
                 html += '<span></span>';
@@ -914,19 +914,19 @@
 
                 var before = min !== '' && view.y + '-' + pad2(view.mo + 1) + '-' + pad2(d) < min;
 
-                html += '<button type="button" class="mk-core-set__dt-day' + (on ? ' is-on' : '') + (now ? ' is-today' : '') + '" data-day="' + d + '"' + (before ? ' disabled' : '') + '>' + d + '</button>';
+                html += '<button type="button" class="core-set__dt-day' + (on ? ' is-on' : '') + (now ? ' is-today' : '') + '" data-day="' + d + '"' + (before ? ' disabled' : '') + '>' + d + '</button>';
             }
 
             var todayAllowed = min === '' || today.getFullYear() + '-' + pad2(today.getMonth() + 1) + '-' + pad2(today.getDate()) >= min;
 
-            html += '</div>' + (dateOnly ? '' : '<div class="mk-core-set__dt-time"><span class="mk-core-set__dt-time-label">Godzina</span>'
-                + select('mk-core-set__dt-hour', 0, 23, 1, h, 'godzina') + '<span class="mk-core-set__dt-colon">:</span>' + select('mk-core-set__dt-min', 0, 55, 5, mi, 'minuty') + '</div>')
-                + '<div class="mk-core-set__dt-foot"><button type="button" class="mk-core-set__dt-link" data-do="clear">Wyczyść</button>'
-                + (todayAllowed ? '<button type="button" class="mk-core-set__dt-link" data-do="today">Dzisiaj</button>' : '')
-                + '<button type="button" class="mk-core-set__dt-done" data-do="done">Gotowe</button></div>';
+            html += '</div>' + (dateOnly ? '' : '<div class="core-set__dt-time"><span class="core-set__dt-time-label">Godzina</span>'
+                + select('core-set__dt-hour', 0, 23, 1, h, 'godzina') + '<span class="core-set__dt-colon">:</span>' + select('core-set__dt-min', 0, 55, 5, mi, 'minuty') + '</div>')
+                + '<div class="core-set__dt-foot"><button type="button" class="core-set__dt-link" data-do="clear">Wyczyść</button>'
+                + (todayAllowed ? '<button type="button" class="core-set__dt-link" data-do="today">Dzisiaj</button>' : '')
+                + '<button type="button" class="core-set__dt-done" data-do="done">Gotowe</button></div>';
 
             pop.innerHTML = html;
-            // the hour and the minutes: MK Core's dropdowns too
+            // the hour and the minutes: _Core's dropdowns too
             Array.prototype.forEach.call(pop.querySelectorAll('select'), dropdown);
         }
 
@@ -957,8 +957,8 @@
                 view.mo = (view.mo + 12) % 12;
                 draw();
             } else if (day) {
-                var hour = dateOnly ? 0 : +pop.querySelector('.mk-core-set__dt-hour').value;
-                var minute = dateOnly ? 0 : +pop.querySelector('.mk-core-set__dt-min').value;
+                var hour = dateOnly ? 0 : +pop.querySelector('.core-set__dt-hour').value;
+                var minute = dateOnly ? 0 : +pop.querySelector('.core-set__dt-min').value;
 
                 picked = { y: view.y, mo: view.mo, d: +day.getAttribute('data-day'), h: hour, mi: minute };
                 write();
@@ -995,8 +995,8 @@
                 picked = { y: view.y, mo: view.mo, d: view.y === t.getFullYear() && view.mo === t.getMonth() ? t.getDate() : 1, h: 0, mi: 0 };
             }
 
-            picked.h = +pop.querySelector('.mk-core-set__dt-hour').value;
-            picked.mi = +pop.querySelector('.mk-core-set__dt-min').value;
+            picked.h = +pop.querySelector('.core-set__dt-hour').value;
+            picked.mi = +pop.querySelector('.core-set__dt-min').value;
             write();
             draw();
         });
@@ -1021,15 +1021,15 @@
         say();
     }
 
-    $('.mk-core-set__datetime').each(function () { picker(this); });
+    $('.core-set__datetime').each(function () { picker(this); });
     // for the other scripts' dates (Użytkownicy: valid until)
-    window.mkCorePicker = picker;
+    window.corePicker = picker;
 
     // „Wszyscy zalogowani” by a roles field: ticks them all (all ticked – unticks); lit while all are ticked
     function sayAll(box) {
-        var boxes = box.querySelectorAll('.mk-core-set__chip input');
+        var boxes = box.querySelectorAll('.core-set__chip input');
         var all = Array.prototype.every.call(boxes, function (input) { return input.checked; });
-        var button = box.querySelector('.mk-core-set__chip--all');
+        var button = box.querySelector('.core-set__chip--all');
 
         if (button) {
             button.classList.toggle('is-on', all);
@@ -1037,11 +1037,11 @@
         }
     }
 
-    $('.mk-core-set__roles').each(function () { sayAll(this); });
+    $('.core-set__roles').each(function () { sayAll(this); });
 
-    $(document).on('click', '.mk-core-set__chip--all', function () {
-        var box = this.closest('.mk-core-set__roles');
-        var boxes = box.querySelectorAll('.mk-core-set__chip input');
+    $(document).on('click', '.core-set__chip--all', function () {
+        var box = this.closest('.core-set__roles');
+        var boxes = box.querySelectorAll('.core-set__chip input');
         var all = Array.prototype.every.call(boxes, function (input) { return input.checked; });
 
         Array.prototype.forEach.call(boxes, function (input) { input.checked = !all; });
@@ -1049,14 +1049,14 @@
         sayAll(box);
     });
 
-    $(document).on('change', '.mk-core-set__roles .mk-core-set__chip input', function () { sayAll(this.closest('.mk-core-set__roles')); });
+    $(document).on('change', '.core-set__roles .core-set__chip input', function () { sayAll(this.closest('.core-set__roles')); });
 
     forms.on('input change', checkAll);
     checkAll();
 
     // leaving the page with unsaved changes – the browser asks
     window.addEventListener('beforeunload', function (event) {
-        if ($('.mk-core-set__row.is-dirty').length) {
+        if ($('.core-set__row.is-dirty').length) {
             event.preventDefault();
             event.returnValue = '';
         }
@@ -1064,9 +1064,9 @@
 
     // the form without a reload: Zapisz / Przywróć domyślne → admin-ajax, then the fields show what the server keeps
     // a command chip: a click copies it
-    $(document).on('click', '.mk-core-cli', function () {
+    $(document).on('click', '.core-cli', function () {
         var text = this.getAttribute('data-copy') || '';
-        var done = function () { window.mkCoreNotice('Skopiowano: ' + text); };
+        var done = function () { window.coreNotice('Skopiowano: ' + text); };
 
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(text).then(done);
@@ -1085,7 +1085,7 @@
     });
 
     // a command's ▶: the same run from the panel – a spinner meanwhile, the result in the toast
-    $(document).on('click', '.mk-core-cli-run', function () {
+    $(document).on('click', '.core-cli-run', function () {
         var button = this;
         var ask = button.getAttribute('data-confirm');
 
@@ -1093,45 +1093,45 @@
             return;
         }
 
-        (ask ? window.mkCoreConfirm(ask, { ok: 'Uruchom' }) : Promise.resolve(true)).then(function (yes) {
+        (ask ? window.coreConfirm(ask, { ok: 'Uruchom' }) : Promise.resolve(true)).then(function (yes) {
             if (!yes) {
                 return;
             }
 
             var data = new FormData();
 
-            data.set('action', 'mk_core_run');
+            data.set('action', 'core_run');
             data.set('op', button.getAttribute('data-run'));
             data.set('_wpnonce', button.getAttribute('data-nonce'));
             button.classList.add('is-running');
 
-            fetch(window.mkCoreSettings.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
+            fetch(window.coreSettings.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
                 .then(function (response) { return response.json(); })
                 .then(function (json) {
-                    var message = (json && json.data && json.data.message) || window.mkCoreSettings.error;
+                    var message = (json && json.data && json.data.message) || window.coreSettings.error;
 
-                    window.mkCoreNotice(message, !(json && json.success));
+                    window.coreNotice(message, !(json && json.success));
 
                     // Raport: the time of the last send
                     if (json && json.success && json.data.sent) {
-                        $('.mk-core-report__sent').text(json.data.sent);
+                        $('.core-report__sent').text(json.data.sent);
                     }
                 })
-                .catch(function () { window.mkCoreNotice(window.mkCoreSettings.error, true); })
+                .catch(function () { window.coreNotice(window.coreSettings.error, true); })
                 .finally(function () { button.classList.remove('is-running'); });
         });
     });
 
     // the reset menu: closed by a click elsewhere or Esc
     $(document).on('click', function (event) {
-        $('.mk-core-set__reset-menu[open]').each(function () {
+        $('.core-set__reset-menu[open]').each(function () {
             if (!this.contains(event.target)) {
                 this.removeAttribute('open');
             }
         });
     }).on('keydown', function (event) {
         if (event.key === 'Escape') {
-            $('.mk-core-set__reset-menu[open]').removeAttr('open');
+            $('.core-set__reset-menu[open]').removeAttr('open');
         }
     });
 
@@ -1145,7 +1145,7 @@
 
         // the code editors write their text back first
         $.each(editors, function (id, codemirror) { codemirror.save(); data.set(document.getElementById(id).name, codemirror.getValue()); });
-        data.set('action', 'mk_core_save_module');
+        data.set('action', 'core_save_module');
 
         if (submitter && submitter.name === 'reset') {
             data.set('reset', submitter.value || 'tab');
@@ -1155,7 +1155,7 @@
         $(form).addClass('is-saving');
         buttons.prop('disabled', true);
 
-        fetch(window.mkCoreSettings.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
+        fetch(window.coreSettings.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
             .then(function (response) { return response.json(); })
             .then(function (json) {
                 if (!json || !json.success) {
@@ -1166,28 +1166,28 @@
 
                 // „Całość”: every tab changed – the page again, with the message after it
                 if (json.data.all) {
-                    $('.mk-core-set__row.is-dirty').removeClass('is-dirty');
+                    $('.core-set__row.is-dirty').removeClass('is-dirty');
                     var url = new URL(window.location.href);
                     url.hash = '';
-                    url.searchParams.set('mk-notice', 'reset');
+                    url.searchParams.set('core-notice', 'reset');
                     window.location.href = url.toString();
                     return;
                 }
 
                 $.each(json.data.values, function (key, value) {
-                    var field = document.getElementById('mk-' + module + '-' + key);
+                    var field = document.getElementById('core-' + module + '-' + key);
 
                     if (!field) {
                         return;
                     }
 
-                    if ($(field).hasClass('mk-core-set__roles')) {
+                    if ($(field).hasClass('core-set__roles')) {
                         $(field).find('input[type="checkbox"]').each(function () {
                             this.checked = (value || []).indexOf(this.value) !== -1;
                         });
                     } else if (field.type === 'checkbox') {
                         field.checked = !!value;
-                    } else if ($(field).hasClass('mk-core-color')) {
+                    } else if ($(field).hasClass('core-color')) {
                         if (value) {
                             $(field).wpColorPicker('color', value);
                         } else {
@@ -1206,10 +1206,10 @@
                 follow();
                 // what the server keeps now is the new starting point
                 snapshot(form);
-                window.mkCoreNotice(json.data.message);
+                window.coreNotice(json.data.message);
             })
             .catch(function (error) {
-                window.mkCoreNotice((error && error.message) || window.mkCoreSettings.error, true);
+                window.coreNotice((error && error.message) || window.coreSettings.error, true);
             })
             .finally(function () {
                 $(form).removeClass('is-saving');

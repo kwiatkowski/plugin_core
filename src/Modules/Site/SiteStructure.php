@@ -1,10 +1,10 @@
 <?php
 
-namespace MKCore\Modules\Site;
+namespace Core\Modules\Site;
 
-use MKCore\Contracts\Module;
-use MKCore\Plugin;
-use MKCore\Support\Project;
+use Core\Contracts\Module;
+use Core\Plugin;
+use Core\Support\Project;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
  *    plugin's row in Wtyczki;
  *  - the fields' layout helpers in the panel (assets/css/acf.css: col-1-2 … col-3-4, box-important, acf-hidden-field).
  *
- * Filter `mk_core/site/options_page` (array|false) – the options page's arguments (acf_add_options_page), false: none.
+ * Filter `core/site/options_page` (array|false) – the options page's arguments (acf_add_options_page), false: none.
  */
 final class SiteStructure implements Module
 {
@@ -57,9 +57,9 @@ final class SiteStructure implements Module
 
     public static function optionsPage(): void
     {
-        $args = apply_filters('mk_core/site/options_page', [
-            'page_title' => __('Ustawienia witryny', 'mk-core'),
-            'menu_title' => __('Witryna', 'mk-core'),
+        $args = apply_filters('core/site/options_page', [
+            'page_title' => __('Ustawienia witryny', 'core'),
+            'menu_title' => __('Witryna', 'core'),
             'menu_slug' => self::PAGE,
             'capability' => 'edit_posts',
             'icon_url' => 'dashicons-editor-paste-word',
@@ -79,7 +79,7 @@ final class SiteStructure implements Module
         }
 
         $core = Plugin::instance();
-        wp_enqueue_style('mk-core-acf', $core->url('assets/css/acf.css'), [], $core->assetVersion('assets/css/acf.css'));
+        wp_enqueue_style('core-acf', $core->url('assets/css/acf.css'), [], $core->assetVersion('assets/css/acf.css'));
     }
 
     /**
@@ -94,6 +94,6 @@ final class SiteStructure implements Module
             return $links;
         }
 
-        return ['settings' => '<a href="' . esc_url(admin_url('admin.php?page=' . self::PAGE)) . '">' . esc_html__('Ustawienia', 'mk-core') . '</a>'] + $links;
+        return ['settings' => '<a href="' . esc_url(admin_url('admin.php?page=' . self::PAGE)) . '">' . esc_html__('Ustawienia', 'core') . '</a>'] + $links;
     }
 }

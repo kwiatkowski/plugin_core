@@ -1,9 +1,9 @@
 /* _Core – Historia (addons/history): the events' list in its tab (views/tab.php) and in the dashboard widget
-   (views/widget.php). Everything over AJAX (mk_core_history): the chips, the pages, the search, the period, „Filtry”;
+   (views/widget.php). Everything over AJAX (core_history): the chips, the pages, the search, the period, „Filtry”;
    every 30 s it asks for newer events – on the first page they come in at the top, marked „nowe”, elsewhere a bar says
    how many there are. */
 (function () {
-    var config = window.mkCoreHistory;
+    var config = window.coreHistory;
 
     if (!config) {
         return;
@@ -90,7 +90,27 @@
         return Number(value || 0).toLocaleString('pl-PL');
     }
 
-    Array.prototype.forEach.call(document.querySelectorAll('.core-history[data-mode]'), init);
+    // once per box: the widget starts itself right after its markup (views/widget.php), the rest when the page is read
+    function start(box) {
+        if (!box || box.hasAttribute('data-ready')) {
+            return;
+        }
+
+        box.setAttribute('data-ready', '1');
+        init(box);
+    }
+
+    function startAll() {
+        Array.prototype.forEach.call(document.querySelectorAll('.core-history[data-mode]'), start);
+    }
+
+    window.coreHistoryStart = start;
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startAll);
+    } else {
+        startAll();
+    }
 
     function init(box) {
         var widget = box.getAttribute('data-mode') === 'widget';
@@ -126,7 +146,7 @@
             var data = new FormData();
             var all = Object.assign({}, state, extra || {});
 
-            data.set('action', 'mk_core_history');
+            data.set('action', 'core_history');
             data.set('_wpnonce', config.nonce);
             data.set('per', String(all.per || per));
 
@@ -163,13 +183,22 @@
                 });
         }
 
+        // a click (a page, a chip, a filter): the loader stays at least this long – it shows something happened
+        var LOADER_MIN = 400;
+
         function load(mark) {
             var mine = ++request;
             var before = last;
+            var started = Date.now();
 
             box.classList.add('is-loading');
 
             return query({ stats: widget ? 1 : 0 }).then(function (data) {
+                // the new ones coming in by themselves – at once; the user's own – after the loader's moment
+                var wait = mark ? 0 : Math.max(0, LOADER_MIN - (Date.now() - started));
+
+                return new Promise(function (resolve) { setTimeout(function () { resolve(data); }, wait); });
+            }).then(function (data) {
                 if (mine !== request) {
                     return;
                 }
@@ -849,20 +878,20 @@
             // the source: _Core's dropdown over the select (assets/js/settings.js)
             var source = panel.querySelector('.core-history__source');
 
-            if (window.mkCoreDropdown && source) {
-                window.mkCoreDropdown(source);
+            if (window.coreDropdown && source) {
+                window.coreDropdown(source);
             }
 
             toggle.addEventListener('click', function () { open(panel.hidden); });
 
             document.addEventListener('click', function (event) {
-                if (!panel.hidden && !panel.contains(event.target) && !toggle.contains(event.target) && !event.target.closest('.mk-core-set__choices-list')) {
+                if (!panel.hidden && !panel.contains(event.target) && !toggle.contains(event.target) && !event.target.closest('.core-set__choices-list')) {
                     open(false);
                 }
             });
 
             document.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape' && !panel.hidden && !panel.querySelector('.mk-core-set__choices.is-open, .mk-core-set__dropdown.is-open')) {
+                if (event.key === 'Escape' && !panel.hidden && !panel.querySelector('.core-set__choices.is-open, .core-set__dropdown.is-open')) {
                     open(false);
                     toggle.focus();
                 }
@@ -956,6 +985,22 @@
             state.days = parseInt(period.value, 10) || 0;
         }
 
-        load();
+        // the widget: its first page came with the dashboard – drawn at once, no loader
+        var initial = box.querySelector('.core-history__initial');
+        var first = null;
+
+        try {
+            first = initial ? JSON.parse(initial.textContent) : null;
+        } catch (error) {
+            first = null;
+        }
+
+        if (first && first.rows) {
+            last = Math.max(last, first.last || 0);
+            pages = first.pages;
+            draw(first);
+        } else {
+            load();
+        }
     }
 })();

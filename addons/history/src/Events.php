@@ -1,10 +1,10 @@
 <?php
 
-namespace MKCore\Addons\History;
+namespace Core\Addons\History;
 
-use MKCore\Contracts\Configurable;
-use MKCore\Plugin;
-use MKCore\Support\Settings;
+use Core\Contracts\Configurable;
+use Core\Plugin;
+use Core\Support\Settings;
 
 /**
  * Historia: what WordPress does, as events (Log::add) – only the types switched on (Historia → Zapisuj).
@@ -22,7 +22,7 @@ use MKCore\Support\Settings;
 final class Events
 {
     /** the versions last seen – plugins, mu-plugins, themes, WordPress */
-    private const VERSIONS = 'mk_core_history_versions';
+    private const VERSIONS = 'core_history_versions';
 
     /** WordPress' own settings worth a line – with their names */
     private const OPTIONS = [
@@ -89,7 +89,7 @@ final class Events
             add_action('wp_login', [$this, 'loggedIn'], 10, 2);
             add_action('wp_logout', [$this, 'loggedOut']);
             add_action('wp_login_failed', [$this, 'loginFailed'], 10, 2);
-            add_action('mk_core/login/locked', [$this, 'locked'], 10, 3);
+            add_action('core/login/locked', [$this, 'locked'], 10, 3);
         }
 
         if ($on('users')) {
@@ -136,7 +136,7 @@ final class Events
 
         // Contact Form 7: no post screen of its own (show_ui off), edited under „Kontakt”
         if ($post->post_type === 'wpcf7_contact_form') {
-            return __('formularz', 'mk-core');
+            return __('formularz', 'core');
         }
 
         $object = get_post_type_object($post->post_type);
@@ -173,7 +173,7 @@ final class Events
         Log::add([
             'type' => 'content',
             'action' => $new === 'publish' ? 'post_published' : 'post_created',
-            'message' => $new === 'publish' ? __('Opublikowano {object}', 'mk-core') : __('Utworzono {object}', 'mk-core'),
+            'message' => $new === 'publish' ? __('Opublikowano {object}', 'core') : __('Utworzono {object}', 'core'),
             'object' => $this->title($post),
             'object_id' => $post->ID,
             'data' => ['note' => $type . ($new !== 'publish' ? ' · ' . $this->postStatusName($new) : '')],
@@ -182,7 +182,7 @@ final class Events
 
     private function title(\WP_Post $post): string
     {
-        return $post->post_title !== '' ? $post->post_title : sprintf(__('(bez tytułu, #%d)', 'mk-core'), $post->ID);
+        return $post->post_title !== '' ? $post->post_title : sprintf(__('(bez tytułu, #%d)', 'core'), $post->ID);
     }
 
     /** changed – what, before and after; published, unpublished, to the bin and back */
@@ -234,12 +234,12 @@ final class Events
         $this->saved[$id] = true;
 
         [$action, $message, $level] = match (true) {
-            $media => ['media_updated', __('Zmieniono plik {object}', 'mk-core'), 'info'],
-            $statusChanged && $after->post_status === 'trash' => ['post_trashed', __('Przeniesiono do kosza {object}', 'mk-core'), 'warning'],
-            $statusChanged && $before->post_status === 'trash' => ['post_restored', __('Przywrócono z kosza {object}', 'mk-core'), 'info'],
-            $statusChanged && $after->post_status === 'publish' => ['post_published', __('Opublikowano {object}', 'mk-core'), 'info'],
-            $statusChanged && $before->post_status === 'publish' => ['post_unpublished', __('Wycofano z publikacji {object}', 'mk-core'), 'warning'],
-            default => ['post_updated', __('Zaktualizowano {object}', 'mk-core'), 'info'],
+            $media => ['media_updated', __('Zmieniono plik {object}', 'core'), 'info'],
+            $statusChanged && $after->post_status === 'trash' => ['post_trashed', __('Przeniesiono do kosza {object}', 'core'), 'warning'],
+            $statusChanged && $before->post_status === 'trash' => ['post_restored', __('Przywrócono z kosza {object}', 'core'), 'info'],
+            $statusChanged && $after->post_status === 'publish' => ['post_published', __('Opublikowano {object}', 'core'), 'info'],
+            $statusChanged && $before->post_status === 'publish' => ['post_unpublished', __('Wycofano z publikacji {object}', 'core'), 'warning'],
+            default => ['post_updated', __('Zaktualizowano {object}', 'core'), 'info'],
         };
 
         // the bin: the status line says it all
@@ -273,7 +273,7 @@ final class Events
         $new = trim((string) preg_replace('/\s+/u', ' ', wp_strip_all_tags(strip_shortcodes($new))));
 
         if ($old === $new) {
-            return ['', __('zmieniony kod lub układ bloków', 'mk-core')];
+            return ['', __('zmieniony kod lub układ bloków', 'core')];
         }
 
         $a = mb_str_split($old);
@@ -321,7 +321,7 @@ final class Events
         Log::add([
             'type' => 'content',
             'action' => 'post_deleted',
-            'message' => __('Usunięto na stałe {object}', 'mk-core'),
+            'message' => __('Usunięto na stałe {object}', 'core'),
             'level' => 'warning',
             'object' => $this->title($post),
             'object_id' => $id,
@@ -349,7 +349,7 @@ final class Events
         Log::add([
             'type' => 'media',
             'action' => 'media_added',
-            'message' => __('Dodano plik {object}', 'mk-core'),
+            'message' => __('Dodano plik {object}', 'core'),
             'object' => wp_basename((string) get_attached_file($id)) ?: get_the_title($id),
             'object_id' => $id,
             'data' => ['note' => self::fileNote($id)],
@@ -361,7 +361,7 @@ final class Events
         Log::add([
             'type' => 'media',
             'action' => 'media_deleted',
-            'message' => __('Usunięto plik {object}', 'mk-core'),
+            'message' => __('Usunięto plik {object}', 'core'),
             'level' => 'warning',
             'object' => wp_basename((string) get_attached_file($id)) ?: (string) ($post->post_title ?? $id),
             'object_id' => $id,
@@ -372,13 +372,13 @@ final class Events
 
     public function loggedIn(string $login, \WP_User $user): void
     {
-        Log::add(['type' => 'login', 'action' => 'login', 'message' => __('Zalogowano', 'mk-core'), 'user' => $user]);
+        Log::add(['type' => 'login', 'action' => 'login', 'message' => __('Zalogowano', 'core'), 'user' => $user]);
     }
 
     public function loggedOut(int $id = 0): void
     {
         if ($id) {
-            Log::add(['type' => 'login', 'action' => 'logout', 'message' => __('Wylogowano', 'mk-core'), 'user' => $id]);
+            Log::add(['type' => 'login', 'action' => 'logout', 'message' => __('Wylogowano', 'core'), 'user' => $id]);
         }
     }
 
@@ -388,18 +388,18 @@ final class Events
         $code = $error ? (string) $error->get_error_code() : '';
 
         // Limit prób already refused it – its own event says so (locked)
-        if (in_array($code, ['core_locked', 'mk_core_locked'], true)) {
+        if (in_array($code, ['core_locked', 'core_locked'], true)) {
             return;
         }
 
         Log::add([
             'type' => 'login',
             'action' => 'login_failed',
-            'message' => __('Nieudane logowanie na {object}', 'mk-core'),
+            'message' => __('Nieudane logowanie na {object}', 'core'),
             'level' => 'warning',
             'object' => $login !== '' ? $login : '—',
             'user' => 0,
-            'data' => ['note' => $user ? __('złe hasło', 'mk-core') : __('nie ma takiego konta', 'mk-core')],
+            'data' => ['note' => $user ? __('złe hasło', 'core') : __('nie ma takiego konta', 'core')],
         ]);
     }
 
@@ -411,11 +411,11 @@ final class Events
         Log::add([
             'type' => 'login',
             'action' => 'login_locked',
-            'message' => $long ? __('Zablokowano adres {object} na dłużej', 'mk-core') : __('Zablokowano adres {object}', 'mk-core'),
+            'message' => $long ? __('Zablokowano adres {object} na dłużej', 'core') : __('Zablokowano adres {object}', 'core'),
             'level' => 'error',
             'object' => $ip,
             'user' => 0,
-            'data' => ['note' => $until ? sprintf(__('do %s', 'mk-core'), wp_date(wp_date('Y-m-d', $until) === wp_date('Y-m-d') ? 'H:i' : 'd.m H:i', $until)) : ''],
+            'data' => ['note' => $until ? sprintf(__('do %s', 'core'), wp_date(wp_date('Y-m-d', $until) === wp_date('Y-m-d') ? 'H:i' : 'd.m H:i', $until)) : ''],
         ]);
     }
 
@@ -439,7 +439,7 @@ final class Events
         Log::add([
             'type' => 'users',
             'action' => 'user_created',
-            'message' => __('Utworzono konto {object}', 'mk-core'),
+            'message' => __('Utworzono konto {object}', 'core'),
             'object' => $user->user_login,
             'object_id' => $id,
             'data' => ['note' => self::roleName((string) (array_values($user->roles)[0] ?? ''))],
@@ -456,14 +456,14 @@ final class Events
 
         $diff = [];
 
-        foreach (['user_email' => __('E-mail', 'mk-core'), 'display_name' => __('Wyświetlana nazwa', 'mk-core'), 'user_url' => __('Strona', 'mk-core'), 'user_nicename' => __('Nazwa w adresie', 'mk-core')] as $field => $label) {
+        foreach (['user_email' => __('E-mail', 'core'), 'display_name' => __('Wyświetlana nazwa', 'core'), 'user_url' => __('Strona', 'core'), 'user_nicename' => __('Nazwa w adresie', 'core')] as $field => $label) {
             if ((string) $old->$field !== (string) $user->$field) {
                 $diff[] = [$label, (string) $old->$field, (string) $user->$field];
             }
         }
 
         if ($old->user_pass !== $user->user_pass) {
-            $diff[] = [__('Hasło', 'mk-core'), '', __('zmienione', 'mk-core')];
+            $diff[] = [__('Hasło', 'core'), '', __('zmienione', 'core')];
         }
 
         if (!$diff) {
@@ -473,7 +473,7 @@ final class Events
         Log::add([
             'type' => 'users',
             'action' => 'user_updated',
-            'message' => __('Zmieniono konto {object}', 'mk-core'),
+            'message' => __('Zmieniono konto {object}', 'core'),
             'object' => $user->user_login,
             'object_id' => $id,
             'data' => ['diff' => $diff],
@@ -493,11 +493,11 @@ final class Events
         Log::add([
             'type' => 'users',
             'action' => 'user_role',
-            'message' => __('Zmieniono rolę konta {object}', 'mk-core'),
+            'message' => __('Zmieniono rolę konta {object}', 'core'),
             'level' => $role === 'administrator' ? 'warning' : 'info',
             'object' => $user->user_login,
             'object_id' => $id,
-            'data' => ['diff' => [[__('Rola', 'mk-core'), implode(', ', array_map([self::class, 'roleName'], $old)), self::roleName($role)]]],
+            'data' => ['diff' => [[__('Rola', 'core'), implode(', ', array_map([self::class, 'roleName'], $old)), self::roleName($role)]]],
         ]);
     }
 
@@ -508,11 +508,11 @@ final class Events
         Log::add([
             'type' => 'users',
             'action' => 'user_deleted',
-            'message' => __('Usunięto konto {object}', 'mk-core'),
+            'message' => __('Usunięto konto {object}', 'core'),
             'level' => 'warning',
             'object' => $user ? $user->user_login : '#' . $id,
             'object_id' => $id,
-            'data' => array_filter(['note' => $reassign ? sprintf(__('treści przejmuje %s', 'mk-core'), (string) (get_userdata($reassign)->user_login ?? $reassign)) : '']),
+            'data' => array_filter(['note' => $reassign ? sprintf(__('treści przejmuje %s', 'core'), (string) (get_userdata($reassign)->user_login ?? $reassign)) : '']),
         ]);
     }
 
@@ -523,7 +523,7 @@ final class Events
         Log::add([
             'type' => 'users',
             'action' => 'password_reset_asked',
-            'message' => __('Poproszono o reset hasła {object}', 'mk-core'),
+            'message' => __('Poproszono o reset hasła {object}', 'core'),
             'object' => $login,
             'object_id' => $user ? $user->ID : 0,
             'user' => is_user_logged_in() ? null : 0,
@@ -535,7 +535,7 @@ final class Events
         Log::add([
             'type' => 'users',
             'action' => 'password_reset',
-            'message' => __('Ustawiono nowe hasło {object}', 'mk-core'),
+            'message' => __('Ustawiono nowe hasło {object}', 'core'),
             'object' => $user->user_login,
             'object_id' => $user->ID,
             'user' => $user,
@@ -554,12 +554,12 @@ final class Events
 
     public function pluginOn(string $file): void
     {
-        Log::add(['type' => 'plugins', 'action' => 'plugin_on', 'message' => __('Włączono wtyczkę {object}', 'mk-core'), 'object' => self::pluginName($file)]);
+        Log::add(['type' => 'plugins', 'action' => 'plugin_on', 'message' => __('Włączono wtyczkę {object}', 'core'), 'object' => self::pluginName($file)]);
     }
 
     public function pluginOff(string $file): void
     {
-        Log::add(['type' => 'plugins', 'action' => 'plugin_off', 'message' => __('Wyłączono wtyczkę {object}', 'mk-core'), 'level' => 'warning', 'object' => self::pluginName($file)]);
+        Log::add(['type' => 'plugins', 'action' => 'plugin_off', 'message' => __('Wyłączono wtyczkę {object}', 'core'), 'level' => 'warning', 'object' => self::pluginName($file)]);
     }
 
     public function themeSwitched(string $name, \WP_Theme $theme, ?\WP_Theme $old = null): void
@@ -567,10 +567,10 @@ final class Events
         Log::add([
             'type' => 'plugins',
             'action' => 'theme_switched',
-            'message' => __('Zmieniono motyw na {object}', 'mk-core'),
+            'message' => __('Zmieniono motyw na {object}', 'core'),
             'level' => 'warning',
             'object' => $name,
-            'data' => $old ? ['diff' => [[__('Motyw', 'mk-core'), $old->get('Name'), $name]]] : [],
+            'data' => $old ? ['diff' => [[__('Motyw', 'core'), $old->get('Name'), $name]]] : [],
         ]);
     }
 
@@ -617,8 +617,8 @@ final class Events
     /** in the panel – at most once a minute */
     public function versionsNow(): void
     {
-        if (!get_transient('mk_core_history_versions_seen')) {
-            set_transient('mk_core_history_versions_seen', 1, MINUTE_IN_SECONDS);
+        if (!get_transient('core_history_versions_seen')) {
+            set_transient('core_history_versions_seen', 1, MINUTE_IN_SECONDS);
             $this->versions();
         }
     }
@@ -635,7 +635,7 @@ final class Events
             return;
         }
 
-        $kinds = ['plugin' => __('wtyczka', 'mk-core'), 'mu' => __('wtyczka wymuszona', 'mk-core'), 'theme' => __('motyw', 'mk-core'), 'core' => 'WordPress'];
+        $kinds = ['plugin' => __('wtyczka', 'core'), 'mu' => __('wtyczka wymuszona', 'core'), 'theme' => __('motyw', 'core'), 'core' => 'WordPress'];
         // a change found outside an upgrade in the panel – composer, a deploy, files copied
         $source = doing_action('upgrader_process_complete') || doing_action('deleted_plugin') || doing_action('deleted_theme') ? null : 'server';
 
@@ -644,7 +644,7 @@ final class Events
                 Log::add(array_filter([
                     'type' => 'plugins',
                     'action' => 'installed',
-                    'message' => __('Zainstalowano {object}', 'mk-core'),
+                    'message' => __('Zainstalowano {object}', 'core'),
                     'object' => trim($name . ' ' . $version),
                     'data' => ['note' => $kinds[$kind] ?? ''],
                     'source' => $source,
@@ -655,10 +655,10 @@ final class Events
                 Log::add(array_filter([
                     'type' => 'plugins',
                     'action' => $up ? 'updated' : 'downgraded',
-                    'message' => $up ? __('Zaktualizowano {object}', 'mk-core') : __('Cofnięto wersję {object}', 'mk-core'),
+                    'message' => $up ? __('Zaktualizowano {object}', 'core') : __('Cofnięto wersję {object}', 'core'),
                     'level' => $up ? 'info' : 'warning',
                     'object' => $name,
-                    'data' => ['note' => $kinds[$kind] ?? '', 'diff' => [[__('Wersja', 'mk-core'), (string) $before[$key][1], $version]]],
+                    'data' => ['note' => $kinds[$kind] ?? '', 'diff' => [[__('Wersja', 'core'), (string) $before[$key][1], $version]]],
                     'source' => $source,
                 ]) + ($source ? ['user' => 0] : []));
             }
@@ -668,7 +668,7 @@ final class Events
             Log::add(array_filter([
                 'type' => 'plugins',
                 'action' => 'removed',
-                'message' => __('Usunięto {object}', 'mk-core'),
+                'message' => __('Usunięto {object}', 'core'),
                 'level' => 'warning',
                 'object' => trim($name . ' ' . $version),
                 'data' => ['note' => $kinds[$kind] ?? ''],
@@ -679,7 +679,7 @@ final class Events
 
     // ---- settings
 
-    /** the modules' options – mk_core_{id} => the module */
+    /** the modules' options – core_{id} => the module */
     private function modules(): array
     {
         static $modules = null;
@@ -709,13 +709,13 @@ final class Events
         }
 
         if (isset(self::OPTIONS[$option])) {
-            $this->settings['wp'][$option] = [__(self::OPTIONS[$option], 'mk-core'), self::value($old), self::value($new)];
+            $this->settings['wp'][$option] = [__(self::OPTIONS[$option], 'core'), self::value($old), self::value($new)];
 
             return;
         }
 
-        if ($option === \MKCore\Support\Addons::OPTION || $option === \MKCore\Support\Addons::OFF_OPTION) {
-            $this->settings['modules'][$option] = [$option === \MKCore\Support\Addons::OPTION ? __('Dodatki', 'mk-core') : __('Wyłączone moduły', 'mk-core'), self::value($old), self::value($new)];
+        if ($option === \Core\Support\Addons::OPTION || $option === \Core\Support\Addons::OFF_OPTION) {
+            $this->settings['modules'][$option] = [$option === \Core\Support\Addons::OPTION ? __('Dodatki', 'core') : __('Wyłączone moduły', 'core'), self::value($old), self::value($new)];
 
             return;
         }
@@ -747,7 +747,7 @@ final class Events
     private static function value(mixed $value, ?array $field = null): string
     {
         if (($field['type'] ?? '') === 'checkbox' || is_bool($value)) {
-            return $value ? __('włączone', 'mk-core') : __('wyłączone', 'mk-core');
+            return $value ? __('włączone', 'core') : __('wyłączone', 'core');
         }
 
         if (is_array($value)) {
@@ -775,16 +775,16 @@ final class Events
 
             $module = $this->modules()[$option] ?? null;
             $name = match (true) {
-                $option === 'wp' => __('WordPress', 'mk-core'),
-                $option === 'modules' => CORE_NAME . ' → ' . __('Przegląd', 'mk-core'),
-                $module instanceof \MKCore\Contracts\Describes => CORE_NAME . ' → ' . $module->name(),
+                $option === 'wp' => __('WordPress', 'core'),
+                $option === 'modules' => CORE_NAME . ' → ' . __('Przegląd', 'core'),
+                $module instanceof \Core\Contracts\Describes => CORE_NAME . ' → ' . $module->name(),
                 default => CORE_NAME . ' → ' . ($module ? $this->moduleName($module) : $option),
             };
 
             Log::add([
                 'type' => 'settings',
                 'action' => 'settings',
-                'message' => __('Zmieniono ustawienia {object}', 'mk-core'),
+                'message' => __('Zmieniono ustawienia {object}', 'core'),
                 'object' => $name,
                 'data' => ['diff' => array_values($rows)],
             ]);
@@ -796,8 +796,8 @@ final class Events
     private function moduleName(Configurable $module): string
     {
         return match ($module->id()) {
-            'general' => __('Ustawienia ogólne', 'mk-core'),
-            'report' => __('Raport', 'mk-core'),
+            'general' => __('Ustawienia ogólne', 'core'),
+            'report' => __('Raport', 'core'),
             default => ucfirst($module->id()),
         };
     }
@@ -806,11 +806,11 @@ final class Events
 
     public function formSent(object $form): void
     {
-        Log::add(['type' => 'forms', 'action' => 'form_sent', 'message' => __('Wysłano formularz {object}', 'mk-core'), 'object' => method_exists($form, 'title') ? $form->title() : '', 'user' => is_user_logged_in() ? null : 0]);
+        Log::add(['type' => 'forms', 'action' => 'form_sent', 'message' => __('Wysłano formularz {object}', 'core'), 'object' => method_exists($form, 'title') ? $form->title() : '', 'user' => is_user_logged_in() ? null : 0]);
     }
 
     public function formFailed(object $form): void
     {
-        Log::add(['type' => 'forms', 'action' => 'form_failed', 'message' => __('Nie wysłano formularza {object}', 'mk-core'), 'level' => 'error', 'object' => method_exists($form, 'title') ? $form->title() : '', 'user' => is_user_logged_in() ? null : 0]);
+        Log::add(['type' => 'forms', 'action' => 'form_failed', 'message' => __('Nie wysłano formularza {object}', 'core'), 'level' => 'error', 'object' => method_exists($form, 'title') ? $form->title() : '', 'user' => is_user_logged_in() ? null : 0]);
     }
 }

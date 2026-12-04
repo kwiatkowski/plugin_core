@@ -1,19 +1,19 @@
 <?php
 
-namespace MKCore\Modules\Users;
+namespace Core\Modules\Users;
 
-use MKCore\Contracts\Module;
+use Core\Contracts\Module;
 
 /**
- * Tracks when logged-in users were last active (user meta `mk_core_last_seen`), so the panel can show
+ * Tracks when logged-in users were last active (user meta `core_last_seen`), so the panel can show
  * who is online – WordPress itself doesn't keep that.
  *
  * Filters:
- *  - `mk_core/users/online_window` (int) – seconds since last activity to count as online, default 300
+ *  - `core/users/online_window` (int) – seconds since last activity to count as online, default 300
  */
 final class UserActivity implements Module
 {
-    public const META_KEY = 'mk_core_last_seen';
+    public const META_KEY = 'core_last_seen';
 
     /** Don't write the meta on every request – once a minute is precise enough. */
     private const THROTTLE = 60;
@@ -56,7 +56,7 @@ final class UserActivity implements Module
 
     public function online(): int
     {
-        $window = (int) apply_filters('mk_core/users/online_window', 300);
+        $window = (int) apply_filters('core/users/online_window', 300);
 
         $query = new \WP_User_Query([
             'fields' => 'ID',

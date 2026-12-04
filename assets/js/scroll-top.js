@@ -1,7 +1,7 @@
-/* „Przewiń do góry” (MK Core → Ustawienia ogólne): the ring and the percentage follow the scroll, the arrow comes back
+/* „Przewiń do góry” (_Core → Ustawienia ogólne): the ring and the percentage follow the scroll, the arrow comes back
    a moment after the page stops; a click goes to the top */
 (() => {
-    const button = document.querySelector('[data-mk-scroll-top]');
+    const button = document.querySelector('[data-core-scroll-top]');
 
     if (!button) {
         return;
@@ -26,13 +26,13 @@
         const color = links.map((a) => getComputedStyle(a).color).find(readable);
 
         if (color) {
-            button.style.setProperty('--mk-scroll-top-color', color);
+            button.style.setProperty('--core-scroll-top-color', color);
         }
     }
 
-    const bar = button.querySelector('.mk-scroll-top__bar');
-    const track = button.querySelector('.mk-scroll-top__track');
-    const percent = button.querySelector('.mk-scroll-top__percent');
+    const bar = button.querySelector('.core-scroll-top__bar');
+    const track = button.querySelector('.core-scroll-top__track');
+    const percent = button.querySelector('.core-scroll-top__percent');
     const showAfter = parseInt(button.dataset.showAfter, 10) || 0;
     const length = 2 * Math.PI * bar.r.baseVal.value;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');

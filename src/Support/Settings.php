@@ -1,16 +1,16 @@
 <?php
 
-namespace MKCore\Support;
+namespace Core\Support;
 
-use MKCore\Contracts\Configurable;
+use Core\Contracts\Configurable;
 
 /**
  * Values of the modules' fields (Contracts\Configurable): .env / the environment first, then a constant – both lock the
- * field in the panel – then what was saved in the panel (option `mk_core_{id}`), then the field's default.
+ * field in the panel – then what was saved in the panel (option `core_{id}`), then the field's default.
  */
 final class Settings
 {
-    public const OPTION_PREFIX = 'mk_core_';
+    public const OPTION_PREFIX = 'core_';
 
     private const TYPES = ['text', 'slug', 'url', 'image', 'color', 'checkbox', 'textarea', 'number', 'roles', 'code', 'tags', 'choices', 'select', 'datetime'];
 
@@ -138,9 +138,9 @@ final class Settings
             }
 
             $message = match (true) {
-                !is_numeric($raw) => __('to nie jest liczba', 'mk-core'),
-                (float) $raw < (float) $field['min'] => sprintf(__('najmniej %s', 'mk-core'), $field['min']),
-                $field['max'] !== null && (float) $raw > (float) $field['max'] => sprintf(__('najwyżej %s', 'mk-core'), $field['max']),
+                !is_numeric($raw) => __('to nie jest liczba', 'core'),
+                (float) $raw < (float) $field['min'] => sprintf(__('najmniej %s', 'core'), $field['min']),
+                $field['max'] !== null && (float) $raw > (float) $field['max'] => sprintf(__('najwyżej %s', 'core'), $field['max']),
                 default => '',
             };
 

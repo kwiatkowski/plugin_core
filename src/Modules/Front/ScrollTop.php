@@ -1,10 +1,10 @@
 <?php
 
-namespace MKCore\Modules\Front;
+namespace Core\Modules\Front;
 
-use MKCore\Contracts\Module;
-use MKCore\Plugin;
-use MKCore\Support\Settings;
+use Core\Contracts\Module;
+use Core\Plugin;
+use Core\Support\Settings;
 
 /**
  * „Przewiń do góry” on the site (not in the panel): a round button in the bottom right corner, shown after the first
@@ -12,10 +12,10 @@ use MKCore\Support\Settings;
  * after it stops the arrow comes back – a click takes the page to the top (smoothly, unless "reduce motion").
  *
  * Switched on or off in Ustawienia ogólne → Funkcje; the colour there too (empty – the colour of the theme's links).
- * Not on the placeholder pages of Tryb strony. Any theme: the colours are custom properties on .mk-scroll-top
- * (--mk-scroll-top-color, --mk-scroll-top-bg, --mk-scroll-top-offset) – a theme may set them in its CSS.
+ * Not on the placeholder pages of Tryb strony. Any theme: the colours are custom properties on .core-scroll-top
+ * (--core-scroll-top-color, --core-scroll-top-bg, --core-scroll-top-offset) – a theme may set them in its CSS.
  *
- * Filter `mk_core/scroll_top/show` (bool) – hide it on chosen pages.
+ * Filter `core/scroll_top/show` (bool) – hide it on chosen pages.
  */
 final class ScrollTop implements Module
 {
@@ -41,7 +41,7 @@ final class ScrollTop implements Module
             return false;
         }
 
-        return (bool) apply_filters('mk_core/scroll_top/show', !is_embed() && !is_customize_preview());
+        return (bool) apply_filters('core/scroll_top/show', !is_embed() && !is_customize_preview());
     }
 
     public function assets(): void
@@ -51,13 +51,13 @@ final class ScrollTop implements Module
         }
 
         $core = Plugin::instance();
-        wp_enqueue_style('mk-core-scroll-top', $core->url('assets/css/scroll-top.css'), [], $core->assetVersion('assets/css/scroll-top.css'));
-        wp_enqueue_script('mk-core-scroll-top', $core->url('assets/js/scroll-top.js'), [], $core->assetVersion('assets/js/scroll-top.js'), ['in_footer' => true, 'strategy' => 'defer']);
+        wp_enqueue_style('core-scroll-top', $core->url('assets/css/scroll-top.css'), [], $core->assetVersion('assets/css/scroll-top.css'));
+        wp_enqueue_script('core-scroll-top', $core->url('assets/js/scroll-top.js'), [], $core->assetVersion('assets/js/scroll-top.js'), ['in_footer' => true, 'strategy' => 'defer']);
 
         $color = $this->color();
 
         if ($color !== '') {
-            wp_add_inline_style('mk-core-scroll-top', '.mk-scroll-top{--mk-scroll-top-color:' . $color . '}');
+            wp_add_inline_style('core-scroll-top', '.core-scroll-top{--core-scroll-top-color:' . $color . '}');
         }
     }
 
@@ -84,12 +84,12 @@ final class ScrollTop implements Module
         }
 
         printf(
-            '<a class="mk-scroll-top" href="#top" aria-label="%s" data-mk-scroll-top data-show-after="200"%s>'
-            . '<svg class="mk-scroll-top__ring" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-90 24 24)"><circle class="mk-scroll-top__track" cx="24" cy="24" r="22"/><circle class="mk-scroll-top__bar" cx="24" cy="24" r="22"/></g></svg>'
-            . ($this->percent() ? '<span class="mk-scroll-top__percent" aria-hidden="true">0%%</span>' : '')
-            . '<svg class="mk-scroll-top__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h12"/><path d="M12 20V9"/><path d="M7 13.5l5-5 5 5"/></svg>'
+            '<a class="core-scroll-top" href="#top" aria-label="%s" data-core-scroll-top data-show-after="200"%s>'
+            . '<svg class="core-scroll-top__ring" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-90 24 24)"><circle class="core-scroll-top__track" cx="24" cy="24" r="22"/><circle class="core-scroll-top__bar" cx="24" cy="24" r="22"/></g></svg>'
+            . ($this->percent() ? '<span class="core-scroll-top__percent" aria-hidden="true">0%%</span>' : '')
+            . '<svg class="core-scroll-top__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h12"/><path d="M12 20V9"/><path d="M7 13.5l5-5 5 5"/></svg>'
             . '</a>' . "\n",
-            esc_attr__('Przewiń do góry', 'mk-core'),
+            esc_attr__('Przewiń do góry', 'core'),
             $this->color() === '' ? ' data-auto-color' : ''
         );
     }

@@ -1,10 +1,10 @@
-/* MK Core – Settings → MK Core: the tabs without a reload. Every tab's content is on the page already
-   (.mk-core-set__panel[data-mk-panel]); a click shows its panel, moves the white indicator over to the tab (it slides),
+/* _Core – Settings → _Core: the tabs without a reload. Every tab's content is on the page already
+   (.core-set__panel[data-core-panel]); a click shows its panel, moves the white indicator over to the tab (it slides),
    and puts the tab's address in the bar – Back / Forward work. A tab without a panel (an add-on switched on a moment
    ago – its code wasn't loaded yet) opens the normal way; a tab that is off can't be opened.
-   Fires `mk-core:tab` on document ({id, scope, scopeName, scopeLabel}) – the „Synchronizacja” menu follows it. */
+   Fires `core:tab` on document ({id, scope, scopeName, scopeLabel}) – the „Synchronizacja” menu follows it. */
 (function () {
-    var nav = document.querySelector('.mk-core-set__tabs');
+    var nav = document.querySelector('.core-set__tabs');
 
     if (!nav) {
         return;
@@ -12,17 +12,17 @@
 
     var indicator = document.createElement('span');
 
-    indicator.className = 'mk-core-set__tabs-indicator is-instant';
+    indicator.className = 'core-set__tabs-indicator is-instant';
     indicator.setAttribute('aria-hidden', 'true');
     nav.insertBefore(indicator, nav.firstChild);
-    nav.classList.add('mk-core-set__tabs--js');
+    nav.classList.add('core-set__tabs--js');
 
     function tabs() {
-        return Array.prototype.slice.call(nav.querySelectorAll('[data-mk-tab]'));
+        return Array.prototype.slice.call(nav.querySelectorAll('[data-core-tab]'));
     }
 
     function panel(id) {
-        return document.querySelector('.mk-core-set__panel[data-mk-panel="' + id + '"]');
+        return document.querySelector('.core-set__panel[data-core-panel="' + id + '"]');
     }
 
     // the indicator under the active tab; instant – no slide (the first paint, a resize)
@@ -50,7 +50,7 @@
 
     function activate(id, push) {
         var target = panel(id);
-        var link = nav.querySelector('[data-mk-tab="' + id + '"]');
+        var link = nav.querySelector('[data-core-tab="' + id + '"]');
 
         if (!target || !link) {
             return false;
@@ -68,7 +68,7 @@
             }
         });
 
-        document.querySelectorAll('.mk-core-set__panel').forEach(function (other) {
+        document.querySelectorAll('.core-set__panel').forEach(function (other) {
             var on = other === target;
 
             if (on && other.hidden) {
@@ -85,13 +85,13 @@
         if (push) {
             // the address – an error here (e.g. another origin) must not undo the switch
             try {
-                history.pushState({ mkTab: id }, '', link.href);
+                history.pushState({ coreTab: id }, '', link.href);
             } catch (error) {
                 // the tab is shown anyway
             }
         }
 
-        document.dispatchEvent(new CustomEvent('mk-core:tab', {
+        document.dispatchEvent(new CustomEvent('core:tab', {
             detail: { id: id, scope: target.getAttribute('data-scope') || '', scopeName: target.getAttribute('data-scope-name') || '', scopeLabel: target.getAttribute('data-scope-label') || '' }
         }));
 
@@ -99,13 +99,13 @@
     }
 
     nav.addEventListener('click', function (event) {
-        var link = event.target.closest('[data-mk-tab]');
+        var link = event.target.closest('[data-core-tab]');
 
         if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
             return;
         }
 
-        if (link.classList.contains('mk-core-set__tab--off')) {
+        if (link.classList.contains('core-set__tab--off')) {
             event.preventDefault();
             return;
         }
@@ -116,17 +116,17 @@
         }
 
         // a tab with its content here: no navigation – stopped before anything else can fail
-        if (panel(link.getAttribute('data-mk-tab'))) {
+        if (panel(link.getAttribute('data-core-tab'))) {
             event.preventDefault();
-            activate(link.getAttribute('data-mk-tab'), true);
+            activate(link.getAttribute('data-core-tab'), true);
         }
     });
 
     // Back / Forward: the tab from the address
     window.addEventListener('popstate', function () {
         // no tab in the address – the first one (Przegląd)
-        var first = nav.querySelector('[data-mk-tab]');
-        var id = new URL(window.location.href).searchParams.get('tab') || (first ? first.getAttribute('data-mk-tab') : 'overview');
+        var first = nav.querySelector('[data-core-tab]');
+        var id = new URL(window.location.href).searchParams.get('tab') || (first ? first.getAttribute('data-core-tab') : 'overview');
 
         if (!activate(id, false)) {
             window.location.reload();

@@ -1,8 +1,8 @@
 <?php
 
-namespace MKCore\Modules\Slack;
+namespace Core\Modules\Slack;
 
-use MKCore\Modules\Report\SiteReport;
+use Core\Modules\Report\SiteReport;
 
 if (!defined('ABSPATH')) exit;
 
@@ -157,7 +157,7 @@ final class Notifier {
 
         if ($icon !== '') return $icon;
 
-        $cached = get_transient('mk_core_slack_icon');
+        $cached = get_transient('core_slack_icon');
 
         if (is_string($cached)) return $cached;
 
@@ -189,7 +189,7 @@ final class Notifier {
         sort($found);
         $icon = $found[0][3] ?? '';
 
-        set_transient('mk_core_slack_icon', $icon, DAY_IN_SECONDS);
+        set_transient('core_slack_icon', $icon, DAY_IN_SECONDS);
 
         return $icon;
     }
@@ -206,7 +206,7 @@ final class Notifier {
         ]);
 
         if (is_wp_error($response)) {
-            error_log('[mk-core] Slack: ' . $response->get_error_message());
+            error_log('[core] Slack: ' . $response->get_error_message());
             return false;
         }
 
@@ -222,7 +222,7 @@ final class Notifier {
             return $this->send($payload, false);
         }
 
-        error_log('[mk-core] Slack HTTP ' . $code . ': ' . wp_remote_retrieve_body($response));
+        error_log('[core] Slack HTTP ' . $code . ': ' . wp_remote_retrieve_body($response));
 
         return false;
     }

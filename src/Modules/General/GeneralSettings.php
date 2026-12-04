@@ -1,12 +1,12 @@
 <?php
 
-namespace MKCore\Modules\General;
+namespace Core\Modules\General;
 
-use MKCore\Contracts\Configurable;
-use MKCore\Support\Settings;
+use Core\Contracts\Configurable;
+use Core\Support\Settings;
 
 /**
- * Settings → MK Core → Ustawienia ogólne (the second tab, after Przegląd): the plugin's global settings.
+ * Settings → _Core → Ustawienia ogólne (the second tab, after Przegląd): the plugin's global settings.
  *
  *  - the parts that run in the background (self::PARTS) – each switched on or off here; Plugin::boot() leaves the
  *    switched-off ones (and all of them while this module is off on Przegląd) unbooted.
@@ -34,10 +34,10 @@ final class GeneralSettings implements Configurable
     public static function parts(): array
     {
         return [
-            'dashboard' => [__('Widgety w kokpicie', 'mk-core'), __('dla wszystkich zalogowanych; akcje i szczegóły tylko dla administratora', 'mk-core')],
-            'env-switcher' => [__('Przełącznik środowisk', 'mk-core'), __('plakietka i menu środowisk w pasku administratora', 'mk-core')],
-            'scroll-top' => [__('Przewiń do góry', 'mk-core'), __('okrągły przycisk w prawym dolnym rogu strony: podczas przewijania postęp w procentach, potem strzałka do góry', 'mk-core')],
-            'forms-slack' => [__('Formularze na Slacka', 'mk-core'), __('wysłane formularze Contact Form 7 na kanał Slacka strony', 'mk-core')],
+            'dashboard' => [__('Widgety w kokpicie', 'core'), __('dla wszystkich zalogowanych; akcje i szczegóły tylko dla administratora', 'core')],
+            'env-switcher' => [__('Przełącznik środowisk', 'core'), __('plakietka i menu środowisk w pasku administratora', 'core')],
+            'scroll-top' => [__('Przewiń do góry', 'core'), __('okrągły przycisk w prawym dolnym rogu strony: podczas przewijania postęp w procentach, potem strzałka do góry', 'core')],
+            'forms-slack' => [__('Formularze na Slacka', 'core'), __('wysłane formularze Contact Form 7 na kanał Slacka strony', 'core')],
         ];
     }
 
@@ -58,10 +58,10 @@ final class GeneralSettings implements Configurable
     public function sections(): array
     {
         return [
-            __('WordPress', 'mk-core') => __('Części WordPressa, których strona zwykle nie potrzebuje.', 'mk-core'),
-            __('Funkcje', 'mk-core') => __('Co ta wtyczka robi w panelu i na stronie. Każdą funkcję możesz wyłączyć osobno – wyłączona przestaje działać, jej ustawienia zostają.', 'mk-core'),
-            __('Przewiń do góry', 'mk-core') => __('Okrągły przycisk w prawym dolnym rogu strony: podczas przewijania postęp w procentach, potem strzałka do góry.', 'mk-core'),
-            __('Pliki', 'mk-core') => __('Co można wgrywać do biblioteki mediów. Nazwy plików zawsze bez polskich znaków i spacji (zdjęcie ąę.jpg → zdjecie-ae.jpg).', 'mk-core'),
+            __('WordPress', 'core') => __('Części WordPressa, których strona zwykle nie potrzebuje.', 'core'),
+            __('Funkcje', 'core') => __('Co ta wtyczka robi w panelu i na stronie. Każdą funkcję możesz wyłączyć osobno – wyłączona przestaje działać, jej ustawienia zostają.', 'core'),
+            __('Przewiń do góry', 'core') => __('Okrągły przycisk w prawym dolnym rogu strony: podczas przewijania postęp w procentach, potem strzałka do góry.', 'core'),
+            __('Pliki', 'core') => __('Co można wgrywać do biblioteki mediów. Nazwy plików zawsze bez polskich znaków i spacji (zdjęcie ąę.jpg → zdjecie-ae.jpg).', 'core'),
         ];
     }
 
@@ -70,74 +70,74 @@ final class GeneralSettings implements Configurable
         $fields = [];
 
         foreach (self::parts() as $id => [$name, $what]) {
-            $fields[] = ['key' => $id, 'label' => $name, 'type' => 'checkbox', 'default' => true, 'caption' => __('włączone', 'mk-core'), 'hint' => $what, 'section' => __('Funkcje', 'mk-core')];
+            $fields[] = ['key' => $id, 'label' => $name, 'type' => 'checkbox', 'default' => true, 'caption' => __('włączone', 'core'), 'hint' => $what, 'section' => __('Funkcje', 'core')];
         }
 
         // Formularze na Slacka: where it goes; without SLACK_HOOK nothing to send with – blocked, the line to add
-        $hook = \MKCore\Modules\Report\SiteReport::config('SLACK_HOOK');
-        $channel = \MKCore\Modules\Report\SiteReport::config('SLACK_CHANNEL');
+        $hook = \Core\Modules\Report\SiteReport::config('SLACK_HOOK');
+        $channel = \Core\Modules\Report\SiteReport::config('SLACK_CHANNEL');
 
         // Przewiń do góry: switched in its own card, its colour under the switch
         foreach ($fields as &$field) {
             if ($field['key'] === 'forms-slack') {
                 if ($hook === '') {
-                    $field['blocked'] = __('Brak SLACK_HOOK w .env – bez niego nie ma dokąd wysyłać.', 'mk-core');
-                    $field['hint'] = __('dodaj do .env', 'mk-core');
+                    $field['blocked'] = __('Brak SLACK_HOOK w .env – bez niego nie ma dokąd wysyłać.', 'core');
+                    $field['hint'] = __('dodaj do .env', 'core');
                     $field['cli'] = 'SLACK_HOOK=https://hooks.slack.com/services/…';
                     $field['cli_env'] = true;
                 } elseif (!defined('WPCF7_VERSION')) {
-                    $field['hint'] = __('brak Contact Form 7, nie ma czego wysyłać', 'mk-core');
+                    $field['hint'] = __('brak Contact Form 7, nie ma czego wysyłać', 'core');
                 } else {
                     /* translators: %s: the Slack channel */
-                    $field['hint'] = sprintf(__('formularze Contact Form 7 → %s', 'mk-core'), $channel !== '' ? $channel : __('kanał webhooka', 'mk-core'));
+                    $field['hint'] = sprintf(__('formularze Contact Form 7 → %s', 'core'), $channel !== '' ? $channel : __('kanał webhooka', 'core'));
                     $field['cli'] = 'wp slack-test';
                     $field['run'] = 'slack-test';
                 }
             }
 
             if ($field['key'] === 'scroll-top') {
-                $field['label'] = __('Przycisk', 'mk-core');
+                $field['label'] = __('Przycisk', 'core');
                 $field['hint'] = '';
-                $field['caption'] = __('włączony', 'mk-core');
-                $field['section'] = __('Przewiń do góry', 'mk-core');
+                $field['caption'] = __('włączony', 'core');
+                $field['section'] = __('Przewiń do góry', 'core');
             }
         }
         unset($field);
 
         // the widgets one by one – right under „Widgety w kokpicie”
         $at = array_search('dashboard', array_column($fields, 'key'), true);
-        $login = \MKCore\Plugin::instance()->module('login');
+        $login = \Core\Plugin::instance()->module('login');
         $widgets = [
             [
                 'key' => 'widget_info',
-                'label' => __('Informacje o serwisie', 'mk-core'),
+                'label' => __('Informacje o serwisie', 'core'),
                 'type' => 'checkbox',
                 'default' => true,
-                'caption' => __('włączony', 'mk-core'),
-                'hint' => __('wersje, środowisko, aktualizacje; administrator – też moduły i ustawienia', 'mk-core'),
+                'caption' => __('włączony', 'core'),
+                'hint' => __('wersje, środowisko, aktualizacje; administrator – też moduły i ustawienia', 'core'),
                 'needs' => 'dashboard',
-                'section' => __('Funkcje', 'mk-core'),
+                'section' => __('Funkcje', 'core'),
             ],
             [
                 'key' => 'widget_logins',
-                'label' => __('Próby logowania', 'mk-core'),
+                'label' => __('Próby logowania', 'core'),
                 'type' => 'checkbox',
                 'default' => true,
-                'caption' => __('włączony', 'mk-core'),
-                'hint' => __('nieudane próby dziś i przez 7 dni; administrator – też adresy IP i odblokowanie', 'mk-core'),
+                'caption' => __('włączony', 'core'),
+                'hint' => __('nieudane próby dziś i przez 7 dni; administrator – też adresy IP i odblokowanie', 'core'),
                 'needs' => 'dashboard',
-                'section' => __('Funkcje', 'mk-core'),
-            ] + (!$login instanceof \MKCore\Addons\Login\Login || !Settings::get($login, 'limit') ? ['blocked' => __('Włącz moduł Logowanie i w nim Limit prób – bez niego nie ma czego liczyć.', 'mk-core')] : []),
+                'section' => __('Funkcje', 'core'),
+            ] + (!$login instanceof \Core\Addons\Login\Login || !Settings::get($login, 'limit') ? ['blocked' => __('Włącz moduł Logowanie i w nim Limit prób – bez niego nie ma czego liczyć.', 'core')] : []),
             [
                 'key' => 'widget_history',
-                'label' => __('Historia', 'mk-core'),
+                'label' => __('Historia', 'core'),
                 'type' => 'checkbox',
                 'default' => true,
-                'caption' => __('włączony', 'mk-core'),
-                'hint' => __('ostatnie zdarzenia, dziś i 7 dni; inni niż administrator – tylko treści i media, bez adresów IP', 'mk-core'),
+                'caption' => __('włączony', 'core'),
+                'hint' => __('ostatnie zdarzenia, dziś i 7 dni; inni niż administrator – tylko treści i media, bez adresów IP', 'core'),
                 'needs' => 'dashboard',
-                'section' => __('Funkcje', 'mk-core'),
-            ] + (!\MKCore\Plugin::instance()->module('history') instanceof \MKCore\Addons\History\History ? ['blocked' => __('Włącz moduł Historia – bez niego nie ma czego pokazać.', 'mk-core')] : []),
+                'section' => __('Funkcje', 'core'),
+            ] + (!\Core\Plugin::instance()->module('history') instanceof \Core\Addons\History\History ? ['blocked' => __('Włącz moduł Historia – bez niego nie ma czego pokazać.', 'core')] : []),
         ];
         array_splice($fields, $at === false ? count($fields) : $at + 1, 0, $widgets);
 
@@ -145,141 +145,141 @@ final class GeneralSettings implements Configurable
             ...$fields,
             [
                 'key' => 'scroll_top_percent',
-                'label' => __('Procenty', 'mk-core'),
+                'label' => __('Procenty', 'core'),
                 'type' => 'checkbox',
                 'default' => true,
-                'caption' => __('pokazuj podczas przewijania', 'mk-core'),
-                'hint' => __('po wyłączeniu zawsze strzałka', 'mk-core'),
+                'caption' => __('pokazuj podczas przewijania', 'core'),
+                'hint' => __('po wyłączeniu zawsze strzałka', 'core'),
                 'needs' => 'scroll-top',
-                'section' => __('Przewiń do góry', 'mk-core'),
+                'section' => __('Przewiń do góry', 'core'),
             ],
             [
                 'key' => 'scroll_top_color',
-                'label' => __('Kolor', 'mk-core'),
+                'label' => __('Kolor', 'core'),
                 'type' => 'color',
                 'default' => '',
-                'hint' => __('pierścień, procenty i strzałka; pusto – kolor linków motywu', 'mk-core'),
+                'hint' => __('pierścień, procenty i strzałka; pusto – kolor linków motywu', 'core'),
                 'needs' => 'scroll-top',
-                'section' => __('Przewiń do góry', 'mk-core'),
+                'section' => __('Przewiń do góry', 'core'),
             ],
             [
                 'key' => 'block_editor',
-                'label' => __('Edytor blokowy', 'mk-core'),
+                'label' => __('Edytor blokowy', 'core'),
                 'type' => 'checkbox',
                 'default' => false,
-                'caption' => __('włączony', 'mk-core'),
-                'hint' => __('we wpisach, stronach i widżetach; wyłączony – edytor klasyczny', 'mk-core'),
-                'section' => __('WordPress', 'mk-core'),
+                'caption' => __('włączony', 'core'),
+                'hint' => __('we wpisach, stronach i widżetach; wyłączony – edytor klasyczny', 'core'),
+                'section' => __('WordPress', 'core'),
             ],
             [
                 'key' => 'emoji',
-                'label' => __('Emoji WordPressa', 'mk-core'),
+                'label' => __('Emoji WordPressa', 'core'),
                 'type' => 'checkbox',
                 'default' => false,
-                'caption' => __('włączone', 'mk-core'),
-                'hint' => __('jego skrypt, style i połączenie z WordPress.org na każdej stronie; wyłączone – emoji w treści dalej widać, pokazuje je przeglądarka', 'mk-core'),
-                'section' => __('WordPress', 'mk-core'),
+                'caption' => __('włączone', 'core'),
+                'hint' => __('jego skrypt, style i połączenie z WordPress.org na każdej stronie; wyłączone – emoji w treści dalej widać, pokazuje je przeglądarka', 'core'),
+                'section' => __('WordPress', 'core'),
             ],
             [
                 'key' => 'comments',
-                'label' => __('Komentarze', 'mk-core'),
+                'label' => __('Komentarze', 'core'),
                 'type' => 'checkbox',
                 'default' => false,
-                'caption' => __('włączone', 'mk-core'),
-                'hint' => __('pod wpisami i stronami; wyłączone – bez formularzy na stronie, bez menu i licznika w panelu, zapisane komentarze zostają w bazie', 'mk-core'),
-                'section' => __('WordPress', 'mk-core'),
+                'caption' => __('włączone', 'core'),
+                'hint' => __('pod wpisami i stronami; wyłączone – bez formularzy na stronie, bez menu i licznika w panelu, zapisane komentarze zostają w bazie', 'core'),
+                'section' => __('WordPress', 'core'),
             ],
             [
                 'key' => 'search',
-                'label' => __('Wyszukiwarka', 'mk-core'),
+                'label' => __('Wyszukiwarka', 'core'),
                 'type' => 'checkbox',
                 'default' => true,
-                'caption' => __('włączona', 'mk-core'),
-                'hint' => __('wyniki pod adresem ?s=…; wyłączona – ten adres to błąd 404, formularz wyszukiwania znika', 'mk-core'),
-                'section' => __('WordPress', 'mk-core'),
+                'caption' => __('włączona', 'core'),
+                'hint' => __('wyniki pod adresem ?s=…; wyłączona – ten adres to błąd 404, formularz wyszukiwania znika', 'core'),
+                'section' => __('WordPress', 'core'),
             ],
             [
                 'key' => 'feeds',
-                'label' => __('Kanały RSS', 'mk-core'),
+                'label' => __('Kanały RSS', 'core'),
                 'type' => 'checkbox',
                 'default' => true,
-                'caption' => __('włączone', 'mk-core'),
-                'hint' => __('nowe wpisy pod /feed/ dla czytników; wyłączone – błąd 404 i bez linków w nagłówku strony', 'mk-core'),
-                'section' => __('WordPress', 'mk-core'),
+                'caption' => __('włączone', 'core'),
+                'hint' => __('nowe wpisy pod /feed/ dla czytników; wyłączone – błąd 404 i bez linków w nagłówku strony', 'core'),
+                'section' => __('WordPress', 'core'),
             ],
             [
                 'key' => 'embeds',
-                'label' => __('Osadzanie wpisów (oEmbed)', 'mk-core'),
+                'label' => __('Osadzanie wpisów (oEmbed)', 'core'),
                 'type' => 'checkbox',
                 'default' => false,
-                'caption' => __('włączone', 'mk-core'),
-                'hint' => __('inne strony mogą wstawić wpis z tej strony jako kartę; wyłączone – filmy z YouTube itp. w treści działają dalej', 'mk-core'),
-                'section' => __('WordPress', 'mk-core'),
+                'caption' => __('włączone', 'core'),
+                'hint' => __('inne strony mogą wstawić wpis z tej strony jako kartę; wyłączone – filmy z YouTube itp. w treści działają dalej', 'core'),
+                'section' => __('WordPress', 'core'),
             ],
             [
                 'key' => 'block_styles',
-                'label' => __('Style bloków', 'mk-core'),
+                'label' => __('Style bloków', 'core'),
                 'type' => 'checkbox',
                 'default' => false,
-                'caption' => __('włączone', 'mk-core'),
-                'hint' => __('CSS edytora blokowego na każdej stronie; potrzebne tylko, gdy treść jest układana z bloków', 'mk-core'),
-                'section' => __('WordPress', 'mk-core'),
+                'caption' => __('włączone', 'core'),
+                'hint' => __('CSS edytora blokowego na każdej stronie; potrzebne tylko, gdy treść jest układana z bloków', 'core'),
+                'section' => __('WordPress', 'core'),
             ],
             [
                 'key' => 'jquery_migrate',
-                'label' => __('jQuery Migrate', 'mk-core'),
+                'label' => __('jQuery Migrate', 'core'),
                 'type' => 'checkbox',
                 'default' => false,
-                'caption' => __('włączony', 'mk-core'),
-                'hint' => __('na stronie – dla starych skryptów pisanych pod dawne jQuery; w panelu jest zawsze', 'mk-core'),
-                'section' => __('WordPress', 'mk-core'),
+                'caption' => __('włączony', 'core'),
+                'hint' => __('na stronie – dla starych skryptów pisanych pod dawne jQuery; w panelu jest zawsze', 'core'),
+                'section' => __('WordPress', 'core'),
             ],
             [
                 'key' => 'head_tags',
-                'label' => __('Znaczniki WordPressa', 'mk-core'),
+                'label' => __('Znaczniki WordPressa', 'core'),
                 'type' => 'checkbox',
                 'default' => false,
-                'caption' => __('włączone', 'mk-core'),
-                'hint' => __('wersja WordPressa, linki RSD, WLW, krótki adres i REST API w nagłówku strony; wyłączone – strona działa tak samo, mniej o sobie zdradza', 'mk-core'),
-                'section' => __('WordPress', 'mk-core'),
+                'caption' => __('włączone', 'core'),
+                'hint' => __('wersja WordPressa, linki RSD, WLW, krótki adres i REST API w nagłówku strony; wyłączone – strona działa tak samo, mniej o sobie zdradza', 'core'),
+                'section' => __('WordPress', 'core'),
             ],
             [
                 'key' => 'recaptcha_badge',
-                'label' => __('Znaczek reCAPTCHA', 'mk-core'),
+                'label' => __('Znaczek reCAPTCHA', 'core'),
                 'type' => 'checkbox',
                 'default' => false,
-                'caption' => __('widoczny', 'mk-core'),
-                'caption_off' => __('ukryty', 'mk-core'),
-                'hint' => __('pływający znaczek Google w rogu strony i logowania; ukryty – reCAPTCHA działa dalej, przy formularzu warto zostawić dopisek o reCAPTCHA i zasadach Google', 'mk-core'),
-                'section' => __('Funkcje', 'mk-core'),
+                'caption' => __('widoczny', 'core'),
+                'caption_off' => __('ukryty', 'core'),
+                'hint' => __('pływający znaczek Google w rogu strony i logowania; ukryty – reCAPTCHA działa dalej, przy formularzu warto zostawić dopisek o reCAPTCHA i zasadach Google', 'core'),
+                'section' => __('Funkcje', 'core'),
             ],
             [
                 'key' => 'image_max',
-                'label' => __('Duże zdjęcia', 'mk-core'),
+                'label' => __('Duże zdjęcia', 'core'),
                 'type' => 'number',
                 'default' => 2560,
                 'min' => 0,
                 'max' => 10000,
-                'hint' => __('px – dłuższy bok zmniejszany przy wgrywaniu, oryginał usuwany; 0 – bez zmniejszania', 'mk-core'),
-                'section' => __('Pliki', 'mk-core'),
+                'hint' => __('px – dłuższy bok zmniejszany przy wgrywaniu, oryginał usuwany; 0 – bez zmniejszania', 'core'),
+                'section' => __('Pliki', 'core'),
             ],
             [
                 'key' => 'svg',
-                'label' => __('Pliki SVG', 'mk-core'),
+                'label' => __('Pliki SVG', 'core'),
                 'type' => 'checkbox',
                 'default' => false,
-                'caption' => __('zezwalaj na dodawanie', 'mk-core'),
-                'hint' => __('tylko administratorzy; każdy plik jest czyszczony ze skryptów przy wgrywaniu', 'mk-core'),
-                'section' => __('Pliki', 'mk-core'),
+                'caption' => __('zezwalaj na dodawanie', 'core'),
+                'hint' => __('tylko administratorzy; każdy plik jest czyszczony ze skryptów przy wgrywaniu', 'core'),
+                'section' => __('Pliki', 'core'),
             ],
             [
                 'key' => 'html_js',
-                'label' => __('Pliki HTML i JS', 'mk-core'),
+                'label' => __('Pliki HTML i JS', 'core'),
                 'type' => 'checkbox',
                 'default' => false,
-                'caption' => __('zezwalaj na dodawanie', 'mk-core'),
-                'hint' => __('tylko administratorzy; taki plik może uruchomić kod na stronie', 'mk-core'),
-                'section' => __('Pliki', 'mk-core'),
+                'caption' => __('zezwalaj na dodawanie', 'core'),
+                'hint' => __('tylko administratorzy; taki plik może uruchomić kod na stronie', 'core'),
+                'section' => __('Pliki', 'core'),
             ],
         ];
 
@@ -661,7 +661,7 @@ final class GeneralSettings implements Configurable
         }
 
         if (!self::allowed()) {
-            $file['error'] = __('Pliki SVG mogą dodawać tylko administratorzy.', 'mk-core');
+            $file['error'] = __('Pliki SVG mogą dodawać tylko administratorzy.', 'core');
 
             return $file;
         }
@@ -669,7 +669,7 @@ final class GeneralSettings implements Configurable
         $clean = self::sanitize((string) file_get_contents((string) $file['tmp_name']));
 
         if ($clean === null) {
-            $file['error'] = __('Ten plik SVG jest uszkodzony albo niebezpieczny – nie został dodany.', 'mk-core');
+            $file['error'] = __('Ten plik SVG jest uszkodzony albo niebezpieczny – nie został dodany.', 'core');
 
             return $file;
         }
@@ -746,6 +746,6 @@ final class GeneralSettings implements Configurable
 
     public function previewStyle(): void
     {
-        echo '<style id="mk-core-svg">.attachment-preview img[src$=".svg"],.media-modal img[src$=".svg"],.media-frame img[src$=".svg"]{width:100%;height:auto;max-height:100%;}</style>';
+        echo '<style id="core-svg">.attachment-preview img[src$=".svg"],.media-modal img[src$=".svg"],.media-frame img[src$=".svg"]{width:100%;height:auto;max-height:100%;}</style>';
     }
 }

@@ -1,18 +1,18 @@
-/* MK Core – Settings → MK Core → Użytkownicy: the accounts list (addons/accounts/views/tab.php). The rows come as JSON;
+/* _Core – Settings → _Core → Użytkownicy: the accounts list (addons/accounts/views/tab.php). The rows come as JSON;
    here: sorting (admins first, then the last active – by default; any column on a click), 15 a page with a pager –
    all without a reload – and per account a new password (a dialog with a generator) and logging it out (AJAX). */
 (function () {
-    var box = document.querySelector('.mk-core-accounts');
-    var data = document.getElementById('mk-core-accounts-data');
+    var box = document.querySelector('.core-accounts');
+    var data = document.getElementById('core-accounts-data');
 
-    if (!box || !data || !window.mkCoreAccounts) {
+    if (!box || !data || !window.coreAccounts) {
         return;
     }
 
-    var config = window.mkCoreAccounts;
+    var config = window.coreAccounts;
     var rows = JSON.parse(data.textContent || '[]');
-    var body = box.querySelector('.mk-core-accounts__rows');
-    var pager = box.querySelector('.mk-core-accounts__pager');
+    var body = box.querySelector('.core-accounts__rows');
+    var pager = box.querySelector('.core-accounts__pager');
     var perPage = 15;
     var page = 1;
     var sort = { key: '', dir: 1 };
@@ -20,7 +20,7 @@
     var ticked = {};
 
     // the page and the sort – remembered in this browser (nothing else depends on it, so a failure is fine)
-    var STORE = 'mkCoreAccountsView';
+    var STORE = 'coreAccountsView';
 
     // the search and the filter above the list
     var query = '';
@@ -123,20 +123,20 @@
         var td = el('td');
 
         if (key === 'login') {
-            var line = el('span', 'mk-core-accounts__who');
-            var link = el('a', 'mk-core-accounts__login');
+            var line = el('span', 'core-accounts__who');
+            var link = el('a', 'core-accounts__login');
 
             link.href = row.edit;
             link.appendChild(el('strong', '', row.login));
             line.appendChild(link);
 
             if (row.me) {
-                line.appendChild(el('span', 'mk-core-set__pill mk-core-accounts__me', config.you));
+                line.appendChild(el('span', 'core-set__pill core-accounts__me', config.you));
             }
 
             // its state: blocked, inactive, expired / valid until, a password to change
             function state(kind, iconName, text) {
-                var pill = el('span', 'mk-core-set__pill mk-core-accounts__state mk-core-accounts__state--' + kind);
+                var pill = el('span', 'core-set__pill core-accounts__state core-accounts__state--' + kind);
 
                 pill.appendChild(icon(iconName));
                 pill.appendChild(document.createTextNode(text));
@@ -162,24 +162,24 @@
             td.appendChild(line);
 
             if (row.name) {
-                td.appendChild(el('span', 'mk-core-set__muted mk-core-accounts__name', row.name));
+                td.appendChild(el('span', 'core-set__muted core-accounts__name', row.name));
             }
         } else if (key === 'email') {
             td.appendChild(el('code', '', row.email));
         } else if (key === 'role') {
             if (!row.roles.length) {
-                td.appendChild(el('span', 'mk-core-set__muted', '—'));
+                td.appendChild(el('span', 'core-set__muted', '—'));
             }
 
             row.roles.forEach(function (role) {
-                var pill = el('span', 'mk-core-accounts__role mk-core-accounts__role--' + role.slug);
+                var pill = el('span', 'core-accounts__role core-accounts__role--' + role.slug);
 
                 pill.appendChild(icon(role.icon));
                 pill.appendChild(document.createTextNode(role.name));
                 td.appendChild(pill);
             });
         } else if (key === 'registered') {
-            td.appendChild(el('span', 'mk-core-set__muted', row.registeredText || '—'));
+            td.appendChild(el('span', 'core-set__muted', row.registeredText || '—'));
         } else if (key === 'seen') {
             // the time, then how fresh it is: online – a green pulsing dot; the last 24 hours – yellow; the last week –
             // orange; older – how long ago
@@ -187,31 +187,31 @@
             var fresh = row.online ? 'online' : (age < 86400 ? 'day' : (age < 7 * 86400 ? 'week' : ''));
 
             if (row.seen || row.online) {
-                td.appendChild(el('span', 'mk-core-set__muted mk-core-accounts__when', row.seenText));
+                td.appendChild(el('span', 'core-set__muted core-accounts__when', row.seenText));
 
                 if (fresh) {
-                    var dot = el('span', 'mk-core-accounts__dot mk-core-accounts__dot--' + fresh);
+                    var dot = el('span', 'core-accounts__dot core-accounts__dot--' + fresh);
                     var said = fresh === 'online' ? 'online' : row.ago;
 
                     dot.title = said;
                     dot.setAttribute('aria-label', said);
                     td.appendChild(dot);
                 } else {
-                    td.appendChild(el('span', 'mk-core-set__pill', row.ago));
+                    td.appendChild(el('span', 'core-set__pill', row.ago));
                 }
             } else {
-                td.appendChild(el('span', 'mk-core-set__muted', '—'));
+                td.appendChild(el('span', 'core-set__muted', '—'));
             }
         } else if (key === 'sessions') {
             // the count opens the sessions: where from, which browser, since / until when – each can be ended
-            var count = el('button', 'mk-core-accounts__sessions' + (row.sessions ? '' : ' is-none'), row.sessions ? String(row.sessions) : '—');
+            var count = el('button', 'core-accounts__sessions' + (row.sessions ? '' : ' is-none'), row.sessions ? String(row.sessions) : '—');
 
             count.type = 'button';
             count.setAttribute('aria-haspopup', 'dialog');
             count.setAttribute('aria-label', config.sessionsTitle + ': ' + row.login);
 
             if (row.apps) {
-                count.appendChild(el('span', 'mk-core-accounts__apps-dot'));
+                count.appendChild(el('span', 'core-accounts__apps-dot'));
             }
 
             count.addEventListener('click', function (event) {
@@ -245,9 +245,9 @@
             td.appendChild(count);
         } else if (key === 'twofa') {
             if (row.twofa === null) {
-                td.appendChild(el('span', 'mk-core-set__muted', '—'));
+                td.appendChild(el('span', 'core-set__muted', '—'));
             } else {
-                td.appendChild(el('span', 'mk-core-set__pill mk-core-set__pill--' + (row.twofa ? 'on' : 'off'), row.twofa ? config.on : config.off));
+                td.appendChild(el('span', 'core-set__pill core-set__pill--' + (row.twofa ? 'on' : 'off'), row.twofa ? config.on : config.off));
             }
         }
 
@@ -255,7 +255,7 @@
     }
 
     function action(name, label, handler, disabled) {
-        var button = el('button', 'mk-core-accounts__action mk-core-accounts__action--' + name);
+        var button = el('button', 'core-accounts__action core-accounts__action--' + name);
 
         button.type = 'button';
         button.title = label;
@@ -276,9 +276,9 @@
 
         sorted.slice((page - 1) * perPage, page * perPage).forEach(function (row) {
             var tr = el('tr', (row.blocked ? 'is-blocked' : '') + (ticked[row.id] ? ' is-ticked' : ''));
-            var actions = el('td', 'mk-core-accounts__actions');
-            var tickCell = el('td', 'mk-core-accounts__check-cell');
-            var tickLabel = el('label', 'mk-core-accounts__check');
+            var actions = el('td', 'core-accounts__actions');
+            var tickCell = el('td', 'core-accounts__check-cell');
+            var tickLabel = el('label', 'core-accounts__check');
             var tick = el('input');
 
             tick.type = 'checkbox';
@@ -318,7 +318,7 @@
 
         if (!sorted.length) {
             var empty = el('tr');
-            var td = el('td', 'mk-core-set__muted mk-core-accounts__nothing', rows.length ? config.nothing : '—');
+            var td = el('td', 'core-set__muted core-accounts__nothing', rows.length ? config.nothing : '—');
 
             td.colSpan = 9;
             empty.appendChild(td);
@@ -333,12 +333,12 @@
 
     // ---- ticked accounts: the bar with what to do, „all on this page” in the header
 
-    var bulk = box.querySelector('.mk-core-accounts__bulk');
-    var all = box.querySelector('.mk-core-accounts__all');
+    var bulk = box.querySelector('.core-accounts__bulk');
+    var all = box.querySelector('.core-accounts__all');
 
     function drawBulk() {
         var list = Object.keys(ticked).map(function (id) { return ticked[id]; });
-        var onPage = Array.prototype.slice.call(body.querySelectorAll('.mk-core-accounts__check input'));
+        var onPage = Array.prototype.slice.call(body.querySelectorAll('.core-accounts__check input'));
         var tickedHere = onPage.filter(function (box) { return box.checked; }).length;
 
         bulk.hidden = !list.length;
@@ -346,7 +346,7 @@
         if (!list.length && menuList) {
             menu(false);
         }
-        bulk.querySelector('.mk-core-accounts__bulk-count').textContent = config.ticked.replace('%d', list.length);
+        bulk.querySelector('.core-accounts__bulk-count').textContent = config.ticked.replace('%d', list.length);
         bulk.querySelector('[data-bulk="logout"]').disabled = !list.some(function (row) { return row.sessions && !(row.me && row.sessions < 2); });
         bulk.querySelector('[data-bulk="block"]').disabled = !list.some(function (row) { return !row.blocked && !row.me; });
         bulk.querySelector('[data-bulk="unblock"]').disabled = !list.some(function (row) { return row.blocked; });
@@ -372,7 +372,7 @@
         draw();
     });
 
-    bulk.querySelector('.mk-core-accounts__bulk-clear').addEventListener('click', function () {
+    bulk.querySelector('.core-accounts__bulk-clear').addEventListener('click', function () {
         ticked = {};
         draw();
     });
@@ -389,13 +389,13 @@
             });
         }, Promise.resolve()).then(function () {
             draw();
-            window.mkCoreNotice(config.bulkDone.replace('%1$d', ok).replace('%2$d', list.length), ok < list.length);
+            window.coreNotice(config.bulkDone.replace('%1$d', ok).replace('%2$d', list.length), ok < list.length);
         });
     }
 
     // „Akcje”: the dropdown – open / close, a click elsewhere or Esc closes it
-    var menuToggle = bulk.querySelector('.mk-core-accounts__menu-toggle');
-    var menuList = bulk.querySelector('.mk-core-accounts__menu-list');
+    var menuToggle = bulk.querySelector('.core-accounts__menu-toggle');
+    var menuList = bulk.querySelector('.core-accounts__menu-list');
 
     function menu(open) {
         menuList.hidden = !open;
@@ -413,7 +413,7 @@
     menuToggle.addEventListener('click', function () { menu(menuList.hidden); });
 
     document.addEventListener('click', function (event) {
-        if (!menuList.hidden && !event.target.closest('.mk-core-accounts__menu')) {
+        if (!menuList.hidden && !event.target.closest('.core-accounts__menu')) {
             menu(false);
         }
     });
@@ -461,7 +461,7 @@
         if (what === 'role') {
             chooseRole(config.roleMany.replace('%d', list.length), '').then(function (role) {
                 if (role) {
-                    run(function () { return { action: 'mk_core_set_role', role: role }; }, function (row, answer) {
+                    run(function () { return { action: 'core_set_role', role: role }; }, function (row, answer) {
                         row.roles = answer.roles;
                         row.admin = answer.admin;
                     });
@@ -479,19 +479,19 @@
         }[what].replace('%d', list.length);
         var ok = { logout: config.logoutOk, block: config.blockOk, unblock: config.unblockOk, force: config.forceOk, activate: config.activateOk }[what];
 
-        window.mkCoreConfirm(question, { ok: ok, danger: what === 'logout' || what === 'block' || what === 'force' }).then(function (yes) {
+        window.coreConfirm(question, { ok: ok, danger: what === 'logout' || what === 'block' || what === 'force' }).then(function (yes) {
             if (!yes) {
                 return;
             }
 
             run(function () {
                 switch (what) {
-                    case 'logout': return { action: 'mk_core_logout_user' };
-                    case 'force': return { action: 'mk_core_force_password', on: 1 };
-                    case 'activate': return { action: 'mk_core_activate' };
+                    case 'logout': return { action: 'core_logout_user' };
+                    case 'force': return { action: 'core_force_password', on: 1 };
+                    case 'activate': return { action: 'core_activate' };
                 }
 
-                return { action: 'mk_core_block_user', block: what === 'block' ? 1 : 0 };
+                return { action: 'core_block_user', block: what === 'block' ? 1 : 0 };
             }, function (row, answer) {
                 apply(row, answer);
             });
@@ -518,8 +518,8 @@
 
     // ---- search and filter
 
-    var search = box.querySelector('.mk-core-accounts__search');
-    var filterSelect = box.querySelector('.mk-core-accounts__filter');
+    var search = box.querySelector('.core-accounts__search');
+    var filterSelect = box.querySelector('.core-accounts__filter');
     var searchTimer;
 
     search.value = query;
@@ -586,7 +586,7 @@
 
         node.style.left = (left + window.scrollX) + 'px';
         node.style.top = (top + window.scrollY) + 'px';
-        node.style.setProperty('--mk-core-tail', Math.max(14, Math.min(node.offsetWidth - 14, rect.left + rect.width / 2 - left)) + 'px');
+        node.style.setProperty('--core-tail', Math.max(14, Math.min(node.offsetWidth - 14, rect.left + rect.width / 2 - left)) + 'px');
         anchor.setAttribute('aria-expanded', 'true');
         floating = { anchor: anchor, node: node };
 
@@ -620,7 +620,7 @@
 
     // the sessions of an account: each – the device, the IP, since and until when, an × to end it
     function sessions(row, anchor) {
-        var panel = el('div', 'mk-core-accounts__float mk-core-accounts__sessions-panel');
+        var panel = el('div', 'core-accounts__float core-accounts__sessions-panel');
 
         panel.setAttribute('role', 'dialog');
         panel.setAttribute('aria-label', config.sessionsTitle + ': ' + row.login);
@@ -628,34 +628,34 @@
         function fill() {
             panel.textContent = '';
 
-            var head = el('div', 'mk-core-accounts__float-head');
+            var head = el('div', 'core-accounts__float-head');
 
             head.appendChild(el('strong', '', config.sessionsTitle));
-            head.appendChild(el('span', 'mk-core-set__muted', row.login));
+            head.appendChild(el('span', 'core-set__muted', row.login));
             panel.appendChild(head);
 
             if (!row.sessionList || !row.sessionList.length) {
-                panel.appendChild(el('p', 'mk-core-accounts__float-empty', config.noSessions));
+                panel.appendChild(el('p', 'core-accounts__float-empty', config.noSessions));
             }
 
             (row.sessionList || []).forEach(function (session) {
-                var item = el('div', 'mk-core-accounts__session' + (session.current ? ' is-current' : ''));
-                var info = el('div', 'mk-core-accounts__session-info');
-                var title = el('div', 'mk-core-accounts__session-device');
+                var item = el('div', 'core-accounts__session' + (session.current ? ' is-current' : ''));
+                var info = el('div', 'core-accounts__session-info');
+                var title = el('div', 'core-accounts__session-device');
 
                 title.appendChild(icon(/iPhone|Android|iPad/.test(session.device) ? 'smartphone' : (session.device === 'WP-CLI' ? 'editor-code' : 'desktop')));
                 title.appendChild(document.createTextNode(session.device));
 
                 if (session.current) {
-                    title.appendChild(el('span', 'mk-core-set__pill mk-core-set__pill--on', config.thisBrowser));
+                    title.appendChild(el('span', 'core-set__pill core-set__pill--on', config.thisBrowser));
                 }
 
                 info.appendChild(title);
-                info.appendChild(el('div', 'mk-core-accounts__session-meta', [session.ip, session.login ? config.loggedIn + ' ' + session.login : '', config.validTo + ' ' + session.expires].filter(Boolean).join(' · ')));
+                info.appendChild(el('div', 'core-accounts__session-meta', [session.ip, session.login ? config.loggedIn + ' ' + session.login : '', config.validTo + ' ' + session.expires].filter(Boolean).join(' · ')));
                 item.appendChild(info);
 
                 if (!session.current) {
-                    var end = el('button', 'mk-core-accounts__session-end');
+                    var end = el('button', 'core-accounts__session-end');
 
                     end.type = 'button';
                     end.title = config.endSession;
@@ -663,16 +663,16 @@
                     end.appendChild(icon('no-alt'));
                     end.addEventListener('click', function () {
                         end.disabled = true;
-                        post({ action: 'mk_core_end_session', user: row.id, session: session.id })
+                        post({ action: 'core_end_session', user: row.id, session: session.id })
                             .then(function (answer) {
                                 apply(row, answer);
                                 fill();
                                 draw();
-                                window.mkCoreNotice(answer.message);
+                                window.coreNotice(answer.message);
                             })
                             .catch(function (error) {
                                 end.disabled = false;
-                                window.mkCoreNotice((error && error.message) || config.error, true);
+                                window.coreNotice((error && error.message) || config.error, true);
                             });
                     });
                     item.appendChild(end);
@@ -682,7 +682,7 @@
             });
 
             if (row.apps) {
-                var apps = el('div', 'mk-core-accounts__float-foot');
+                var apps = el('div', 'core-accounts__float-foot');
 
                 apps.appendChild(icon('admin-network'));
                 apps.appendChild(document.createTextNode(config.apps + ': ' + row.apps));
@@ -698,12 +698,12 @@
 
     // a row's „more”: activate, a forced password change, valid until, the role
     function more(row, anchor) {
-        var panel = el('div', 'mk-core-accounts__float mk-core-accounts__menu-list mk-core-accounts__more');
+        var panel = el('div', 'core-accounts__float core-accounts__menu-list core-accounts__more');
 
         panel.setAttribute('role', 'menu');
 
         function item(iconName, label, handler, danger) {
-            var button = el('button', 'mk-core-accounts__bulk-do' + (danger ? ' is-danger' : ''));
+            var button = el('button', 'core-accounts__bulk-do' + (danger ? ' is-danger' : ''));
 
             button.type = 'button';
             button.setAttribute('role', 'menuitem');
@@ -717,17 +717,17 @@
         }
 
         if (row.inactive) {
-            item('yes-alt', config.activate, function () { single(row, { action: 'mk_core_activate' }); });
+            item('yes-alt', config.activate, function () { single(row, { action: 'core_activate' }); });
         }
 
         if (!row.me) {
             if (row.force) {
-                item('dismiss', config.forceOff, function () { single(row, { action: 'mk_core_force_password', on: 0 }); });
+                item('dismiss', config.forceOff, function () { single(row, { action: 'core_force_password', on: 0 }); });
             } else {
                 item('admin-network', config.forceOn, function () {
-                    window.mkCoreConfirm(config.confirmForce.replace('%s', row.login), { ok: config.forceOk, danger: true }).then(function (yes) {
+                    window.coreConfirm(config.confirmForce.replace('%s', row.login), { ok: config.forceOk, danger: true }).then(function (yes) {
                         if (yes) {
-                            single(row, { action: 'mk_core_force_password', on: 1 });
+                            single(row, { action: 'core_force_password', on: 1 });
                         }
                     });
                 }, true);
@@ -737,7 +737,7 @@
             item('groups', config.changeRole, function () {
                 chooseRole(row.login, row.roles.length ? row.roles[0].slug : '').then(function (role) {
                     if (role) {
-                        single(row, { action: 'mk_core_set_role', role: role });
+                        single(row, { action: 'core_set_role', role: role });
                     }
                 });
             });
@@ -758,32 +758,32 @@
             .then(function (answer) {
                 apply(row, answer);
                 draw();
-                window.mkCoreNotice(answer.message);
+                window.coreNotice(answer.message);
             })
-            .catch(function (error) { window.mkCoreNotice((error && error.message) || config.error, true); });
+            .catch(function (error) { window.coreNotice((error && error.message) || config.error, true); });
     }
 
     // ---- small dialogs with a field: the role, the expiry date
 
     function ask(title, field, note, okLabel, extra) {
-        // mk-core-set: the panel's look inside (the dropdowns, the date picker)
-        var dialog = el('div', 'mk-core-dialog mk-core-accounts__dialog mk-core-set');
-        var form = el('form', 'mk-core-dialog__box');
-        var actions = el('div', 'mk-core-dialog__actions');
-        var cancel = el('button', 'mk-core-dialog__cancel', config.cancel);
-        var ok = el('button', 'mk-core-dialog__ok', okLabel);
+        // core-set: the panel's look inside (the dropdowns, the date picker)
+        var dialog = el('div', 'core-dialog core-accounts__dialog core-set');
+        var form = el('form', 'core-dialog__box');
+        var actions = el('div', 'core-dialog__actions');
+        var cancel = el('button', 'core-dialog__cancel', config.cancel);
+        var ok = el('button', 'core-dialog__ok', okLabel);
         var back = document.activeElement;
 
         form.setAttribute('role', 'dialog');
         form.setAttribute('aria-modal', 'true');
-        form.appendChild(el('h2', 'mk-core-accounts__dialog-title', title));
+        form.appendChild(el('h2', 'core-accounts__dialog-title', title));
         form.appendChild(field);
-        form.appendChild(el('p', 'mk-core-accounts__dialog-note', note));
+        form.appendChild(el('p', 'core-accounts__dialog-note', note));
         cancel.type = 'button';
         ok.type = 'submit';
 
         if (extra) {
-            extra.classList.add('mk-core-accounts__dialog-extra');
+            extra.classList.add('core-accounts__dialog-extra');
             actions.appendChild(extra);
         }
 
@@ -794,19 +794,19 @@
         document.body.appendChild(dialog);
         requestAnimationFrame(function () { dialog.classList.add('is-open'); });
 
-        // a select – MK Core's dropdown, a date – its picker (settings.js)
+        // a select – _Core's dropdown, a date – its picker (settings.js)
         Array.prototype.forEach.call(field.querySelectorAll('select'), function (select) {
-            if (window.mkCoreDropdown) {
-                window.mkCoreDropdown(select);
+            if (window.coreDropdown) {
+                window.coreDropdown(select);
             }
         });
         Array.prototype.forEach.call(field.querySelectorAll('input[type="date"]'), function (input) {
-            if (window.mkCorePicker) {
-                window.mkCorePicker(input);
+            if (window.corePicker) {
+                window.corePicker(input);
             }
         });
 
-        (field.querySelector('.mk-core-set__choices-toggle, .mk-core-set__dt-toggle, select, input') || ok).focus();
+        (field.querySelector('.core-set__choices-toggle, .core-set__dt-toggle, select, input') || ok).focus();
 
         return new Promise(function (resolve) {
             function close(value) {
@@ -846,8 +846,8 @@
     }
 
     function chooseRole(who, current) {
-        var field = el('label', 'mk-core-accounts__dialog-field');
-        var select = el('select', 'mk-core-accounts__dialog-input');
+        var field = el('label', 'core-accounts__dialog-field');
+        var select = el('select', 'core-accounts__dialog-input');
 
         config.roles.forEach(function (role) {
             var option = el('option', '', role.name);
@@ -863,9 +863,9 @@
     }
 
     function expiry(row) {
-        var field = el('label', 'mk-core-accounts__dialog-field');
-        var input = el('input', 'mk-core-accounts__dialog-input');
-        var clear = el('button', 'mk-core-dialog__cancel', config.expiryClear);
+        var field = el('label', 'core-accounts__dialog-field');
+        var input = el('input', 'core-accounts__dialog-input');
+        var clear = el('button', 'core-dialog__cancel', config.expiryClear);
         var tomorrow = new Date(Date.now() + 86400000);
 
         input.type = 'date';
@@ -876,7 +876,7 @@
 
         ask(config.expiryTitle.replace('%s', row.login), field, config.expiryNote, config.expiryOk, row.expires ? clear : null).then(function (date) {
             if (date !== null) {
-                single(row, { action: 'mk_core_set_expiry', date: date });
+                single(row, { action: 'core_set_expiry', date: date });
             }
         });
     }
@@ -890,12 +890,12 @@
 
         var first = count ? (page - 1) * perPage + 1 : 0;
 
-        pager.appendChild(el('span', 'mk-core-accounts__range', first + '–' + Math.min(count, page * perPage) + ' ' + config.of + ' ' + count));
+        pager.appendChild(el('span', 'core-accounts__range', first + '–' + Math.min(count, page * perPage) + ' ' + config.of + ' ' + count));
 
-        var list = el('span', 'mk-core-accounts__pages');
+        var list = el('span', 'core-accounts__pages');
 
         function go(target, label, content, current) {
-            var button = el('button', 'mk-core-accounts__page' + (current ? ' is-current' : ''));
+            var button = el('button', 'core-accounts__page' + (current ? ' is-current' : ''));
 
             button.type = 'button';
             button.setAttribute('aria-label', label);
@@ -914,7 +914,7 @@
             button.addEventListener('click', function () {
                 page = target;
                 draw();
-                box.querySelector('.mk-core-accounts__table').scrollIntoView({ block: 'nearest' });
+                box.querySelector('.core-accounts__table').scrollIntoView({ block: 'nearest' });
             });
             list.appendChild(button);
         }
@@ -932,7 +932,7 @@
 
         shown.forEach(function (n, index) {
             if (index && n - shown[index - 1] > 1) {
-                list.appendChild(el('span', 'mk-core-accounts__gap', '…'));
+                list.appendChild(el('span', 'core-accounts__gap', '…'));
             }
 
             go(n, config.pageLabel.replace('%d', n), String(n), n === page);
@@ -945,7 +945,7 @@
     // ---- the headers: a click sorts, again – the other way; a third – back to the default
 
     function drawSort() {
-        box.querySelectorAll('.mk-core-accounts__sort').forEach(function (button) {
+        box.querySelectorAll('.core-accounts__sort').forEach(function (button) {
             var on = button.getAttribute('data-sort') === sort.key;
 
             button.classList.toggle('is-sorted', on);
@@ -954,7 +954,7 @@
         });
     }
 
-    box.querySelectorAll('.mk-core-accounts__sort').forEach(function (button) {
+    box.querySelectorAll('.core-accounts__sort').forEach(function (button) {
         button.addEventListener('click', function () {
             var key = button.getAttribute('data-sort');
             // text from A, dates and counts from the newest / the most
@@ -995,39 +995,39 @@
     function logout(row) {
         var question = row.me ? config.confirmOthers : config.confirmLogout.replace('%s', row.login);
 
-        window.mkCoreConfirm(question, { ok: config.logoutOk, danger: true }).then(function (yes) {
+        window.coreConfirm(question, { ok: config.logoutOk, danger: true }).then(function (yes) {
             if (!yes) {
                 return;
             }
 
-            post({ action: 'mk_core_logout_user', user: row.id })
+            post({ action: 'core_logout_user', user: row.id })
                 .then(function (answer) {
                     row.sessions = answer.sessions;
                     draw();
-                    window.mkCoreNotice(answer.message);
+                    window.coreNotice(answer.message);
                 })
-                .catch(function (error) { window.mkCoreNotice((error && error.message) || config.error, true); });
+                .catch(function (error) { window.coreNotice((error && error.message) || config.error, true); });
         });
     }
 
     // a block asks first (it logs the account out); an unblock just happens
     function block(row, on) {
-        var ask = on ? window.mkCoreConfirm(config.confirmBlock.replace('%s', row.login), { ok: config.blockOk, danger: true }) : Promise.resolve(true);
+        var ask = on ? window.coreConfirm(config.confirmBlock.replace('%s', row.login), { ok: config.blockOk, danger: true }) : Promise.resolve(true);
 
         ask.then(function (yes) {
             if (!yes) {
                 return;
             }
 
-            post({ action: 'mk_core_block_user', user: row.id, block: on ? 1 : 0 })
+            post({ action: 'core_block_user', user: row.id, block: on ? 1 : 0 })
                 .then(function (answer) {
                     row.blocked = answer.blocked;
                     row.sessions = answer.sessions;
                     row.online = row.online && !answer.blocked;
                     draw();
-                    window.mkCoreNotice(answer.message);
+                    window.coreNotice(answer.message);
                 })
-                .catch(function (error) { window.mkCoreNotice((error && error.message) || config.error, true); });
+                .catch(function (error) { window.coreNotice((error && error.message) || config.error, true); });
         });
     }
 
@@ -1051,22 +1051,22 @@
     }
 
     function build() {
-        dialog = el('div', 'mk-core-dialog mk-core-accounts__dialog');
+        dialog = el('div', 'core-dialog core-accounts__dialog');
         dialog.hidden = true;
-        dialog.innerHTML = '<form class="mk-core-dialog__box" role="dialog" aria-modal="true" aria-labelledby="mk-core-password-title" novalidate>'
-            + '<h2 class="mk-core-accounts__dialog-title" id="mk-core-password-title"></h2>'
-            + '<label class="screen-reader-text" for="mk-core-password"></label>'
-            + '<div class="mk-core-accounts__password">'
-            + '<input type="text" id="mk-core-password" class="mk-core-accounts__password-input" autocomplete="new-password" spellcheck="false">'
-            + '<button type="button" class="mk-core-accounts__icon" data-do="toggle"><span class="dashicons dashicons-hidden" aria-hidden="true"></span></button>'
-            + '<button type="button" class="mk-core-accounts__icon" data-do="copy"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span></button>'
+        dialog.innerHTML = '<form class="core-dialog__box" role="dialog" aria-modal="true" aria-labelledby="core-password-title" novalidate>'
+            + '<h2 class="core-accounts__dialog-title" id="core-password-title"></h2>'
+            + '<label class="screen-reader-text" for="core-password"></label>'
+            + '<div class="core-accounts__password">'
+            + '<input type="text" id="core-password" class="core-accounts__password-input" autocomplete="new-password" spellcheck="false">'
+            + '<button type="button" class="core-accounts__icon" data-do="toggle"><span class="dashicons dashicons-hidden" aria-hidden="true"></span></button>'
+            + '<button type="button" class="core-accounts__icon" data-do="copy"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span></button>'
             + '</div>'
-            + '<div class="mk-core-accounts__password-bar"><span class="mk-core-accounts__password-rule"></span>'
-            + '<button type="button" class="mk-core-accounts__generate" data-do="generate"><span class="dashicons dashicons-randomize" aria-hidden="true"></span><span class="mk-core-accounts__generate-text"></span></button></div>'
-            + '<p class="mk-core-accounts__dialog-note"></p>'
-            + '<div class="mk-core-dialog__actions">'
-            + '<button type="button" class="mk-core-dialog__cancel"></button>'
-            + '<button type="submit" class="mk-core-dialog__ok"></button>'
+            + '<div class="core-accounts__password-bar"><span class="core-accounts__password-rule"></span>'
+            + '<button type="button" class="core-accounts__generate" data-do="generate"><span class="dashicons dashicons-randomize" aria-hidden="true"></span><span class="core-accounts__generate-text"></span></button></div>'
+            + '<p class="core-accounts__dialog-note"></p>'
+            + '<div class="core-dialog__actions">'
+            + '<button type="button" class="core-dialog__cancel"></button>'
+            + '<button type="submit" class="core-dialog__ok"></button>'
             + '</div></form>';
         document.body.appendChild(dialog);
 
@@ -1075,10 +1075,10 @@
         dialog.querySelector('[data-do="toggle"]').setAttribute('aria-label', config.showHide);
         dialog.querySelector('[data-do="copy"]').title = config.copy;
         dialog.querySelector('[data-do="copy"]').setAttribute('aria-label', config.copy);
-        dialog.querySelector('.mk-core-accounts__generate-text').textContent = config.generate;
-        dialog.querySelector('.mk-core-accounts__dialog-note').textContent = config.note;
-        dialog.querySelector('.mk-core-dialog__cancel').textContent = config.cancel;
-        dialog.querySelector('.mk-core-dialog__ok').textContent = config.save;
+        dialog.querySelector('.core-accounts__generate-text').textContent = config.generate;
+        dialog.querySelector('.core-accounts__dialog-note').textContent = config.note;
+        dialog.querySelector('.core-dialog__cancel').textContent = config.cancel;
+        dialog.querySelector('.core-dialog__ok').textContent = config.save;
     }
 
     function password(row) {
@@ -1087,12 +1087,12 @@
         }
 
         var form = dialog.querySelector('form');
-        var input = dialog.querySelector('#mk-core-password');
-        var rule = dialog.querySelector('.mk-core-accounts__password-rule');
-        var save = dialog.querySelector('.mk-core-dialog__ok');
+        var input = dialog.querySelector('#core-password');
+        var rule = dialog.querySelector('.core-accounts__password-rule');
+        var save = dialog.querySelector('.core-dialog__ok');
         var back = document.activeElement;
 
-        dialog.querySelector('#mk-core-password-title').textContent = config.passwordFor.replace('%s', row.login);
+        dialog.querySelector('#core-password-title').textContent = config.passwordFor.replace('%s', row.login);
         input.type = 'text';
         input.value = generate();
 
@@ -1130,7 +1130,7 @@
         function clicks(event) {
             var what = event.target.closest('[data-do]');
 
-            if (event.target === dialog || event.target.closest('.mk-core-dialog__cancel')) {
+            if (event.target === dialog || event.target.closest('.core-dialog__cancel')) {
                 close();
             } else if (what && what.getAttribute('data-do') === 'generate') {
                 input.value = generate();
@@ -1142,10 +1142,10 @@
                 what.querySelector('.dashicons').className = 'dashicons dashicons-' + (input.type === 'password' ? 'visibility' : 'hidden');
             } else if (what && what.getAttribute('data-do') === 'copy') {
                 navigator.clipboard.writeText(input.value).then(function () {
-                    window.mkCoreNotice(config.copied);
+                    window.coreNotice(config.copied);
                 }).catch(function () {
                     input.select();
-                    window.mkCoreNotice(config.copyError, true);
+                    window.coreNotice(config.copyError, true);
                 });
             }
         }
@@ -1159,16 +1159,16 @@
 
             save.disabled = true;
 
-            post({ action: 'mk_core_set_password', user: row.id, password: input.value })
+            post({ action: 'core_set_password', user: row.id, password: input.value })
                 .then(function (answer) {
                     row.sessions = answer.sessions;
                     close();
                     draw();
-                    window.mkCoreNotice(answer.message);
+                    window.coreNotice(answer.message);
                 })
                 .catch(function (error) {
                     save.disabled = false;
-                    window.mkCoreNotice((error && error.message) || config.error, true);
+                    window.coreNotice((error && error.message) || config.error, true);
                 });
         }
 

@@ -1,8 +1,8 @@
 <?php
 
-namespace MKCore\Modules\Report;
+namespace Core\Modules\Report;
 
-use MKCore\Contracts\Module;
+use Core\Contracts\Module;
 
 /**
  * What the site checks about itself for the list's "Security" column (beyond SiteReport::hardening()), and the pingbacks
@@ -18,15 +18,15 @@ use MKCore\Contracts\Module;
  * server's mail() get the From address as their envelope sender (SPF and DMARC pass – not in spam).
  *
  * Always on – no switch in the panel (Ustawienia ogólne), not stopped with it either; the pingbacks only by the filter
- * `mk_core/security/pingbacks` (code, for a site that really needs them).
+ * `core/security/pingbacks` (code, for a site that really needs them).
  */
 final class Hardening implements Module
 {
-    private const UPLOADS_GUARD = 'mk_core_uploads_guard';
+    private const UPLOADS_GUARD = 'core_uploads_guard';
 
-    private const UPLOADS_MARKER = 'mk-core: no PHP in uploads';
+    private const UPLOADS_MARKER = 'core: no PHP in uploads';
 
-    private const UPLOADS_CHECK = 'mk_core_uploads_php';
+    private const UPLOADS_CHECK = 'core_uploads_php';
 
     public function id(): string
     {
@@ -52,7 +52,7 @@ final class Hardening implements Module
 
     public static function register(): void {
         // pingbacks and trackbacks: closed for new posts and on the old ones (XML-RPC is off anyway – Security)
-        if (apply_filters('mk_core/security/pingbacks', true)) {
+        if (apply_filters('core/security/pingbacks', true)) {
             add_filter('option_default_ping_status', static fn (): string => 'closed');
             add_filter('option_default_pingback_flag', static fn (): string => '0');
             add_filter('pings_open', '__return_false', 20);
@@ -159,10 +159,10 @@ final class Hardening implements Module
             return null;
         }
 
-        $name = 'mk-php-check-' . wp_generate_password(12, false) . '.php';
+        $name = 'core-php-check-' . wp_generate_password(12, false) . '.php';
         $file = trailingslashit($uploads['basedir']) . $name;
 
-        if (@file_put_contents($file, '<?php echo "mk-php-" . (40 + 2);') === false) {
+        if (@file_put_contents($file, '<?php echo "core-php-" . (40 + 2);') === false) {
             return null;
         }
 
@@ -177,7 +177,7 @@ final class Hardening implements Module
 
         $code = (int) wp_remote_retrieve_response_code($response);
         $body = (string) wp_remote_retrieve_body($response);
-        $result = str_contains($body, 'mk-php-42') ? 'executes' : (in_array($code, [403, 404, 500], true) || ($code === 200 && !str_contains($body, 'mk-php-42')) ? 'blocked' : 'unknown');
+        $result = str_contains($body, 'core-php-42') ? 'executes' : (in_array($code, [403, 404, 500], true) || ($code === 200 && !str_contains($body, 'core-php-42')) ? 'blocked' : 'unknown');
 
         set_transient(self::UPLOADS_CHECK, $result, $result === 'unknown' ? HOUR_IN_SECONDS : DAY_IN_SECONDS);
 

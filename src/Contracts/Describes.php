@@ -1,6 +1,6 @@
 <?php
 
-namespace MKCore\Contracts;
+namespace Core\Contracts;
 
 /**
  * A module that says what it is – its name and what it does – on the settings page (an add-on's tab, the overview).

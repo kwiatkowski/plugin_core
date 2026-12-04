@@ -1,20 +1,20 @@
 <?php
 
-namespace MKCore\Modules\Forms;
+namespace Core\Modules\Forms;
 
-use MKCore\Contracts\Module;
-use MKCore\Modules\Slack\Notifier;
+use Core\Contracts\Module;
+use Core\Modules\Slack\Notifier;
 
 if (!defined('ABSPATH')) exit;
 
 /**
- * Contact Form 7 submissions → action `mk_core/form_submitted` → Slack (the site's channel, SLACK_HOOK).
+ * Contact Form 7 submissions → action `core/form_submitted` → Slack (the site's channel, SLACK_HOOK).
  *
- * Other code can listen to `mk_core/form_submitted` too, or unhook the Slack message:
- *   remove_action('mk_core/form_submitted', [\MKCore\Modules\Forms\ContactFormSlack::class, 'notifySlack']);
+ * Other code can listen to `core/form_submitted` too, or unhook the Slack message:
+ *   remove_action('core/form_submitted', [\Core\Modules\Forms\ContactFormSlack::class, 'notifySlack']);
  *
  * Spam is not sent to Slack (the action still fires for it). To get it:
- *   add_filter('mk_core/slack/notify_spam', '__return_true');
+ *   add_filter('core/slack/notify_spam', '__return_true');
  *
  * WP-CLI: `wp slack-test` – a sample form message to the channel.
  */
@@ -64,7 +64,7 @@ final class ContactFormSlack implements Module {
     public function boot(): void {
         // wpcf7_submit runs for every outcome, also spam (when no mail is sent at all)
         add_action('wpcf7_submit', [self::class, 'onSubmit'], 10, 2);
-        add_action('mk_core/form_submitted', [self::class, 'notifySlack'], 10, 2);
+        add_action('core/form_submitted', [self::class, 'notifySlack'], 10, 2);
 
         if (defined('WP_CLI') && WP_CLI) {
             \WP_CLI::add_command('slack-test', [self::class, 'cliTest']);
@@ -90,7 +90,7 @@ final class ContactFormSlack implements Module {
             : 'Nieznany formularz';
         $fields = self::fields($contact_form, $submission);
 
-        do_action('mk_core/form_submitted', $status, [
+        do_action('core/form_submitted', $status, [
             'url' => $url,
             'title' => $title,
             'fields' => $fields,
@@ -99,7 +99,7 @@ final class ContactFormSlack implements Module {
     }
 
     public static function notifySlack(string $status, array $payload): void {
-        if ($status === 'spam' && !apply_filters('mk_core/slack/notify_spam', false, $payload)) return;
+        if ($status === 'spam' && !apply_filters('core/slack/notify_spam', false, $payload)) return;
 
         $notifier = Notifier::fromConfig();
 
@@ -270,7 +270,7 @@ final class ContactFormSlack implements Module {
     }
 
     /**
-     * Plain text of the submission – for the other listeners of `mk_core/form_submitted`.
+     * Plain text of the submission – for the other listeners of `core/form_submitted`.
      */
     private static function message(string $status, string $title, string $url, array $fields): string {
         $message = [

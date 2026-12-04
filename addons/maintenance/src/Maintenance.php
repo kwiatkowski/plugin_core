@@ -1,11 +1,11 @@
 <?php
 
-namespace MKCore\Addons\Maintenance;
+namespace Core\Addons\Maintenance;
 
-use MKCore\Contracts\Configurable;
-use MKCore\Contracts\Describes;
-use MKCore\Modules\Settings\SettingsPage;
-use MKCore\Support\Settings;
+use Core\Contracts\Configurable;
+use Core\Contracts\Describes;
+use Core\Modules\Settings\SettingsPage;
+use Core\Support\Settings;
 
 /**
  * Add-on „Tryb strony” (addons/maintenance): one mode at a time – the mourning (the whole site black and white, any
@@ -19,13 +19,13 @@ use MKCore\Support\Settings;
  *
  * The site is seen by: logged-in users with the chosen roles, whoever opened the preview link (/?access=… – a cookie
  * for 30 days), the trusted IPs. Always open: the login (also under Logowanie's own address), the panel, AJAX, REST,
- * cron, robots.txt. The theme may read the date set here: mk_core_maintenance_until(), the mode: mk_core_maintenance_mode().
+ * cron, robots.txt. The theme may read the date set here: core_maintenance_until(), the mode: core_maintenance_mode().
  */
 final class Maintenance implements Describes, Configurable
 {
     public const TEMPLATES = ['coming-soon' => 'coming-soon.php', 'maintenance' => 'maintenance.php'];
 
-    private const COOKIE = 'mk_core_preview';
+    private const COOKIE = 'core_preview';
 
     public function id(): string
     {
@@ -34,60 +34,60 @@ final class Maintenance implements Describes, Configurable
 
     public function name(): string
     {
-        return __('Tryb strony', 'mk-core');
+        return __('Tryb strony', 'core');
     }
 
     public function about(): array
     {
         return [
-            __('Dla niezalogowanych strona „wkrótce” (200, noindex) albo „prace serwisowe” (503, Retry-After) – szablony coming-soon.php i maintenance.php z motywu.', 'mk-core'),
-            __('Stronę widzą zalogowani z wybranymi rolami, kto otworzył link podglądu i zaufane IP; logowanie, panel, AJAX, REST i cron działają zawsze.', 'mk-core'),
-            __('Albo żałoba: cała strona w czerni i bieli do wybranej daty, czarna wstążka w rogu, pasek z tekstem.', 'mk-core'),
+            __('Dla niezalogowanych strona „wkrótce” (200, noindex) albo „prace serwisowe” (503, Retry-After) – szablony coming-soon.php i maintenance.php z motywu.', 'core'),
+            __('Stronę widzą zalogowani z wybranymi rolami, kto otworzył link podglądu i zaufane IP; logowanie, panel, AJAX, REST i cron działają zawsze.', 'core'),
+            __('Albo żałoba: cała strona w czerni i bieli do wybranej daty, czarna wstążka w rogu, pasek z tekstem.', 'core'),
         ];
     }
 
     public function state(): array
     {
         if ($this->mourning()) {
-            return ['on', __('żałoba włączona', 'mk-core')];
+            return ['on', __('żałoba włączona', 'core')];
         }
 
         return match ($this->mode()) {
-            'coming-soon' => ['on', __('zaślepka „wkrótce” włączona', 'mk-core')],
-            'maintenance' => ['on', __('prace serwisowe włączone', 'mk-core')],
+            'coming-soon' => ['on', __('zaślepka „wkrótce” włączona', 'core')],
+            'maintenance' => ['on', __('prace serwisowe włączone', 'core')],
             default => ['on', (string) Settings::get($this, 'mode') === 'mourning'
-                ? __('żałoba zakończona – strona normalna', 'mk-core')
-                : __('normalna strona dla wszystkich', 'mk-core')],
+                ? __('żałoba zakończona – strona normalna', 'core')
+                : __('normalna strona dla wszystkich', 'core')],
         };
     }
 
     public function sections(): array
     {
         return [
-            __('Tryb', 'mk-core') => __('Co widzą goście: normalną stronę, zaślepkę z motywu (coming-soon.php, maintenance.php) albo stronę w żałobie. Poniżej tylko ustawienia wybranego trybu.', 'mk-core'),
-            __('Treść', 'mk-core') => __('Tytuł i tekst strony wybranej wyżej oraz kontakt pod nimi. Puste pole – tekst domyślny (wyszarzony w polu), pasujący do każdej strony, z datą i bez. Nowa linia w tekście to nowa linia na stronie.', 'mk-core'),
-            __('Kto widzi stronę', 'mk-core') => __('Przy zaślepce: oni widzą normalną stronę.', 'mk-core'),
-            __('Żałoba', 'mk-core') => __('Cała strona w czerni i bieli, w każdym motywie. Koniec – data wyżej; pusta: do zmiany trybu.', 'mk-core'),
+            __('Tryb', 'core') => __('Co widzą goście: normalną stronę, zaślepkę z motywu (coming-soon.php, maintenance.php) albo stronę w żałobie. Poniżej tylko ustawienia wybranego trybu.', 'core'),
+            __('Treść', 'core') => __('Tytuł i tekst strony wybranej wyżej oraz kontakt pod nimi. Puste pole – tekst domyślny (wyszarzony w polu), pasujący do każdej strony, z datą i bez. Nowa linia w tekście to nowa linia na stronie.', 'core'),
+            __('Kto widzi stronę', 'core') => __('Przy zaślepce: oni widzą normalną stronę.', 'core'),
+            __('Żałoba', 'core') => __('Cała strona w czerni i bieli, w każdym motywie. Koniec – data wyżej; pusta: do zmiany trybu.', 'core'),
         ];
     }
 
     public function fields(): array
     {
-        $mode = __('Tryb', 'mk-core');
-        $who = __('Kto widzi stronę', 'mk-core');
-        $mourning = __('Żałoba', 'mk-core');
+        $mode = __('Tryb', 'core');
+        $who = __('Kto widzi stronę', 'core');
+        $mourning = __('Żałoba', 'core');
 
         return [
             [
                 'key' => 'mode',
-                'label' => __('Dla gości', 'mk-core'),
+                'label' => __('Dla gości', 'core'),
                 'type' => 'select',
                 'default' => '',
                 'options' => [
-                    '' => __('normalna strona', 'mk-core'),
-                    'coming-soon' => __('zaślepka „wkrótce”', 'mk-core'),
-                    'maintenance' => __('prace serwisowe', 'mk-core'),
-                    'mourning' => __('żałoba – strona w czerni i bieli', 'mk-core'),
+                    '' => __('normalna strona', 'core'),
+                    'coming-soon' => __('zaślepka „wkrótce”', 'core'),
+                    'maintenance' => __('prace serwisowe', 'core'),
+                    'mourning' => __('żałoba – strona w czerni i bieli', 'core'),
                 ],
                 'hint' => $this->templatesHint(),
                 'section' => $mode,
@@ -95,161 +95,161 @@ final class Maintenance implements Describes, Configurable
             [
                 'key' => 'until',
                 'needs' => 'mode',
-                'label' => __('Data', 'mk-core'),
+                'label' => __('Data', 'core'),
                 'type' => 'datetime',
                 'default' => '',
-                'hint' => __('„wkrótce” – start strony (odliczanie); prace serwisowe – koniec prac (też nagłówek Retry-After); żałoba – jej koniec, potem strona sama wraca do normalnej', 'mk-core'),
+                'hint' => __('„wkrótce” – start strony (odliczanie); prace serwisowe – koniec prac (też nagłówek Retry-After); żałoba – jej koniec, potem strona sama wraca do normalnej', 'core'),
                 'section' => $mode,
             ],
             [
                 'key' => 'soon_title',
                 'needs' => 'mode=coming-soon',
-                'label' => __('Zaślepka „wkrótce” – tytuł', 'mk-core'),
+                'label' => __('Zaślepka „wkrótce” – tytuł', 'core'),
                 'type' => 'text',
                 'placeholder' => self::themeTexts()['soon_title'] ?? '',
-                'parent' => __('Zaślepka „wkrótce”', 'mk-core'),
-                'column' => __('Tytuł', 'mk-core'),
-                'section' => __('Treść', 'mk-core'),
+                'parent' => __('Zaślepka „wkrótce”', 'core'),
+                'column' => __('Tytuł', 'core'),
+                'section' => __('Treść', 'core'),
             ],
             [
                 'key' => 'soon_text',
                 'needs' => 'mode=coming-soon',
-                'label' => __('Zaślepka „wkrótce” – tekst', 'mk-core'),
+                'label' => __('Zaślepka „wkrótce” – tekst', 'core'),
                 'type' => 'textarea',
                 'placeholder' => self::themeTexts()['soon_text'] ?? '',
-                'parent' => __('Zaślepka „wkrótce”', 'mk-core'),
-                'column' => __('Tekst', 'mk-core'),
-                'section' => __('Treść', 'mk-core'),
+                'parent' => __('Zaślepka „wkrótce”', 'core'),
+                'column' => __('Tekst', 'core'),
+                'section' => __('Treść', 'core'),
             ],
             [
                 'key' => 'maint_title',
                 'needs' => 'mode=maintenance',
-                'label' => __('Prace serwisowe – tytuł', 'mk-core'),
+                'label' => __('Prace serwisowe – tytuł', 'core'),
                 'type' => 'text',
                 'placeholder' => self::themeTexts()['maint_title'] ?? '',
-                'parent' => __('Prace serwisowe', 'mk-core'),
-                'column' => __('Tytuł', 'mk-core'),
-                'section' => __('Treść', 'mk-core'),
+                'parent' => __('Prace serwisowe', 'core'),
+                'column' => __('Tytuł', 'core'),
+                'section' => __('Treść', 'core'),
             ],
             [
                 'key' => 'maint_text',
                 'needs' => 'mode=maintenance',
-                'label' => __('Prace serwisowe – tekst', 'mk-core'),
+                'label' => __('Prace serwisowe – tekst', 'core'),
                 'type' => 'textarea',
                 'placeholder' => self::themeTexts()['maint_text'] ?? '',
-                'parent' => __('Prace serwisowe', 'mk-core'),
-                'column' => __('Tekst', 'mk-core'),
-                'section' => __('Treść', 'mk-core'),
+                'parent' => __('Prace serwisowe', 'core'),
+                'column' => __('Tekst', 'core'),
+                'section' => __('Treść', 'core'),
             ],
             [
                 'key' => 'show_phone',
                 'needs' => 'mode=coming-soon|maintenance',
-                'label' => __('Kontakt – telefon', 'mk-core'),
+                'label' => __('Kontakt – telefon', 'core'),
                 'type' => 'checkbox',
                 'default' => true,
-                'caption' => __('pokaż numer', 'mk-core'),
-                'parent' => __('Kontakt', 'mk-core'),
-                'column' => __('Telefon', 'mk-core'),
-                'section' => __('Treść', 'mk-core'),
+                'caption' => __('pokaż numer', 'core'),
+                'parent' => __('Kontakt', 'core'),
+                'column' => __('Telefon', 'core'),
+                'section' => __('Treść', 'core'),
             ],
             [
                 'key' => 'phone',
                 'needs' => 'show_phone',
-                'label' => __('Kontakt – numer telefonu', 'mk-core'),
+                'label' => __('Kontakt – numer telefonu', 'core'),
                 'type' => 'text',
-                'placeholder' => __('np. +48 600 100 200', 'mk-core'),
-                'parent' => __('Kontakt', 'mk-core'),
-                'column' => __('Numer', 'mk-core'),
-                'section' => __('Treść', 'mk-core'),
+                'placeholder' => __('np. +48 600 100 200', 'core'),
+                'parent' => __('Kontakt', 'core'),
+                'column' => __('Numer', 'core'),
+                'section' => __('Treść', 'core'),
             ],
             [
                 'key' => 'show_email',
                 'needs' => 'mode=coming-soon|maintenance',
-                'label' => __('Kontakt – przycisk e-mail', 'mk-core'),
+                'label' => __('Kontakt – przycisk e-mail', 'core'),
                 'type' => 'checkbox',
                 'default' => true,
-                'caption' => __('pokaż przycisk', 'mk-core'),
-                'parent' => __('Kontakt', 'mk-core'),
-                'column' => __('Przycisk e-mail', 'mk-core'),
-                'section' => __('Treść', 'mk-core'),
+                'caption' => __('pokaż przycisk', 'core'),
+                'parent' => __('Kontakt', 'core'),
+                'column' => __('Przycisk e-mail', 'core'),
+                'section' => __('Treść', 'core'),
             ],
             [
                 'key' => 'button',
                 'needs' => 'show_email',
-                'label' => __('Kontakt – tekst przycisku', 'mk-core'),
+                'label' => __('Kontakt – tekst przycisku', 'core'),
                 'type' => 'text',
                 'placeholder' => self::themeTexts()['button'] ?? '',
-                'parent' => __('Kontakt', 'mk-core'),
-                'column' => __('Tekst', 'mk-core'),
-                'section' => __('Treść', 'mk-core'),
+                'parent' => __('Kontakt', 'core'),
+                'column' => __('Tekst', 'core'),
+                'section' => __('Treść', 'core'),
             ],
             [
                 'key' => 'email',
                 'needs' => 'show_email',
-                'label' => __('Kontakt – adres e-mail', 'mk-core'),
+                'label' => __('Kontakt – adres e-mail', 'core'),
                 'type' => 'email',
-                'placeholder' => __('puste – adres administratora strony', 'mk-core'),
-                'parent' => __('Kontakt', 'mk-core'),
-                'column' => __('Adres e-mail', 'mk-core'),
-                'section' => __('Treść', 'mk-core'),
+                'placeholder' => __('puste – adres administratora strony', 'core'),
+                'parent' => __('Kontakt', 'core'),
+                'column' => __('Adres e-mail', 'core'),
+                'section' => __('Treść', 'core'),
             ],
             [
                 'key' => 'roles',
                 'needs' => 'mode=coming-soon|maintenance',
-                'label' => __('Zalogowani z rolą', 'mk-core'),
+                'label' => __('Zalogowani z rolą', 'core'),
                 'type' => 'roles',
                 // every role – the logged-in see the site; it's narrowed here when needed
                 'default' => array_keys(wp_roles()->roles),
-                'all' => __('Wszyscy zalogowani', 'mk-core'),
+                'all' => __('Wszyscy zalogowani', 'core'),
                 'section' => $who,
             ],
             [
                 'key' => 'preview',
                 'needs' => 'mode=coming-soon|maintenance',
-                'label' => __('Link podglądu', 'mk-core'),
+                'label' => __('Link podglądu', 'core'),
                 'type' => 'slug',
                 'default' => '',
                 'prefix' => home_url('/?access='),
                 'copy' => true,
-                'hint' => __('dla klienta – przeglądarka pamięta go 30 dni; zmiana unieważnia wysłane linki', 'mk-core'),
+                'hint' => __('dla klienta – przeglądarka pamięta go 30 dni; zmiana unieważnia wysłane linki', 'core'),
                 'section' => $who,
             ],
             [
                 'key' => 'ips',
                 'needs' => 'mode=coming-soon|maintenance',
-                'label' => __('Zaufane IP', 'mk-core'),
+                'label' => __('Zaufane IP', 'core'),
                 'type' => 'tags',
                 'default' => '',
-                'hint' => __('te adresy widzą stronę bez logowania (np. biuro)', 'mk-core'),
+                'hint' => __('te adresy widzą stronę bez logowania (np. biuro)', 'core'),
                 'section' => $who,
             ],
             [
                 'key' => 'mourning_who',
                 'needs' => 'mode=mourning',
-                'label' => __('Dla kogo', 'mk-core'),
+                'label' => __('Dla kogo', 'core'),
                 'type' => 'select',
                 'default' => 'all',
                 'options' => [
-                    'all' => __('wszyscy – także zalogowani', 'mk-core'),
-                    'guests' => __('tylko goście', 'mk-core'),
+                    'all' => __('wszyscy – także zalogowani', 'core'),
+                    'guests' => __('tylko goście', 'core'),
                 ],
                 'section' => $mourning,
             ],
             [
                 'key' => 'mourning_ribbon',
                 'needs' => 'mode=mourning',
-                'label' => __('Wstążka', 'mk-core'),
+                'label' => __('Wstążka', 'core'),
                 'type' => 'checkbox',
                 'default' => true,
-                'caption' => __('czarna wstążka w lewym górnym rogu', 'mk-core'),
+                'caption' => __('czarna wstążka w lewym górnym rogu', 'core'),
                 'section' => $mourning,
             ],
             [
                 'key' => 'mourning_bar',
                 'needs' => 'mode=mourning',
-                'label' => __('Pasek u góry', 'mk-core'),
+                'label' => __('Pasek u góry', 'core'),
                 'type' => 'text',
-                'placeholder' => __('puste – bez paska; np. „Z głębokim żalem żegnamy…”', 'mk-core'),
+                'placeholder' => __('puste – bez paska; np. „Z głębokim żalem żegnamy…”', 'core'),
                 'section' => $mourning,
             ],
         ];
@@ -265,22 +265,22 @@ final class Maintenance implements Describes, Configurable
         }
 
         /* translators: %s: the templates and whether the theme has them */
-        return sprintf(__('szablony w motywie: %s – brakujący zastąpi prosta strona', 'mk-core'), implode(', ', $parts));
+        return sprintf(__('szablony w motywie: %s – brakujący zastąpi prosta strona', 'core'), implode(', ', $parts));
     }
 
     /**
      * The pages' words when the panel leaves them empty: universal ones – they fit any site, with a date and without;
-     * a theme may give its own (the filter mk_core/maintenance/texts).
+     * a theme may give its own (the filter core/maintenance/texts).
      */
     public static function themeTexts(): array
     {
-        return (array) apply_filters('mk_core/maintenance/texts', [
-            'soon_title' => __('Nowa strona już wkrótce', 'mk-core'),
-            'soon_text' => __("Trwają ostatnie prace nad stroną.\nZapraszamy już niedługo.", 'mk-core'),
-            'maint_title' => __('Trwają prace serwisowe', 'mk-core'),
-            'maint_text' => __("Strona jest właśnie aktualizowana.\nPrzepraszamy za utrudnienia i zapraszamy ponownie.", 'mk-core'),
-            'button' => __('Napisz wiadomość', 'mk-core'),
-            'contact_lead' => __('Masz pytania? Skontaktuj się', 'mk-core'),
+        return (array) apply_filters('core/maintenance/texts', [
+            'soon_title' => __('Nowa strona już wkrótce', 'core'),
+            'soon_text' => __("Trwają ostatnie prace nad stroną.\nZapraszamy już niedługo.", 'core'),
+            'maint_title' => __('Trwają prace serwisowe', 'core'),
+            'maint_text' => __("Strona jest właśnie aktualizowana.\nPrzepraszamy za utrudnienia i zapraszamy ponownie.", 'core'),
+            'button' => __('Napisz wiadomość', 'core'),
+            'contact_lead' => __('Masz pytania? Skontaktuj się', 'core'),
             'email' => (string) get_option('admin_email'),
             'phone' => '',
         ]);
@@ -364,14 +364,14 @@ final class Maintenance implements Describes, Configurable
             $text = trim((string) Settings::get($this, 'mourning_bar'));
 
             // the filter on the root keeps fixed headers in place; the sash above everything, not clickable
-            $style = '<style id="mk-core-mourning">html{filter:grayscale(1)}'
-                . '.mk-mourning-bar{position:relative;z-index:99998;box-sizing:border-box;flex:none;align-self:stretch;width:100%;max-width:none;margin:0;padding:9px 16px;font:500 14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;color:#fff;background:#111}'
-                . '.mk-mourning-sash{position:fixed;top:0;left:0;z-index:99999;width:120px;height:120px;overflow:hidden;pointer-events:none}'
-                . '.mk-mourning-sash::before{content:"";position:absolute;top:30px;left:-42px;width:180px;height:18px;background:#111;transform:rotate(-45deg);box-shadow:0 1px 3px rgba(0,0,0,.3)}'
-                . 'body.admin-bar .mk-mourning-sash{top:32px}@media (max-width:782px){body.admin-bar .mk-mourning-sash{top:46px}}'
+            $style = '<style id="core-mourning">html{filter:grayscale(1)}'
+                . '.core-mourning-bar{position:relative;z-index:99998;box-sizing:border-box;flex:none;align-self:stretch;width:100%;max-width:none;margin:0;padding:9px 16px;font:500 14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;color:#fff;background:#111}'
+                . '.core-mourning-sash{position:fixed;top:0;left:0;z-index:99999;width:120px;height:120px;overflow:hidden;pointer-events:none}'
+                . '.core-mourning-sash::before{content:"";position:absolute;top:30px;left:-42px;width:180px;height:18px;background:#111;transform:rotate(-45deg);box-shadow:0 1px 3px rgba(0,0,0,.3)}'
+                . 'body.admin-bar .core-mourning-sash{top:32px}@media (max-width:782px){body.admin-bar .core-mourning-sash{top:46px}}'
                 . '</style>';
-            $top = ($text !== '' ? '<p class="mk-mourning-bar" role="note">' . esc_html($text) . '</p>' : '')
-                . ($ribbon ? '<div class="mk-mourning-sash" aria-hidden="true"></div>' : '');
+            $top = ($text !== '' ? '<p class="core-mourning-bar" role="note">' . esc_html($text) . '</p>' : '')
+                . ($ribbon ? '<div class="core-mourning-sash" aria-hidden="true"></div>' : '');
 
             $at = $body[0][1] + strlen($body[0][0]);
             $html = substr($html, 0, $at) . $top . substr($html, $at);
@@ -390,12 +390,12 @@ final class Maintenance implements Describes, Configurable
             return;
         }
 
-        echo '<style id="mk-core-bar-badge">'
+        echo '<style id="core-bar-badge">'
             . '@media screen and (min-width:783px){'
-            . '#wpadminbar li#wp-admin-bar-mk-core-maintenance>.ab-item,#wpadminbar li#wp-admin-bar-mk-core-mourning>.ab-item{display:flex!important;align-items:center;box-sizing:border-box;height:32px!important;padding:3px 3px 0!important}'
+            . '#wpadminbar li#wp-admin-bar-core-maintenance>.ab-item,#wpadminbar li#wp-admin-bar-core-mourning>.ab-item{display:flex!important;align-items:center;box-sizing:border-box;height:32px!important;padding:3px 3px 0!important}'
             . '}'
-            . '#wpadminbar .mk-core-bar-badge{display:inline-flex;align-items:center;gap:6px;height:23px;padding:0 9px;border-radius:4px;color:#fff;font-size:12px;font-weight:600;line-height:1}'
-            . '#wpadminbar .mk-core-bar-badge__icon{display:block;flex:none;width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}'
+            . '#wpadminbar .core-bar-badge{display:inline-flex;align-items:center;gap:6px;height:23px;padding:0 9px;border-radius:4px;color:#fff;font-size:12px;font-weight:600;line-height:1}'
+            . '#wpadminbar .core-bar-badge__icon{display:block;flex:none;width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}'
             . '</style>';
     }
 
@@ -408,10 +408,10 @@ final class Maintenance implements Describes, Configurable
 
         $bar->add_node([
             'parent' => 'top-secondary',
-            'id' => 'mk-core-mourning',
-            'title' => '<span class="mk-core-bar-badge" style="background:#111;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)">' . esc_html__('Żałoba', 'mk-core') . '</span>',
+            'id' => 'core-mourning',
+            'title' => '<span class="core-bar-badge" style="background:#111;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)">' . esc_html__('Żałoba', 'core') . '</span>',
             'href' => SettingsPage::url('maintenance'),
-            'meta' => ['title' => __('Strona w czerni i bieli', 'mk-core')],
+            'meta' => ['title' => __('Strona w czerni i bieli', 'core')],
         ]);
     }
 
@@ -491,18 +491,18 @@ final class Maintenance implements Describes, Configurable
     /** no template in the theme: a plain page of its own – the site's name and one sentence */
     private function fallback(string $mode, ?int $until): void
     {
-        $title = $mode === 'maintenance' ? __('Trwają prace serwisowe', 'mk-core') : __('Strona już wkrótce', 'mk-core');
+        $title = $mode === 'maintenance' ? __('Trwają prace serwisowe', 'core') : __('Strona już wkrótce', 'core');
         $text = $mode === 'maintenance'
             /* translators: %s: date and time */
-            ? ($until ? sprintf(__('Wracamy %s.', 'mk-core'), wp_date('d.m.Y, H:i', $until)) : __('Wracamy niedługo.', 'mk-core'))
-            : __('Zapraszamy wkrótce.', 'mk-core');
+            ? ($until ? sprintf(__('Wracamy %s.', 'core'), wp_date('d.m.Y, H:i', $until)) : __('Wracamy niedługo.', 'core'))
+            : __('Zapraszamy wkrótce.', 'core');
 
         printf(
-            '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>%1$s – %2$s</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif;color:#1d2327;background:#f6f7f2;text-align:center;padding:24px}h1{margin:0 0 8px;font-size:28px}p{margin:0;color:#646970}.mk-core-contact{margin-top:28px;padding-top:20px;border-top:1px solid rgba(0,0,0,.08)}.mk-core-contact__lead{margin:0 0 12px;font-size:14px;font-weight:600}.mk-core-contact__links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.mk-core-contact__button{display:inline-block;padding:10px 18px;border:1px solid #1d2327;border-radius:4px;color:#1d2327;font-weight:600;text-decoration:none}.mk-core-contact__button--main{background:#1d2327;color:#fff}</style></head><body><main><h1>%1$s</h1><p>%3$s</p><p><small>%2$s</small></p>%4$s</main></body></html>',
+            '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>%1$s – %2$s</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif;color:#1d2327;background:#f6f7f2;text-align:center;padding:24px}h1{margin:0 0 8px;font-size:28px}p{margin:0;color:#646970}.core-contact{margin-top:28px;padding-top:20px;border-top:1px solid rgba(0,0,0,.08)}.core-contact__lead{margin:0 0 12px;font-size:14px;font-weight:600}.core-contact__links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.core-contact__button{display:inline-block;padding:10px 18px;border:1px solid #1d2327;border-radius:4px;color:#1d2327;font-weight:600;text-decoration:none}.core-contact__button--main{background:#1d2327;color:#fff}</style></head><body><main><h1>%1$s</h1><p>%3$s</p><p><small>%2$s</small></p>%4$s</main></body></html>',
             esc_html($title),
             esc_html(get_bloginfo('name')),
             esc_html($text),
-            mk_core_maintenance_contact_html()
+            core_maintenance_contact_html()
         );
     }
 
@@ -513,29 +513,29 @@ final class Maintenance implements Describes, Configurable
             return;
         }
 
-        $label = $this->mode() === 'maintenance' ? __('Prace serwisowe', 'mk-core') : __('Zaślepka', 'mk-core');
+        $label = $this->mode() === 'maintenance' ? __('Prace serwisowe', 'core') : __('Zaślepka', 'core');
         $manage = current_user_can(SettingsPage::capability());
 
         $bar->add_node([
             'parent' => 'top-secondary',
-            'id' => 'mk-core-maintenance',
-            'title' => '<span class="mk-core-bar-badge" style="background:#d63638"><svg class="mk-core-bar-badge__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.2M6.6 6.6A17.3 17.3 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg>' . esc_html($label) . '</span>',
+            'id' => 'core-maintenance',
+            'title' => '<span class="core-bar-badge" style="background:#d63638"><svg class="core-bar-badge__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.2M6.6 6.6A17.3 17.3 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg>' . esc_html($label) . '</span>',
             'href' => $manage ? SettingsPage::url('maintenance') : false,
-            'meta' => ['title' => $this->mode() === 'maintenance' ? __('Goście widzą stronę prac serwisowych – Ty widzisz normalną stronę', 'mk-core') : __('Goście widzą zaślepkę „wkrótce” – Ty widzisz normalną stronę', 'mk-core')],
+            'meta' => ['title' => $this->mode() === 'maintenance' ? __('Goście widzą stronę prac serwisowych – Ty widzisz normalną stronę', 'core') : __('Goście widzą zaślepkę „wkrótce” – Ty widzisz normalną stronę', 'core')],
         ]);
 
         $bar->add_node([
-            'parent' => 'mk-core-maintenance',
-            'id' => 'mk-core-maintenance-guest',
-            'title' => esc_html__('Zobacz jak gość', 'mk-core'),
+            'parent' => 'core-maintenance',
+            'id' => 'core-maintenance-guest',
+            'title' => esc_html__('Zobacz jak gość', 'core'),
             'href' => add_query_arg('guest-view', '1', home_url('/')),
         ]);
 
         if ($manage) {
             $bar->add_node([
-                'parent' => 'mk-core-maintenance',
-                'id' => 'mk-core-maintenance-settings',
-                'title' => esc_html__('Ustawienia trybu strony', 'mk-core'),
+                'parent' => 'core-maintenance',
+                'id' => 'core-maintenance-settings',
+                'title' => esc_html__('Ustawienia trybu strony', 'core'),
                 'href' => SettingsPage::url('maintenance'),
             ]);
         }
@@ -544,7 +544,7 @@ final class Maintenance implements Describes, Configurable
     /** let in without the admin bar (the preview link, a trusted IP): a small pill – the guests get the placeholder */
     public function pill(): void
     {
-        $text = $this->mode() === 'maintenance' ? __('Podgląd – goście widzą prace serwisowe', 'mk-core') : __('Podgląd – goście widzą zaślepkę „wkrótce”', 'mk-core');
+        $text = $this->mode() === 'maintenance' ? __('Podgląd – goście widzą prace serwisowe', 'core') : __('Podgląd – goście widzą zaślepkę „wkrótce”', 'core');
 
         printf(
             '<div style="position:fixed;left:16px;bottom:16px;z-index:99999;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font:600 13px/1.2 system-ui,-apple-system,\'Segoe UI\',Roboto,sans-serif;color:#fff;background:#d63638;box-shadow:0 2px 8px rgba(0,0,0,.2)" role="status"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%%;background:#fff"></span>%s</div>',

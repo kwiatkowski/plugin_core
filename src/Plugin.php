@@ -1,16 +1,16 @@
 <?php
 
-namespace MKCore;
+namespace Core;
 
-use MKCore\Contracts\Module;
+use Core\Contracts\Module;
 
 /**
  * Plugin kernel – keeps the registry of modules and boots them.
  *
  * Hooks:
- *  - action `mk_core/register` (Plugin $core)  – register modules (core and add-ons)
- *  - filter `mk_core/modules` (Module[] $modules) – remove or replace modules before they boot
- *  - action `mk_core/booted` (Plugin $core)    – everything is booted
+ *  - action `core/register` (Plugin $core)  – register modules (core and add-ons)
+ *  - filter `core/modules` (Module[] $modules) – remove or replace modules before they boot
+ *  - action `core/booted` (Plugin $core)    – everything is booted
  */
 final class Plugin
 {
@@ -70,12 +70,12 @@ final class Plugin
         $this->register(new Modules\General\GeneralSettings());
         $this->register(new Modules\Settings\SettingsPage());
 
-        // the add-ons switched on (addons/*) – their addon.php hooks into mk_core/register below
+        // the add-ons switched on (addons/*) – their addon.php hooks into core/register below
         Support\Addons::load();
 
-        do_action('mk_core/register', $this);
+        do_action('core/register', $this);
 
-        $this->modules = apply_filters('mk_core/modules', $this->modules);
+        $this->modules = apply_filters('core/modules', $this->modules);
 
         // switched off on Przegląd → Moduły: kept aside – the panel still lists them, nothing of theirs runs
         // … and the parts switched in Ustawienia ogólne – all of them while that module is off
@@ -85,7 +85,7 @@ final class Plugin
         // … and those switched in Użytkownicy
         $accounts = Support\Settings::stored('accounts');
 
-        foreach (\MKCore\Addons\Accounts\Accounts::PARTS as $id => $key) {
+        foreach (\Core\Addons\Accounts\Accounts::PARTS as $id => $key) {
             if (array_key_exists($key, $accounts) && !$accounts[$key]) {
                 $off[] = $id;
             }
@@ -102,7 +102,7 @@ final class Plugin
             $module->boot();
         }
 
-        do_action('mk_core/booted', $this);
+        do_action('core/booted', $this);
     }
 
     /** @return array<string, Module> the core modules switched off */
@@ -121,7 +121,7 @@ final class Plugin
         return CORE_URL . '/' . ltrim($path, '/');
     }
 
-    /** ?ver= for an asset – MK Core's version plus the file's time, so a changed CSS/JS isn't served from the cache */
+    /** ?ver= for an asset – _Core's version plus the file's time, so a changed CSS/JS isn't served from the cache */
     public function assetVersion(string $path): string
     {
         $time = @filemtime($this->path($path));

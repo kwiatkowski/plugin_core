@@ -1,23 +1,23 @@
 <?php
 
-namespace MKCore\Modules\Settings;
+namespace Core\Modules\Settings;
 
-use MKCore\Contracts\Configurable;
-use MKCore\Contracts\Describes;
-use MKCore\Contracts\Module;
-use MKCore\Modules\Dashboard\DashboardWidget;
-use MKCore\Modules\Environment\EnvSwitcher;
-use MKCore\Modules\General\GeneralSettings;
-use MKCore\Modules\Report\Hardening;
-use MKCore\Modules\Report\SiteReport;
-use MKCore\Modules\Update\SiteUpdate;
-use MKCore\Plugin;
-use MKCore\Support\Addons;
-use MKCore\Support\Settings;
-use MKCore\Support\Transfer;
+use Core\Contracts\Configurable;
+use Core\Contracts\Describes;
+use Core\Contracts\Module;
+use Core\Modules\Dashboard\DashboardWidget;
+use Core\Modules\Environment\EnvSwitcher;
+use Core\Modules\General\GeneralSettings;
+use Core\Modules\Report\Hardening;
+use Core\Modules\Report\SiteReport;
+use Core\Modules\Update\SiteUpdate;
+use Core\Plugin;
+use Core\Support\Addons;
+use Core\Support\Settings;
+use Core\Support\Transfer;
 
 /**
- * Settings → MK Core, in tabs:
+ * Settings → _Core, in tabs:
  *  - Przegląd – what the plugin does and how this site has it set: every module with its state and every setting it
  *    reads, read-only, with where each comes from (.env, a constant, a filter, the panel, found on the server, the
  *    default); secrets (the Slack webhook, the report's token) only partly. On top: the add-ons (addons/*) switched
@@ -25,11 +25,11 @@ use MKCore\Support\Transfer;
  *  - one tab for every add-on (with its icon) – greyed out and not clickable while the add-on is off – and for every
  *    other module with fields (Contracts\Configurable) or its own part (renderTab); a field set in .env is locked
  *
- * Filter `mk_core/settings/capability` (string) – who sees the page, default "manage_options".
+ * Filter `core/settings/capability` (string) – who sees the page, default "manage_options".
  */
 final class SettingsPage implements Module
 {
-    public const SLUG = 'mk-core';
+    public const SLUG = 'core';
 
     /** the tab the page opens on – Przegląd */
     public const HOME = 'overview';
@@ -46,31 +46,31 @@ final class SettingsPage implements Module
     {
         add_action('admin_menu', [$this, 'menu']);
         add_action('admin_enqueue_scripts', [$this, 'enqueueAssets']);
-        add_action('admin_post_mk_core_save', [$this, 'save']);
-        add_action('wp_ajax_mk_core_addons', [$this, 'saveAddons']);
-        add_action('wp_ajax_mk_core_save_module', [$this, 'saveModule']);
-        add_action('wp_ajax_mk_core_run', [$this, 'run']);
+        add_action('admin_post_core_save', [$this, 'save']);
+        add_action('wp_ajax_core_addons', [$this, 'saveAddons']);
+        add_action('wp_ajax_core_save_module', [$this, 'saveModule']);
+        add_action('wp_ajax_core_run', [$this, 'run']);
 
         // „Synchronizacja”: a code to copy and paste, other environments (Support\Transfer)
-        add_action('wp_ajax_mk_core_code', [$this, 'exportCode']);
-        add_action('wp_ajax_mk_core_import', [$this, 'importCode']);
-        add_action('wp_ajax_mk_core_push', [$this, 'push']);
-        add_action('wp_ajax_mk_core_pull', [$this, 'pull']);
-        add_action('wp_ajax_mk_core_sync', [Transfer::class, 'serve']);
-        add_action('wp_ajax_nopriv_mk_core_sync', [Transfer::class, 'serve']);
+        add_action('wp_ajax_core_code', [$this, 'exportCode']);
+        add_action('wp_ajax_core_import', [$this, 'importCode']);
+        add_action('wp_ajax_core_push', [$this, 'push']);
+        add_action('wp_ajax_core_pull', [$this, 'pull']);
+        add_action('wp_ajax_core_sync', [Transfer::class, 'serve']);
+        add_action('wp_ajax_nopriv_core_sync', [Transfer::class, 'serve']);
     }
 
     /** the scope of a „Synchronizacja” call – after the rights and the nonce */
     private static function transferScope(): string
     {
-        if (!current_user_can(self::capability()) || !check_ajax_referer('mk_core_transfer', '_wpnonce', false)) {
-            wp_send_json_error(['message' => __('Brak uprawnień.', 'mk-core')], 403);
+        if (!current_user_can(self::capability()) || !check_ajax_referer('core_transfer', '_wpnonce', false)) {
+            wp_send_json_error(['message' => __('Brak uprawnień.', 'core')], 403);
         }
 
         $scope = sanitize_key((string) ($_POST['scope'] ?? ''));
 
         if (!Transfer::valid($scope)) {
-            wp_send_json_error(['message' => __('Nieznany zakres.', 'mk-core')], 400);
+            wp_send_json_error(['message' => __('Nieznany zakres.', 'core')], 400);
         }
 
         return $scope;
@@ -98,9 +98,9 @@ final class SettingsPage implements Module
                 $scope = Transfer::valid($from) ? $from : 'all';
             } elseif ($from !== 'all' && $from !== $scope) {
                 /* translators: 1: the code's tab, 2: this tab */
-                throw new \RuntimeException(sprintf(__('To kod zakładki „%1$s”, a nie „%2$s” – wklej go tam albo wybierz zakres „Całość”.', 'mk-core'), $from, $scope));
+                throw new \RuntimeException(sprintf(__('To kod zakładki „%1$s”, a nie „%2$s” – wklej go tam albo wybierz zakres „Całość”.', 'core'), $from, $scope));
             } elseif (!array_key_exists($scope, (array) ($data['modules'] ?? [])) && $from === 'all') {
-                throw new \RuntimeException(__('W tym kodzie nie ma ustawień tej zakładki.', 'mk-core'));
+                throw new \RuntimeException(__('W tym kodzie nie ma ustawień tej zakładki.', 'core'));
             }
 
             wp_send_json_success(['imported' => Transfer::import($data, $scope)]);
@@ -126,10 +126,10 @@ final class SettingsPage implements Module
             }
         }
 
-        $message = $sent ? sprintf(__('Wyeksportowano na: %s.', 'mk-core'), implode(', ', $sent)) : '';
+        $message = $sent ? sprintf(__('Wyeksportowano na: %s.', 'core'), implode(', ', $sent)) : '';
 
         if ($failed) {
-            $message = trim($message . ' ' . sprintf(__('Nie udało się – %s', 'mk-core'), implode('; ', $failed)));
+            $message = trim($message . ' ' . sprintf(__('Nie udało się – %s', 'core'), implode('; ', $failed)));
         }
 
         wp_send_json_success(['ok' => !$failed, 'message' => $message]);
@@ -154,8 +154,8 @@ final class SettingsPage implements Module
      */
     public function run(): void
     {
-        if (!current_user_can(self::capability()) || !check_ajax_referer('mk_core_run', '_wpnonce', false)) {
-            wp_send_json_error(['message' => __('Brak uprawnień.', 'mk-core')], 403);
+        if (!current_user_can(self::capability()) || !check_ajax_referer('core_run', '_wpnonce', false)) {
+            wp_send_json_error(['message' => __('Brak uprawnień.', 'core')], 403);
         }
 
         $report = Plugin::instance()->module('report');
@@ -164,38 +164,38 @@ final class SettingsPage implements Module
 
         switch ($op) {
             case 'slack-test':
-                $sent = \MKCore\Modules\Forms\ContactFormSlack::test();
+                $sent = \Core\Modules\Forms\ContactFormSlack::test();
                 $sent === true
-                    ? wp_send_json_success(['message' => __('Przykładowa wiadomość wysłana na Slacka.', 'mk-core')])
+                    ? wp_send_json_success(['message' => __('Przykładowa wiadomość wysłana na Slacka.', 'core')])
                     : wp_send_json_error(['message' => $sent], 502);
                 break;
 
             case 'report':
-                if (!$report instanceof \MKCore\Modules\Report\SiteReport || !$report->enabled()) {
-                    wp_send_json_error(['message' => __('Ta strona nie raportuje – tylko produkcja z PROJECTS_REPORT_TOKEN.', 'mk-core')], 400);
+                if (!$report instanceof \Core\Modules\Report\SiteReport || !$report->enabled()) {
+                    wp_send_json_error(['message' => __('Ta strona nie raportuje – tylko produkcja z PROJECTS_REPORT_TOKEN.', 'core')], 400);
                 }
 
                 $answer = $report->send();
                 is_wp_error($answer)
                     ? wp_send_json_error(['message' => $answer->get_error_message()], 502)
-                    : wp_send_json_success(['message' => __('Wysłano raport do listy projektów.', 'mk-core'), 'sent' => sprintf(__('%s (przed chwilą)', 'mk-core'), wp_date('d.m.Y H:i'))]);
+                    : wp_send_json_success(['message' => __('Wysłano raport do listy projektów.', 'core'), 'sent' => sprintf(__('%s (przed chwilą)', 'core'), wp_date('d.m.Y H:i'))]);
                 break;
 
             case 'resolve-forms':
-                $resolved = \MKCore\Modules\Report\Forms::resolve();
+                $resolved = \Core\Modules\Report\Forms::resolve();
 
                 if (is_wp_error($resolved)) {
                     wp_send_json_error(['message' => $resolved->get_error_message()], 400);
                 }
 
-                wp_send_json_success(['message' => $resolved ? __('Błędy formularzy oznaczone jako naprawione.', 'mk-core') : __('Żaden formularz nie miał błędów do oznaczenia.', 'mk-core')]);
+                wp_send_json_success(['message' => $resolved ? __('Błędy formularzy oznaczone jako naprawione.', 'core') : __('Żaden formularz nie miał błędów do oznaczenia.', 'core')]);
                 break;
         }
 
         // an add-on's own command (Historia: history-import) – it answers by itself
-        do_action('mk_core/run', $op);
+        do_action('core/run', $op);
 
-        wp_send_json_error(['message' => __('Nieznana komenda.', 'mk-core')], 400);
+        wp_send_json_error(['message' => __('Nieznana komenda.', 'core')], 400);
     }
 
     /** a module's form saved without a reload (assets/js/settings.js); answers with the values now in force */
@@ -203,14 +203,14 @@ final class SettingsPage implements Module
     {
         $tab = sanitize_key((string) ($_POST['tab'] ?? ''));
 
-        if (!current_user_can(self::capability()) || !check_ajax_referer('mk_core_save_' . $tab, '_wpnonce', false)) {
-            wp_send_json_error(['message' => __('Brak uprawnień.', 'mk-core')], 403);
+        if (!current_user_can(self::capability()) || !check_ajax_referer('core_save_' . $tab, '_wpnonce', false)) {
+            wp_send_json_error(['message' => __('Brak uprawnień.', 'core')], 403);
         }
 
         $module = self::configurable()[$tab] ?? null;
 
         if ($module === null) {
-            wp_send_json_error(['message' => __('Nie ma takiego modułu.', 'mk-core')], 404);
+            wp_send_json_error(['message' => __('Nie ma takiego modułu.', 'core')], 404);
         }
 
         $reset = !empty($_POST['reset']);
@@ -223,9 +223,9 @@ final class SettingsPage implements Module
             }
         } else {
             try {
-                Settings::save($module, (array) ($_POST['mk'] ?? []));
+                Settings::save($module, (array) ($_POST['core'] ?? []));
             } catch (\InvalidArgumentException $e) {
-                wp_send_json_error(['message' => __('Nie zapisano – ', 'mk-core') . $e->getMessage()], 400);
+                wp_send_json_error(['message' => __('Nie zapisano – ', 'core') . $e->getMessage()], 400);
             }
         }
 
@@ -239,15 +239,15 @@ final class SettingsPage implements Module
         wp_send_json_success([
             'values' => $values,
             'all' => $all,
-            'message' => $all ? __('Przywrócono ustawienia domyślne wszystkich zakładek.', 'mk-core') : ($reset ? __('Przywrócono ustawienia domyślne.', 'mk-core') : __('Zapisano.', 'mk-core')),
+            'message' => $all ? __('Przywrócono ustawienia domyślne wszystkich zakładek.', 'core') : ($reset ? __('Przywrócono ustawienia domyślne.', 'core') : __('Zapisano.', 'core')),
         ]);
     }
 
     /** a switch on Przegląd → Moduły – saved at once (assets/js/addons.js); answers with the modules now on */
     public function saveAddons(): void
     {
-        if (!current_user_can(self::capability()) || !check_ajax_referer('mk_core_save_addons', '_wpnonce', false)) {
-            wp_send_json_error(['message' => __('Brak uprawnień.', 'mk-core')], 403);
+        if (!current_user_can(self::capability()) || !check_ajax_referer('core_save_addons', '_wpnonce', false)) {
+            wp_send_json_error(['message' => __('Brak uprawnień.', 'core')], 403);
         }
 
         self::applySwitches((array) ($_POST['addons'] ?? []));
@@ -285,7 +285,7 @@ final class SettingsPage implements Module
 
     public static function capability(): string
     {
-        return (string) apply_filters('mk_core/settings/capability', 'manage_options');
+        return (string) apply_filters('core/settings/capability', 'manage_options');
     }
 
     public static function url(string $tab = ''): string
@@ -319,18 +319,18 @@ final class SettingsPage implements Module
     }
 
     /**
-     * The tabs: Przegląd, every add-on (off – disabled), then other modules with a tab (mk-core-* plugins).
+     * The tabs: Przegląd, every add-on (off – disabled), then other modules with a tab (core-* plugins).
      *
      * @return array<string, array{label: string, icon: string, enabled: bool, addon: bool}>
      */
     private static function tabs(): array
     {
         $tabbed = self::tabbed();
-        $tabs = [self::HOME => ['label' => __('Przegląd', 'mk-core'), 'icon' => 'dashboard', 'enabled' => true, 'addon' => false]];
+        $tabs = [self::HOME => ['label' => __('Przegląd', 'core'), 'icon' => 'dashboard', 'enabled' => true, 'addon' => false]];
 
         // Ustawienia ogólne second – the global settings; switched off – inactive, as the others
         if (isset($tabbed[self::GENERAL]) || isset(Plugin::instance()->switchedOff()[self::GENERAL])) {
-            $tabs[self::GENERAL] = ['label' => __('Ustawienia ogólne', 'mk-core'), 'icon' => 'admin-settings', 'enabled' => isset($tabbed[self::GENERAL]), 'addon' => true];
+            $tabs[self::GENERAL] = ['label' => __('Ustawienia ogólne', 'core'), 'icon' => 'admin-settings', 'enabled' => isset($tabbed[self::GENERAL]), 'addon' => true];
         }
 
         // the add-ons in the order of MAIN (not by name – a renamed one keeps its place), the rest after them
@@ -344,7 +344,7 @@ final class SettingsPage implements Module
 
         // the core's own tabs (at the end) – their names here; other modules: their own name. A module with a switch
         // switched off keeps its tab, inactive – as the add-ons
-        $core = ['report' => [__('Raport', 'mk-core'), 'chart-bar']];
+        $core = ['report' => [__('Raport', 'core'), 'chart-bar']];
         $off = array_filter(Plugin::instance()->switchedOff(), [self::class, 'hasTab']);
 
         foreach (array_diff_key($tabbed + $off, $tabs) as $id => $module) {
@@ -360,8 +360,8 @@ final class SettingsPage implements Module
     {
         $tab = sanitize_key((string) ($_POST['tab'] ?? ''));
 
-        if (!current_user_can(self::capability()) || !check_admin_referer('mk_core_save_' . $tab)) {
-            wp_die(esc_html__('Brak uprawnień.', 'mk-core'), 403);
+        if (!current_user_can(self::capability()) || !check_admin_referer('core_save_' . $tab)) {
+            wp_die(esc_html__('Brak uprawnień.', 'core'), 403);
         }
 
         $notice = 'saved';
@@ -369,7 +369,7 @@ final class SettingsPage implements Module
         if ($tab === 'addons') {
             self::applySwitches((array) ($_POST['addons'] ?? []));
 
-            wp_safe_redirect(add_query_arg('mk-notice', $notice, self::url('overview')) . '#mk-core-addons');
+            wp_safe_redirect(add_query_arg('core-notice', $notice, self::url('overview')) . '#core-addons');
             exit;
         } elseif (($module = self::configurable()[$tab] ?? null) !== null) {
             if (isset($_POST['reset'])) {
@@ -379,14 +379,14 @@ final class SettingsPage implements Module
                 $notice = 'reset';
             } else {
                 try {
-                    Settings::save($module, (array) ($_POST['mk'] ?? []));
+                    Settings::save($module, (array) ($_POST['core'] ?? []));
                 } catch (\InvalidArgumentException $e) {
-                    wp_die(esc_html(__('Nie zapisano – ', 'mk-core') . $e->getMessage()), esc_html(CORE_NAME), ['response' => 400, 'back_link' => true]);
+                    wp_die(esc_html(__('Nie zapisano – ', 'core') . $e->getMessage()), esc_html(CORE_NAME), ['response' => 400, 'back_link' => true]);
                 }
             }
         }
 
-        wp_safe_redirect(add_query_arg('mk-notice', $notice, self::url($tab)));
+        wp_safe_redirect(add_query_arg('core-notice', $notice, self::url($tab)));
         exit;
     }
 
@@ -401,55 +401,55 @@ final class SettingsPage implements Module
             return;
         }
 
-        wp_enqueue_style('mk-core-settings', Plugin::instance()->url('assets/css/settings.css'), [], Plugin::instance()->assetVersion('assets/css/settings.css'));
+        wp_enqueue_style('core-settings', Plugin::instance()->url('assets/css/settings.css'), [], Plugin::instance()->assetVersion('assets/css/settings.css'));
 
         // the toast on the right – every message of the page
-        wp_enqueue_script('mk-core-notice', Plugin::instance()->url('assets/js/notice.js'), [], Plugin::instance()->assetVersion('assets/js/notice.js'), true);
+        wp_enqueue_script('core-notice', Plugin::instance()->url('assets/js/notice.js'), [], Plugin::instance()->assetVersion('assets/js/notice.js'), true);
 
         // Raport: „Wyślij teraz”
-        wp_enqueue_script('mk-core-report', Plugin::instance()->url('assets/js/report.js'), ['mk-core-notice'], Plugin::instance()->assetVersion('assets/js/report.js'), true);
-        wp_localize_script('mk-core-report', 'mkCoreReport', [
+        wp_enqueue_script('core-report', Plugin::instance()->url('assets/js/report.js'), ['core-notice'], Plugin::instance()->assetVersion('assets/js/report.js'), true);
+        wp_localize_script('core-report', 'coreReport', [
             'ajaxUrl' => admin_url('admin-ajax.php'),
-            'error' => __('Nie udało się wysłać raportu.', 'mk-core'),
+            'error' => __('Nie udało się wysłać raportu.', 'core'),
         ]);
 
         // the tabs without a reload
-        wp_enqueue_script('mk-core-tabs', Plugin::instance()->url('assets/js/tabs.js'), [], Plugin::instance()->assetVersion('assets/js/tabs.js'), true);
+        wp_enqueue_script('core-tabs', Plugin::instance()->url('assets/js/tabs.js'), [], Plugin::instance()->assetVersion('assets/js/tabs.js'), true);
 
         // „Synchronizacja” – Przegląd (everything) and every tab with fields (that module) are on the page
         {
             $envs = [];
 
             foreach (array_keys(Transfer::targets()) as $env) {
-                $envs[$env] = strtolower(\MKCore\Modules\Environment\EnvSwitcher::ENVIRONMENTS[$env]['label'] ?? $env);
+                $envs[$env] = strtolower(\Core\Modules\Environment\EnvSwitcher::ENVIRONMENTS[$env]['label'] ?? $env);
             }
 
-            wp_enqueue_script('mk-core-transfer', Plugin::instance()->url('assets/js/transfer.js'), ['mk-core-notice'], Plugin::instance()->assetVersion('assets/js/transfer.js'), true);
-            wp_localize_script('mk-core-transfer', 'mkCoreTransfer', [
+            wp_enqueue_script('core-transfer', Plugin::instance()->url('assets/js/transfer.js'), ['core-notice'], Plugin::instance()->assetVersion('assets/js/transfer.js'), true);
+            wp_localize_script('core-transfer', 'coreTransfer', [
                 'ajaxUrl' => admin_url('admin-ajax.php'),
                 'envs' => $envs,
-                'error' => __('Nie udało się – spróbuj jeszcze raz.', 'mk-core'),
+                'error' => __('Nie udało się – spróbuj jeszcze raz.', 'core'),
                 /* translators: %s: environments, e.g. production, staging */
-                'confirmPush' => __('Nadpisać te ustawienia na: %s?', 'mk-core'),
+                'confirmPush' => __('Nadpisać te ustawienia na: %s?', 'core'),
                 /* translators: %s: environment */
-                'confirmPull' => __('Zastąpić te ustawienia tutaj ustawieniami z: %s?', 'mk-core'),
-                'confirmImport' => __('Zastąpić te ustawienia tutaj tymi z kodu?', 'mk-core'),
-                'okImport' => __('Wczytaj', 'mk-core'),
-                'okPush' => __('Eksportuj', 'mk-core'),
-                'okPull' => __('Importuj', 'mk-core'),
-                'copied' => __('Skopiowano kod – wklej go w ustawieniach na innym środowisku albo w innym projekcie (Synchronizacja → Importuj).', 'mk-core'),
-                'copyError' => __('Nie udało się skopiować kodu.', 'mk-core'),
+                'confirmPull' => __('Zastąpić te ustawienia tutaj ustawieniami z: %s?', 'core'),
+                'confirmImport' => __('Zastąpić te ustawienia tutaj tymi z kodu?', 'core'),
+                'okImport' => __('Wczytaj', 'core'),
+                'okPush' => __('Eksportuj', 'core'),
+                'okPull' => __('Importuj', 'core'),
+                'copied' => __('Skopiowano kod – wklej go w ustawieniach na innym środowisku albo w innym projekcie (Synchronizacja → Importuj).', 'core'),
+                'copyError' => __('Nie udało się skopiować kodu.', 'core'),
             ]);
         }
 
         // Przegląd: the module switches save at once and unlock / lock the tabs (some to save – .env locks only addons/)
         if (self::coreSwitchable() || Addons::fromEnv() === null) {
-            wp_enqueue_script('mk-core-addons', Plugin::instance()->url('assets/js/addons.js'), ['mk-core-notice'], Plugin::instance()->assetVersion('assets/js/addons.js'), true);
-            wp_localize_script('mk-core-addons', 'mkCoreAddons', [
+            wp_enqueue_script('core-addons', Plugin::instance()->url('assets/js/addons.js'), ['core-notice'], Plugin::instance()->assetVersion('assets/js/addons.js'), true);
+            wp_localize_script('core-addons', 'coreAddons', [
                 'ajaxUrl' => admin_url('admin-ajax.php'),
-                'saved' => __('Zapisano.', 'mk-core'),
-                'error' => __('Nie udało się zapisać – spróbuj jeszcze raz.', 'mk-core'),
-                'offTitle' => __('Moduł wyłączony – włącz go w Przeglądzie', 'mk-core'),
+                'saved' => __('Zapisano.', 'core'),
+                'error' => __('Nie udało się zapisać – spróbuj jeszcze raz.', 'core'),
+                'offTitle' => __('Moduł wyłączony – włącz go w Przeglądzie', 'core'),
             ]);
         }
 
@@ -467,11 +467,11 @@ final class SettingsPage implements Module
                 }
             }
             wp_enqueue_style('wp-color-picker');
-            wp_enqueue_script('mk-core-settings', Plugin::instance()->url('assets/js/settings.js'), ['jquery', 'wp-color-picker', 'mk-core-notice'], Plugin::instance()->assetVersion('assets/js/settings.js'), true);
-            wp_localize_script('mk-core-settings', 'mkCoreSettings', [
+            wp_enqueue_script('core-settings', Plugin::instance()->url('assets/js/settings.js'), ['jquery', 'wp-color-picker', 'core-notice'], Plugin::instance()->assetVersion('assets/js/settings.js'), true);
+            wp_localize_script('core-settings', 'coreSettings', [
                 'codeEditor' => $code,
                 'ajaxUrl' => admin_url('admin-ajax.php'),
-                'error' => __('Nie udało się zapisać – spróbuj jeszcze raz.', 'mk-core'),
+                'error' => __('Nie udało się zapisać – spróbuj jeszcze raz.', 'core'),
             ]);
         }
     }
@@ -484,7 +484,7 @@ final class SettingsPage implements Module
 
         $tab = self::tab();
         $tabs = self::tabs();
-        $notice = sanitize_key((string) ($_GET['mk-notice'] ?? ''));
+        $notice = sanitize_key((string) ($_GET['core-notice'] ?? ''));
 
         // every tab's content is on the page – the tabs switch without a reload (assets/js/tabs.js)
         $panels = [];
@@ -513,9 +513,9 @@ final class SettingsPage implements Module
     private static function scopeName(string $tab, array $tabs): string
     {
         return $tab === 'overview'
-            ? __('Wszystkie ustawienia – moduły i zakładki', 'mk-core')
+            ? __('Wszystkie ustawienia – moduły i zakładki', 'core')
             /* translators: %s: the tab, e.g. Logowanie */
-            : sprintf(__('Ustawienia zakładki %s', 'mk-core'), $tabs[$tab]['label'] ?? $tab);
+            : sprintf(__('Ustawienia zakładki %s', 'core'), $tabs[$tab]['label'] ?? $tab);
     }
 
     /** one tab's content (views/settings-page.php calls it for every tab) – the variables its view reads */
@@ -590,7 +590,7 @@ final class SettingsPage implements Module
 
     private static function yes(bool $value): string
     {
-        return $value ? __('tak', 'mk-core') : __('nie', 'mk-core');
+        return $value ? __('tak', 'core') : __('nie', 'core');
     }
 
     /** Przegląd → Moduły: these, in this order */
@@ -641,7 +641,7 @@ final class SettingsPage implements Module
                 'required' => in_array($id, Addons::REQUIRED, true),
                 'locked' => $addon !== null && $fromEnv,
                 'state' => $off ? 'off' : $module['state'],
-                'status' => $off ? __('wyłączony', 'mk-core') : $module['status'],
+                'status' => $off ? __('wyłączony', 'core') : $module['status'],
                 'tab' => isset($all[$id]) && self::hasTab($all[$id]) ? self::url($id) : '',
                 'about' => $off ? [] : $module['about'],
                 'settings' => $off ? [] : $module['settings'],
@@ -652,7 +652,7 @@ final class SettingsPage implements Module
             $report = $all[$id] ?? null;
 
             if ($id === 'report' && $report instanceof SiteReport && !$report->production()) {
-                $cards[$id] = ['on' => false, 'locked' => true, 'state' => 'idle', 'status' => __('wyłączony – raport wysyła tylko produkcja', 'mk-core')] + $cards[$id];
+                $cards[$id] = ['on' => false, 'locked' => true, 'state' => 'idle', 'status' => __('wyłączony – raport wysyła tylko produkcja', 'core')] + $cards[$id];
             }
         }
 
@@ -667,7 +667,7 @@ final class SettingsPage implements Module
                 'required' => false,
                 'locked' => $fromEnv,
                 'state' => 'off',
-                'status' => __('wyłączony', 'mk-core'),
+                'status' => __('wyłączony', 'core'),
                 'tab' => self::url($id),
                 'about' => [],
                 'settings' => [],
@@ -696,7 +696,7 @@ final class SettingsPage implements Module
         // this page has no switch – not a card
         unset($cards['settings']);
 
-        // the four in their order, anything else (mk-core-* plugins) after them
+        // the four in their order, anything else (core-* plugins) after them
         $order = array_flip(self::MAIN);
         uasort($cards, static fn (array $a, array $b): int => ($order[$a['id']] ?? 99) <=> ($order[$b['id']] ?? 99));
 
@@ -721,146 +721,146 @@ final class SettingsPage implements Module
         // dashboard
         $project = $dashboard instanceof DashboardWidget ? $dashboard->projectPluginFile() : null;
         $list['dashboard'] = [
-            'name' => __('Widget w kokpicie', 'mk-core'),
+            'name' => __('Widget w kokpicie', 'core'),
             'state' => 'on',
-            'status' => __('działa', 'mk-core'),
+            'status' => __('działa', 'core'),
             'about' => [
                 /* translators: %s: the plugin's name */
-                sprintf(__('„Informacje o serwisie” na górze kokpitu: motyw, plugin projektu i %s z wersjami.', 'mk-core'), CORE_NAME),
-                __('Środowisko (WP_ENV) w kolorze przełącznika: production czerwone, staging pomarańczowe, development zielone.', 'mk-core'),
-                __('Status WordPressa i wtyczek (aktualne / do aktualizacji), liczba użytkowników i online, wersja PHP.', 'mk-core'),
+                sprintf(__('„Informacje o serwisie” na górze kokpitu: motyw, plugin projektu i %s z wersjami.', 'core'), CORE_NAME),
+                __('Środowisko (WP_ENV) w kolorze przełącznika: production czerwone, staging pomarańczowe, development zielone.', 'core'),
+                __('Status WordPressa i wtyczek (aktualne / do aktualizacji), liczba użytkowników i online, wersja PHP.', 'core'),
             ],
             'settings' => [
-                self::derived(__('Kto widzi widget', 'mk-core'), (string) apply_filters('mk_core/dashboard/capability', 'manage_options'), 'filtr', __('uprawnienie', 'mk-core'), 'mk_core/dashboard/capability'),
-                self::derived(__('Plugin projektu', 'mk-core'), $project ? str_replace(WPMU_PLUGIN_DIR . '/', 'mu-plugins/', $project) : __('nie znaleziono', 'mk-core'), 'wykryte', __('mu-plugin z „Core Role: project” w nagłówku', 'mk-core')),
+                self::derived(__('Kto widzi widget', 'core'), (string) apply_filters('core/dashboard/capability', 'manage_options'), 'filtr', __('uprawnienie', 'core'), 'core/dashboard/capability'),
+                self::derived(__('Plugin projektu', 'core'), $project ? str_replace(WPMU_PLUGIN_DIR . '/', 'mu-plugins/', $project) : __('nie znaleziono', 'core'), 'wykryte', __('mu-plugin z „Core Role: project” w nagłówku', 'core')),
             ],
         ];
 
         // users
         $list['users'] = [
-            'name' => __('Aktywność użytkowników', 'mk-core'),
+            'name' => __('Aktywność użytkowników', 'core'),
             'state' => 'on',
-            'status' => __('działa', 'mk-core'),
+            'status' => __('działa', 'core'),
             'about' => [
-                __('Zapisuje, kiedy zalogowany użytkownik był ostatnio aktywny (najwyżej raz na minutę) – z tego liczba online w widgecie i w raporcie.', 'mk-core'),
+                __('Zapisuje, kiedy zalogowany użytkownik był ostatnio aktywny (najwyżej raz na minutę) – z tego liczba online w widgecie i w raporcie.', 'core'),
             ],
             'settings' => [
-                self::derived(__('Online przez', 'mk-core'), sprintf(__('%d s', 'mk-core'), (int) apply_filters('mk_core/users/online_window', 300)), 'filtr', __('od ostatniej aktywności', 'mk-core'), 'mk_core/users/online_window'),
+                self::derived(__('Online przez', 'core'), sprintf(__('%d s', 'core'), (int) apply_filters('core/users/online_window', 300)), 'filtr', __('od ostatniej aktywności', 'core'), 'core/users/online_window'),
             ],
         ];
 
         // account-guard
         $list['account-guard'] = [
-            'name' => __('Ochrona kont', 'mk-core'),
+            'name' => __('Ochrona kont', 'core'),
             'state' => 'on',
-            'status' => \MKCore\Modules\Users\AccountGuard::locked() ? __('blokada administratorów włączona', 'mk-core') : __('blokada administratorów WYŁĄCZONA', 'mk-core'),
+            'status' => \Core\Modules\Users\AccountGuard::locked() ? __('blokada administratorów włączona', 'core') : __('blokada administratorów WYŁĄCZONA', 'core'),
             'about' => [
-                __('Nowe konto dostaje zawsze najniższą rolę (subscriber, w WooCommerce customer), cokolwiek mówią ustawienia.', 'mk-core'),
-                __('Nikt nie zostaje administratorem z panelu ani przez REST API – ani nowe konto, ani awans, nawet nadany przez innego administratora. Próba jest cofana i trafia na Slacka.', 'mk-core'),
-                __('Nowy administrator tylko z serwera: WP-CLI albo na chwilę CORE_ADMIN_LOCK=false w .env.', 'mk-core'),
+                __('Nowe konto dostaje zawsze najniższą rolę (subscriber, w WooCommerce customer), cokolwiek mówią ustawienia.', 'core'),
+                __('Nikt nie zostaje administratorem z panelu ani przez REST API – ani nowe konto, ani awans, nawet nadany przez innego administratora. Próba jest cofana i trafia na Slacka.', 'core'),
+                __('Nowy administrator tylko z serwera: WP-CLI albo na chwilę CORE_ADMIN_LOCK=false w .env.', 'core'),
             ],
             'settings' => [
-                self::setting('CORE_ADMIN_LOCK', __('Blokada administratorów', 'mk-core'), __('false / 0 / off / no – wyłączona; inaczej włączona', 'mk-core'), false, 'true'),
+                self::setting('CORE_ADMIN_LOCK', __('Blokada administratorów', 'core'), __('false / 0 / off / no – wyłączona; inaczej włączona', 'core'), false, 'true'),
             ],
         ];
 
         // hardening
         $hardening = Hardening::state();
         $list['hardening'] = [
-            'name' => __('Zabezpieczenia', 'mk-core'),
+            'name' => __('Zabezpieczenia', 'core'),
             'state' => 'on',
-            'status' => __('działa', 'mk-core'),
+            'status' => __('działa', 'core'),
             'about' => [
-                __('Zamyka pingbacki i trackbacki – dla nowych i starych wpisów.', 'mk-core'),
-                __('Trzyma w uploads .htaccess, który nie pozwala uruchomić tam pliku .php (sprawdzane raz dziennie).', 'mk-core'),
-                __('Sprawdza do kolumny „Security” listy projektów: ostatni skan Wordfence, błędy PHP widoczne dla odwiedzających, PHP w uploads, wp-config.php w katalogu dostępnym z przeglądarki.', 'mk-core'),
+                __('Zamyka pingbacki i trackbacki – dla nowych i starych wpisów.', 'core'),
+                __('Trzyma w uploads .htaccess, który nie pozwala uruchomić tam pliku .php (sprawdzane raz dziennie).', 'core'),
+                __('Sprawdza do kolumny „Security” listy projektów: ostatni skan Wordfence, błędy PHP widoczne dla odwiedzających, PHP w uploads, wp-config.php w katalogu dostępnym z przeglądarki.', 'core'),
             ],
             'settings' => [
-                self::derived(__('Problemy ze skanu Wordfence', 'mk-core'), $hardening['scanIssues'] === null ? __('brak Wordfence', 'mk-core') : (string) $hardening['scanIssues'], 'wykryte'),
-                self::derived(__('Błędy PHP widoczne', 'mk-core'), self::yes($hardening['debugDisplay']), 'wykryte'),
-                self::derived(__('PHP w uploads', 'mk-core'), match ($hardening['uploadsPhp']) { 'blocked' => __('zablokowane', 'mk-core'), 'executes' => __('URUCHAMIA SIĘ', 'mk-core'), default => __('jeszcze nie sprawdzone', 'mk-core') }, 'wykryte'),
-                self::derived(__('Hasło bazy dostępne z WWW', 'mk-core'), self::yes($hardening['secretsInDocroot']), 'wykryte'),
-                self::derived(__('Pingbacki zamknięte', 'mk-core'), self::yes($hardening['pingbacks']), 'wykryte', '', 'mk_core/security/pingbacks'),
+                self::derived(__('Problemy ze skanu Wordfence', 'core'), $hardening['scanIssues'] === null ? __('brak Wordfence', 'core') : (string) $hardening['scanIssues'], 'wykryte'),
+                self::derived(__('Błędy PHP widoczne', 'core'), self::yes($hardening['debugDisplay']), 'wykryte'),
+                self::derived(__('PHP w uploads', 'core'), match ($hardening['uploadsPhp']) { 'blocked' => __('zablokowane', 'core'), 'executes' => __('URUCHAMIA SIĘ', 'core'), default => __('jeszcze nie sprawdzone', 'core') }, 'wykryte'),
+                self::derived(__('Hasło bazy dostępne z WWW', 'core'), self::yes($hardening['secretsInDocroot']), 'wykryte'),
+                self::derived(__('Pingbacki zamknięte', 'core'), self::yes($hardening['pingbacks']), 'wykryte', '', 'core/security/pingbacks'),
             ],
         ];
 
         // report
         $reportState = match (true) {
-            $report === null => ['off', __('moduł wyłączony', 'mk-core')],
-            !$report->production() => ['idle', __('wyłączony – raport wysyła tylko produkcja', 'mk-core')],
-            !$report->configured() => ['off', __('wyłączony – brak PROJECTS_REPORT_TOKEN', 'mk-core')],
-            !$report->enabled() => ['idle', __('skonfigurowany – raportuje tylko produkcja', 'mk-core')],
-            default => ['on', __('działa', 'mk-core')],
+            $report === null => ['off', __('moduł wyłączony', 'core')],
+            !$report->production() => ['idle', __('wyłączony – raport wysyła tylko produkcja', 'core')],
+            !$report->configured() => ['off', __('wyłączony – brak PROJECTS_REPORT_TOKEN', 'core')],
+            !$report->enabled() => ['idle', __('skonfigurowany – raportuje tylko produkcja', 'core')],
+            default => ['on', __('działa', 'core')],
         };
         $next = wp_next_scheduled(SiteReport::HOOK);
         $list['report'] = [
-            'name' => __('Raport do listy projektów', 'mk-core'),
+            'name' => __('Raport do listy projektów', 'core'),
             'state' => $reportState[0],
             'status' => $reportState[1],
             'about' => [
-                __('Wysyła do listy projektów (kwiatkowski.co), czym jest strona: PHP, WordPress, motyw, Bedrock, Wordfence, ACF, MI Modal, użytkownicy, wtyczki z wersjami czekającymi na aktualizację, formularze.', 'mk-core'),
-                __('Raz dziennie przez WP-Cron, minutę po aktualizacji WordPressa, wtyczek i zmianie motywu, i przy każdym wp projects-report.', 'mk-core'),
+                __('Wysyła do listy projektów (kwiatkowski.co), czym jest strona: PHP, WordPress, motyw, Bedrock, Wordfence, ACF, MI Modal, użytkownicy, wtyczki z wersjami czekającymi na aktualizację, formularze.', 'core'),
+                __('Raz dziennie przez WP-Cron, minutę po aktualizacji WordPressa, wtyczek i zmianie motywu, i przy każdym wp projects-report.', 'core'),
             ],
             'settings' => [
-                self::setting('PROJECTS_REPORT_TOKEN', __('Token', 'mk-core'), __('lista projektów → projekt → Raport', 'mk-core'), true),
-                self::setting('PROJECTS_REPORT_URL', __('Adres raportu', 'mk-core'), __('ścieżka na stronie listy albo pełny adres', 'mk-core'), false, '/wp-json/projects/v1/report'),
-                self::derived(__('Wysyła na', 'mk-core'), $report ? $report->url() : '', 'wykryte', '', 'mk_core/report/base'),
-                self::derived(__('Następny raport', 'mk-core'), $next ? wp_date('d.m.Y H:i', $next) : '—', 'wykryte', __('WP-Cron', 'mk-core')),
+                self::setting('PROJECTS_REPORT_TOKEN', __('Token', 'core'), __('lista projektów → projekt → Raport', 'core'), true),
+                self::setting('PROJECTS_REPORT_URL', __('Adres raportu', 'core'), __('ścieżka na stronie listy albo pełny adres', 'core'), false, '/wp-json/projects/v1/report'),
+                self::derived(__('Wysyła na', 'core'), $report ? $report->url() : '', 'wykryte', '', 'core/report/base'),
+                self::derived(__('Następny raport', 'core'), $next ? wp_date('d.m.Y H:i', $next) : '—', 'wykryte', __('WP-Cron', 'core')),
             ],
         ];
 
         // update
         $update = SiteUpdate::diagnostics();
         $list['update'] = [
-            'name' => __('Aktualizacja z listy projektów', 'mk-core'),
+            'name' => __('Aktualizacja z listy projektów', 'core'),
             'state' => $report === null || !$report->configured() ? 'off' : ($update['unavailable'] === null ? 'on' : 'off'),
             'status' => $report === null || !$report->configured()
-                ? __('wyłączony – bez tokenu raportu', 'mk-core')
-                : ($update['unavailable'] ?? __('gotowy', 'mk-core')),
+                ? __('wyłączony – bez tokenu raportu', 'core')
+                : ($update['unavailable'] ?? __('gotowy', 'core')),
             'about' => [
-                __('Lista projektów może zlecić aktualizację strony; idzie w tle, potem leci nowy raport.', 'mk-core'),
-                __('Bedrock z gitem: git pull, composer update, aktualizacja bazy, commit composer.lock i push. Zwykły WordPress: aktualizacje przez wbudowane mechanizmy WordPressa.', 'mk-core'),
+                __('Lista projektów może zlecić aktualizację strony; idzie w tle, potem leci nowy raport.', 'core'),
+                __('Bedrock z gitem: git pull, composer update, aktualizacja bazy, commit composer.lock i push. Zwykły WordPress: aktualizacje przez wbudowane mechanizmy WordPressa.', 'core'),
             ],
             'settings' => [
-                self::derived(__('Tryb', 'mk-core'), $update['mode'], 'wykryte'),
-                self::setting('CORE_PHP_CLI', __('PHP CLI', 'mk-core'), sprintf(__('używany: %s', 'mk-core'), $update['php'] ?? __('nie znaleziono', 'mk-core'))),
-                self::setting('CORE_COMPOSER', __('Composer', 'mk-core'), sprintf(__('używany: %s', 'mk-core'), $update['composer'] ?? __('nie znaleziono', 'mk-core'))),
-                self::setting('CORE_WP_CLI', __('WP-CLI', 'mk-core'), sprintf(__('używany: %s', 'mk-core'), $update['wpCli'] ?? __('nie znaleziono', 'mk-core'))),
+                self::derived(__('Tryb', 'core'), $update['mode'], 'wykryte'),
+                self::setting('CORE_PHP_CLI', __('PHP CLI', 'core'), sprintf(__('używany: %s', 'core'), $update['php'] ?? __('nie znaleziono', 'core'))),
+                self::setting('CORE_COMPOSER', __('Composer', 'core'), sprintf(__('używany: %s', 'core'), $update['composer'] ?? __('nie znaleziono', 'core'))),
+                self::setting('CORE_WP_CLI', __('WP-CLI', 'core'), sprintf(__('używany: %s', 'core'), $update['wpCli'] ?? __('nie znaleziono', 'core'))),
             ],
         ];
 
         // forms-slack
         $hook = SiteReport::config('SLACK_HOOK') !== '';
         $list['forms-slack'] = [
-            'name' => __('Formularze na Slacka', 'mk-core'),
+            'name' => __('Formularze na Slacka', 'core'),
             'state' => $hook ? 'on' : 'off',
-            'status' => $hook ? (defined('WPCF7_VERSION') ? __('działa', 'mk-core') : __('gotowy – brak Contact Form 7', 'mk-core')) : __('wyłączony – brak SLACK_HOOK', 'mk-core'),
+            'status' => $hook ? (defined('WPCF7_VERSION') ? __('działa', 'core') : __('gotowy – brak Contact Form 7', 'core')) : __('wyłączony – brak SLACK_HOOK', 'core'),
             'about' => [
-                __('Każde wysłanie formularza Contact Form 7 (wysłany, błąd) trafia na kanał strony: adres formularza, status, pola z polskimi nazwami, wiadomość.', 'mk-core'),
-                __('Na ten sam kanał idą próby nadania roli administratora (Ochrona kont). Test: wp slack-test.', 'mk-core'),
+                __('Każde wysłanie formularza Contact Form 7 (wysłany, błąd) trafia na kanał strony: adres formularza, status, pola z polskimi nazwami, wiadomość.', 'core'),
+                __('Na ten sam kanał idą próby nadania roli administratora (Ochrona kont). Test: wp slack-test.', 'core'),
             ],
             'settings' => [
-                self::setting('SLACK_HOOK', __('Webhook', 'mk-core'), __('osobny dla każdego środowiska', 'mk-core'), true),
-                self::setting('SLACK_CHANNEL', __('Kanał', 'mk-core')),
-                self::setting('SLACK_RECIPIENT', __('Oznaczana osoba', 'mk-core'), __('ID użytkownika Slacka oznaczanego przy błędzie formularza', 'mk-core')),
+                self::setting('SLACK_HOOK', __('Webhook', 'core'), __('osobny dla każdego środowiska', 'core'), true),
+                self::setting('SLACK_CHANNEL', __('Kanał', 'core')),
+                self::setting('SLACK_RECIPIENT', __('Oznaczana osoba', 'core'), __('ID użytkownika Slacka oznaczanego przy błędzie formularza', 'core')),
             ],
         ];
 
         // env-switcher
         $urls = $env instanceof EnvSwitcher ? $env->environments() : [];
         $list['env-switcher'] = [
-            'name' => __('Przełącznik środowisk', 'mk-core'),
+            'name' => __('Przełącznik środowisk', 'core'),
             'state' => count($urls) >= 2 ? 'on' : 'off',
-            'status' => count($urls) >= 2 ? __('działa', 'mk-core') : __('wyłączony – ENV_URLS potrzebuje co najmniej dwóch środowisk', 'mk-core'),
+            'status' => count($urls) >= 2 ? __('działa', 'core') : __('wyłączony – ENV_URLS potrzebuje co najmniej dwóch środowisk', 'core'),
             'about' => [
-                __('Kolorowa plakietka w pasku administratora (PRODUCTION, STAGING, DEVELOPMENT) z menu: ten sam adres na innym środowisku, przejście strona ↔ panel, kopiowanie adresu środowiska.', 'mk-core'),
-                __('[STAGING] / [DEVELOPMENT] w tytule karty i kropka na faviconie; skróty Alt+1/2/3 i Alt+0.', 'mk-core'),
-                __('Widzą go tylko administratorzy z ENV_SWITCHER_USERS.', 'mk-core'),
+                __('Kolorowa plakietka w pasku administratora (PRODUCTION, STAGING, DEVELOPMENT) z menu: ten sam adres na innym środowisku, przejście strona ↔ panel, kopiowanie adresu środowiska.', 'core'),
+                __('[STAGING] / [DEVELOPMENT] w tytule karty i kropka na faviconie; skróty Alt+1/2/3 i Alt+0.', 'core'),
+                __('Widzą go tylko administratorzy z ENV_SWITCHER_USERS.', 'core'),
             ],
             'settings' => [
-                self::setting('ENV_URLS', __('Środowiska', 'mk-core'), __('production=…,staging=…,development=…', 'mk-core')),
-                self::setting('ENV_SWITCHER_USERS', __('Kto widzi', 'mk-core'), __('loginy po przecinku; pusto – nikt', 'mk-core')),
-                self::derived(__('To środowisko', 'mk-core'), $env instanceof EnvSwitcher ? $env->environment() : '', 'wykryte', __('z adresu strony, inaczej z WP_ENV', 'mk-core'), 'mk_core/env/current'),
+                self::setting('ENV_URLS', __('Środowiska', 'core'), __('production=…,staging=…,development=…', 'core')),
+                self::setting('ENV_SWITCHER_USERS', __('Kto widzi', 'core'), __('loginy po przecinku; pusto – nikt', 'core')),
+                self::derived(__('To środowisko', 'core'), $env instanceof EnvSwitcher ? $env->environment() : '', 'wykryte', __('z adresu strony, inaczej z WP_ENV', 'core'), 'core/env/current'),
             ],
         ];
 
@@ -868,39 +868,39 @@ final class SettingsPage implements Module
         $general = $core->module('general');
         $scrollColor = $general instanceof Configurable ? (string) Settings::get($general, 'scroll_top_color') : '';
         $list['scroll-top'] = [
-            'name' => __('Przewiń do góry', 'mk-core'),
+            'name' => __('Przewiń do góry', 'core'),
             'state' => 'on',
-            'status' => __('działa', 'mk-core'),
+            'status' => __('działa', 'core'),
             'about' => [
-                __('Okrągły przycisk w prawym dolnym rogu strony, widoczny po przewinięciu 200 px.', 'mk-core'),
-                __('Podczas przewijania pierścień i procenty pokazują, ile strony przeczytano; chwilę po zatrzymaniu wraca strzałka – kliknięcie przewija do góry.', 'mk-core'),
-                __('Nie pojawia się w panelu ani na zaślepce Trybu strony.', 'mk-core'),
+                __('Okrągły przycisk w prawym dolnym rogu strony, widoczny po przewinięciu 200 px.', 'core'),
+                __('Podczas przewijania pierścień i procenty pokazują, ile strony przeczytano; chwilę po zatrzymaniu wraca strzałka – kliknięcie przewija do góry.', 'core'),
+                __('Nie pojawia się w panelu ani na zaślepce Trybu strony.', 'core'),
             ],
-            'settings' => [self::derived(__('Kolor', 'mk-core'), $scrollColor !== '' ? $scrollColor : __('kolor linków motywu', 'mk-core'), 'panel')],
+            'settings' => [self::derived(__('Kolor', 'core'), $scrollColor !== '' ? $scrollColor : __('kolor linków motywu', 'core'), 'panel')],
         ];
 
         // the global settings – the second tab
         $list['general'] = [
-            'name' => __('Ustawienia ogólne', 'mk-core'),
+            'name' => __('Ustawienia ogólne', 'core'),
             'state' => 'on',
-            'status' => __('działa', 'mk-core'),
+            'status' => __('działa', 'core'),
             'about' => [
-                __('Pliki SVG (tylko administratorzy, czyszczone ze skryptów przy wgrywaniu) i włączanie funkcji działających w tle. Wyłączony moduł wyłącza je wszystkie:', 'mk-core'),
+                __('Pliki SVG (tylko administratorzy, czyszczone ze skryptów przy wgrywaniu) i włączanie funkcji działających w tle. Wyłączony moduł wyłącza je wszystkie:', 'core'),
             ],
-            'settings' => $general instanceof Configurable ? [self::derived(__('Pliki SVG', 'mk-core'), self::yes((bool) Settings::get($general, 'svg')), Settings::source($general, 'svg'), __('zezwalaj na dodawanie', 'mk-core'))] : [],
+            'settings' => $general instanceof Configurable ? [self::derived(__('Pliki SVG', 'core'), self::yes((bool) Settings::get($general, 'svg')), Settings::source($general, 'svg'), __('zezwalaj na dodawanie', 'core'))] : [],
             'tab' => self::url(self::GENERAL),
         ];
 
         // this page
         $list['settings'] = [
-            'name' => __('Ta strona', 'mk-core'),
+            'name' => __('Ta strona', 'core'),
             'state' => 'on',
-            'status' => __('działa', 'mk-core'),
-            'about' => [__('Ten przegląd z włączaniem modułów i zakładki modułów (wyłączony moduł – zakładka nieaktywna); wartości z .env albo config/ blokują pola.', 'mk-core')],
+            'status' => __('działa', 'core'),
+            'about' => [__('Ten przegląd z włączaniem modułów i zakładki modułów (wyłączony moduł – zakładka nieaktywna); wartości z .env albo config/ blokują pola.', 'core')],
             'settings' => [
-                self::derived(__('Kto widzi', 'mk-core'), self::capability(), 'filtr', __('uprawnienie', 'mk-core'), 'mk_core/settings/capability'),
-                self::derived(__('Moduły z addons/', 'mk-core'), implode(', ', Addons::enabled()) ?: '—', Addons::fromEnv() !== null ? '.env' : 'panel', __('włączane na górze tej zakładki', 'mk-core'), 'CORE_ADDONS'),
-                self::derived(__('Wyłączone moduły', 'mk-core'), implode(', ', Addons::off()) ?: '—', 'panel', __('włączane na górze tej zakładki', 'mk-core'), Addons::OFF_OPTION),
+                self::derived(__('Kto widzi', 'core'), self::capability(), 'filtr', __('uprawnienie', 'core'), 'core/settings/capability'),
+                self::derived(__('Moduły z addons/', 'core'), implode(', ', Addons::enabled()) ?: '—', Addons::fromEnv() !== null ? '.env' : 'panel', __('włączane na górze tej zakładki', 'core'), 'CORE_ADDONS'),
+                self::derived(__('Wyłączone moduły', 'core'), implode(', ', Addons::off()) ?: '—', 'panel', __('włączane na górze tej zakładki', 'core'), Addons::OFF_OPTION),
             ],
         ];
 
@@ -910,15 +910,15 @@ final class SettingsPage implements Module
         foreach ($list as $id => $module) {
             if (!isset($registered[$id])) {
                 $module['state'] = 'off';
-                $module['status'] = isset($core->switchedOff()[$id]) ? __('wyłączony', 'mk-core') : __('usunięty filtrem mk_core/modules', 'mk-core');
+                $module['status'] = isset($core->switchedOff()[$id]) ? __('wyłączony', 'core') : __('usunięty filtrem core/modules', 'core');
             }
 
             $out[] = ['id' => $id] + $module;
         }
 
-        // add-ons (addons/* and mk-core-* plugins) – what they say about themselves, their fields
+        // add-ons (addons/* and core-* plugins) – what they say about themselves, their fields
         foreach (array_diff_key($registered, $list) as $id => $module) {
-            [$state, $status] = $module instanceof Describes ? $module->state() : ['on', __('działa', 'mk-core')];
+            [$state, $status] = $module instanceof Describes ? $module->state() : ['on', __('działa', 'core')];
             $settings = [];
 
             if ($module instanceof Configurable) {
@@ -936,7 +936,7 @@ final class SettingsPage implements Module
 
             $out[] = [
                 'id' => (string) $id,
-                'name' => $module instanceof Describes ? $module->name() : __('Moduł', 'mk-core'),
+                'name' => $module instanceof Describes ? $module->name() : __('Moduł', 'core'),
                 'state' => $state,
                 'status' => $status,
                 'about' => $module instanceof Describes ? $module->about() : [get_class($module)],
@@ -950,23 +950,23 @@ final class SettingsPage implements Module
 
     /** the hooks other code can use – [hook, type, what for] */
     private const HOOKS = [
-        ['mk_core/register', 'akcja', 'rejestracja modułów'],
-        ['mk_core/modules', 'filtr', 'wyłączenie lub podmiana modułów przed startem'],
-        ['mk_core/booted', 'akcja', 'wszystkie moduły wystartowały'],
-        ['mk_core/dashboard/packages', 'filtr', 'karty w widgecie – moduł może dołożyć swoją'],
-        ['mk_core/dashboard/capability', 'filtr', 'kto widzi widget (domyślnie manage_options)'],
-        ['mk_core/dashboard/project_plugin_prefix', 'filtr', 'zapasowe wykrywanie pluginu projektu po początku nazwy'],
-        ['mk_core/settings/capability', 'filtr', 'kto widzi tę stronę (domyślnie manage_options)'],
-        ['mk_core/login/slug', 'filtr', 'moduł Logowanie: adres logowania, dopóki nie zapisano go w panelu'],
-        ['mk_core/report/enabled', 'filtr', 'czy strona wysyła raport (domyślnie tylko produkcja)'],
-        ['mk_core/report/base', 'filtr', 'strona listy, do której idzie ścieżka z PROJECTS_REPORT_URL'],
-        ['mk_core/update/author', 'filtr', '[nazwa, e-mail] autora commita aktualizacji'],
-        ['mk_core/env/urls', 'filtr', 'środowiska [env => adres] przełącznika'],
-        ['mk_core/env/current', 'filtr', 'środowisko tej strony'],
-        ['mk_core/env/users', 'filtr', 'loginy, które widzą przełącznik'],
-        ['mk_core/users/online_window', 'filtr', 'ile sekund od aktywności liczy się jako online (300)'],
-        ['mk_core/security/pingbacks', 'filtr', 'czy zamykać pingbacki (true)'],
-        ['mk_core/form_submitted', 'akcja', 'wysłany formularz CF7: status i dane (url, title, fields, message)'],
-        ['mk_core/slack/notify_spam', 'filtr', 'czy spam z formularzy też idzie na Slacka (false)'],
+        ['core/register', 'akcja', 'rejestracja modułów'],
+        ['core/modules', 'filtr', 'wyłączenie lub podmiana modułów przed startem'],
+        ['core/booted', 'akcja', 'wszystkie moduły wystartowały'],
+        ['core/dashboard/packages', 'filtr', 'karty w widgecie – moduł może dołożyć swoją'],
+        ['core/dashboard/capability', 'filtr', 'kto widzi widget (domyślnie manage_options)'],
+        ['core/dashboard/project_plugin_prefix', 'filtr', 'zapasowe wykrywanie pluginu projektu po początku nazwy'],
+        ['core/settings/capability', 'filtr', 'kto widzi tę stronę (domyślnie manage_options)'],
+        ['core/login/slug', 'filtr', 'moduł Logowanie: adres logowania, dopóki nie zapisano go w panelu'],
+        ['core/report/enabled', 'filtr', 'czy strona wysyła raport (domyślnie tylko produkcja)'],
+        ['core/report/base', 'filtr', 'strona listy, do której idzie ścieżka z PROJECTS_REPORT_URL'],
+        ['core/update/author', 'filtr', '[nazwa, e-mail] autora commita aktualizacji'],
+        ['core/env/urls', 'filtr', 'środowiska [env => adres] przełącznika'],
+        ['core/env/current', 'filtr', 'środowisko tej strony'],
+        ['core/env/users', 'filtr', 'loginy, które widzą przełącznik'],
+        ['core/users/online_window', 'filtr', 'ile sekund od aktywności liczy się jako online (300)'],
+        ['core/security/pingbacks', 'filtr', 'czy zamykać pingbacki (true)'],
+        ['core/form_submitted', 'akcja', 'wysłany formularz CF7: status i dane (url, title, fields, message)'],
+        ['core/slack/notify_spam', 'filtr', 'czy spam z formularzy też idzie na Slacka (false)'],
     ];
 }

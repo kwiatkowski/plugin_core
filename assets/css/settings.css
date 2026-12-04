@@ -1,11 +1,11 @@
-/* MK Core – Settings → MK Core (views/settings-page.php), read-only */
+/* _Core – Settings → _Core (views/settings-page.php), read-only */
 
-.mk-core-set {
-    --mk-core-accent-dark: #88a24c;
-    --mk-core-ink: #1d2327;
-    --mk-core-muted: #646970;
-    --mk-core-border: #e6e9dc;
-    --mk-core-surface: #f6f7f2;
+.core-set {
+    --core-accent-dark: #88a24c;
+    --core-ink: #1d2327;
+    --core-muted: #646970;
+    --core-border: #e6e9dc;
+    --core-surface: #f6f7f2;
 
     /* the screen's width, up to full HD */
     max-width: 1920px;
@@ -13,18 +13,18 @@
 
 /* by the menu on the left; its right edge at most 20px before the 1920th pixel of the window (a full HD screen's
    width): the menu 160px + 22px on the left, so 1920 - 182 - 20; a narrower window – 22px on the right, as on the left */
-.wrap.mk-core-set {
+.wrap.core-set {
     max-width: 1718px;
     margin-left: 2px;
     margin-right: 22px;
 }
 
 /* the folded menu (36px) */
-.folded .wrap.mk-core-set {
+.folded .wrap.core-set {
     max-width: 1842px;
 }
 
-.mk-core-set h1 {
+.core-set h1 {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -32,7 +32,7 @@
 }
 
 /* centred on the title's line – a box of its own height, not the text's baseline */
-.mk-core-set__version {
+.core-set__version {
     display: inline-flex;
     align-items: center;
     height: 22px;
@@ -41,48 +41,48 @@
     font-size: 12px;
     font-weight: 600;
     line-height: 1;
-    color: var(--mk-core-accent-dark);
+    color: var(--core-accent-dark);
     background: rgba(148, 171, 76, .14);
 }
 
-.mk-core-set__intro {
+.core-set__intro {
     max-width: 820px;
     margin: 12px 0 8px;
     font-size: 14px;
 }
 
-.mk-core-set__intro p {
+.core-set__intro p {
     margin: 0 0 10px;
     font-size: inherit;
     line-height: 1.55;
 }
 
-.mk-core-set__note {
+.core-set__note {
     display: flex;
     gap: 8px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-set__note .dashicons {
+.core-set__note .dashicons {
     flex: none;
     margin-top: 1px;
     font-size: 18px;
 }
 
-.mk-core-set__heading {
+.core-set__heading {
     margin: 28px 0 10px;
     font-size: 15px;
 }
 
-.mk-core-set__card {
+.core-set__card {
     margin: 0 0 14px;
     padding: 18px 20px;
     background: #fff;
-    border: 1px solid var(--mk-core-border);
+    border: 1px solid var(--core-border);
     border-radius: 12px;
 }
 
-.mk-core-set__head {
+.core-set__head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -90,7 +90,7 @@
     gap: 6px 16px;
 }
 
-.mk-core-set__head h3 {
+.core-set__head h3 {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -98,65 +98,65 @@
     font-size: 15px;
 }
 
-.mk-core-set code {
+.core-set code {
     padding: 1px 6px;
     border-radius: 4px;
     font-size: 12px;
     font-weight: 400;
-    color: var(--mk-core-muted);
-    background: var(--mk-core-surface);
+    color: var(--core-muted);
+    background: var(--core-surface);
 }
 
 /* state – green: works, grey: set up but idle here, red: off */
-.mk-core-set__state {
-    --mk-core-state: #3c8b3c;
+.core-set__state {
+    --core-state: #3c8b3c;
 
     display: inline-flex;
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    color: var(--mk-core-state);
+    color: var(--core-state);
 }
 
-.mk-core-set__state--idle { --mk-core-state: #8c8f94; }
-.mk-core-set__state--off { --mk-core-state: #d63638; }
+.core-set__state--idle { --core-state: #8c8f94; }
+.core-set__state--off { --core-state: #d63638; }
 
-.mk-core-set__dot {
+.core-set__dot {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: var(--mk-core-state);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--mk-core-state) 20%, transparent);
+    background: var(--core-state);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--core-state) 20%, transparent);
 }
 
-.mk-core-set__about {
+.core-set__about {
     margin: 10px 0 0;
     padding-left: 18px;
     list-style: disc;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
 }
 
-.mk-core-set__about li {
+.core-set__about li {
     margin: 4px 0;
     line-height: 1.5;
 }
 
-.mk-core-set__card > .mk-core-set__rows {
+.core-set__card > .core-set__rows {
     margin-top: 14px;
 }
 
-.mk-core-set__card > .mk-core-set__rows:first-child {
+.core-set__card > .core-set__rows:first-child {
     margin-top: -10px;
     margin-bottom: -10px;
 }
 
-.mk-core-set__card .mk-core-set__about + .mk-core-set__rows {
+.core-set__card .core-set__about + .core-set__rows {
     padding-top: 6px;
-    border-top: 1px solid var(--mk-core-border);
+    border-top: 1px solid var(--core-border);
 }
 
 /* a setting: name | locked field (with its hint) | where it comes from */
-.mk-core-set__row {
+.core-set__row {
     display: grid;
     grid-template-columns: minmax(180px, 260px) 1fr 84px;
     align-items: start;
@@ -164,11 +164,11 @@
     padding: 10px 0;
 }
 
-.mk-core-set__row + .mk-core-set__row {
-    border-top: 1px dashed var(--mk-core-border);
+.core-set__row + .core-set__row {
+    border-top: 1px dashed var(--core-border);
 }
 
-.mk-core-set__name {
+.core-set__name {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -176,34 +176,34 @@
     padding-top: 5px;
 }
 
-.mk-core-set__label {
+.core-set__label {
     font-weight: 600;
 }
 
-.mk-core-set__field {
+.core-set__field {
     min-width: 0;
 }
 
-.mk-core-set__input[disabled] {
+.core-set__input[disabled] {
     width: 100%;
     min-height: 32px;
     font-family: Consolas, Monaco, monospace;
     font-size: 13px;
-    color: var(--mk-core-ink);
-    background: var(--mk-core-surface);
-    border-color: var(--mk-core-border);
+    color: var(--core-ink);
+    background: var(--core-surface);
+    border-color: var(--core-border);
     opacity: 1;
     cursor: text;
 }
 
-.mk-core-set__hint {
+.core-set__hint {
     display: block;
     margin-top: 4px;
     font-size: 12px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-set__source {
+.core-set__source {
     justify-self: end;
     margin-top: 6px;
     padding: 1px 8px;
@@ -215,47 +215,47 @@
     background: #f0f0f1;
 }
 
-.mk-core-set__source--env { color: #2a6b2a; background: rgba(60, 139, 60, .13); }
-.mk-core-set__source--constant { color: #135e96; background: rgba(34, 113, 177, .12); }
-.mk-core-set__source--filter { color: #6b3fa0; background: rgba(107, 63, 160, .11); }
-.mk-core-set__source--none { color: #b32d2e; background: rgba(214, 54, 56, .1); }
+.core-set__source--env { color: #2a6b2a; background: rgba(60, 139, 60, .13); }
+.core-set__source--constant { color: #135e96; background: rgba(34, 113, 177, .12); }
+.core-set__source--filter { color: #6b3fa0; background: rgba(107, 63, 160, .11); }
+.core-set__source--none { color: #b32d2e; background: rgba(214, 54, 56, .1); }
 
-.mk-core-set__hooks {
+.core-set__hooks {
     width: 100%;
     border-collapse: collapse;
 }
 
-.mk-core-set__hooks td {
+.core-set__hooks td {
     padding: 7px 12px 7px 0;
     vertical-align: top;
-    border-top: 1px dashed var(--mk-core-border);
+    border-top: 1px dashed var(--core-border);
 }
 
-.mk-core-set__hooks tr:first-child td {
+.core-set__hooks tr:first-child td {
     border-top: 0;
 }
 
-.mk-core-set__type {
+.core-set__type {
     white-space: nowrap;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
 @media screen and (max-width: 782px) {
-    .mk-core-set__row {
+    .core-set__row {
         grid-template-columns: 1fr auto;
     }
 
-    .mk-core-set__field {
+    .core-set__field {
         grid-column: 1 / -1;
         grid-row: 2;
     }
 
-    .mk-core-set__source {
+    .core-set__source {
         grid-column: 2;
         grid-row: 1;
     }
 
-    .mk-core-set__hooks td:nth-child(2) {
+    .core-set__hooks td:nth-child(2) {
         display: none;
     }
 }
@@ -263,7 +263,7 @@
 /* ---- tabs, the add-ons, a module's form ---- */
 
 /* the tabs (a segmented control) and „Przenieś” in one bar */
-.mk-core-set__bar {
+.core-set__bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -273,18 +273,18 @@
     margin: 16px 0 14px;
 }
 
-.mk-core-set .mk-core-set__tabs.nav-tab-wrapper {
+.core-set .core-set__tabs.nav-tab-wrapper {
     display: inline-flex;
     flex-wrap: wrap;
     gap: 4px;
     margin: 0;
     padding: 4px;
-    border: 1px solid var(--mk-core-border);
+    border: 1px solid var(--core-border);
     border-radius: 4px;
     background: #e9ebe2;
 }
 
-.mk-core-set .mk-core-set__tabs .nav-tab {
+.core-set .core-set__tabs .nav-tab {
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -295,50 +295,50 @@
     font-size: 13px;
     font-weight: 600;
     line-height: 1.4;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     background: transparent;
     transition: color .15s, background-color .15s, box-shadow .15s;
 }
 
-.mk-core-set .mk-core-set__tabs .nav-tab:hover {
-    color: var(--mk-core-ink);
+.core-set .core-set__tabs .nav-tab:hover {
+    color: var(--core-ink);
     background: rgba(255, 255, 255, .55);
 }
 
-.mk-core-set .mk-core-set__tabs .nav-tab:focus-visible {
+.core-set .core-set__tabs .nav-tab:focus-visible {
     outline: 2px solid #2271b1;
     outline-offset: 1px;
     box-shadow: none;
 }
 
-.mk-core-set .mk-core-set__tabs .nav-tab-active,
-.mk-core-set .mk-core-set__tabs .nav-tab-active:hover {
-    color: var(--mk-core-ink);
+.core-set .core-set__tabs .nav-tab-active,
+.core-set .core-set__tabs .nav-tab-active:hover {
+    color: var(--core-ink);
     background: #fff;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 0 0 1px rgba(0, 0, 0, .03);
 }
 
-.mk-core-set__tabs .dashicons,
-.mk-core-set__addon-body h3 .dashicons {
+.core-set__tabs .dashicons,
+.core-set__addon-body h3 .dashicons {
     width: 18px;
     height: 18px;
     font-size: 18px;
 }
 
-.mk-core-set__tabs .nav-tab-active .dashicons {
-    color: var(--mk-core-accent-dark);
+.core-set__tabs .nav-tab-active .dashicons {
+    color: var(--core-accent-dark);
 }
 
-.mk-core-set__addon-body h3 .dashicons {
-    color: var(--mk-core-muted);
+.core-set__addon-body h3 .dashicons {
+    color: var(--core-muted);
 }
 
 /* with JS: a white indicator under the active tab slides to the clicked one (assets/js/tabs.js) */
-.mk-core-set .mk-core-set__tabs.nav-tab-wrapper {
+.core-set .core-set__tabs.nav-tab-wrapper {
     position: relative;
 }
 
-.mk-core-set__tabs-indicator {
+.core-set__tabs-indicator {
     position: absolute;
     z-index: 0;
     top: 0;
@@ -350,44 +350,44 @@
     transition: transform .32s cubic-bezier(.4, 0, .2, 1), width .32s cubic-bezier(.4, 0, .2, 1), height .32s cubic-bezier(.4, 0, .2, 1);
 }
 
-.mk-core-set__tabs-indicator.is-instant {
+.core-set__tabs-indicator.is-instant {
     transition: none;
 }
 
-.mk-core-set .mk-core-set__tabs--js .nav-tab {
+.core-set .core-set__tabs--js .nav-tab {
     position: relative;
     z-index: 1;
 }
 
-.mk-core-set .mk-core-set__tabs--js .nav-tab-active,
-.mk-core-set .mk-core-set__tabs--js .nav-tab-active:hover {
+.core-set .core-set__tabs--js .nav-tab-active,
+.core-set .core-set__tabs--js .nav-tab-active:hover {
     background: transparent;
     box-shadow: none;
 }
 
 /* the shown tab's content comes in */
-.mk-core-set__panel.is-entering {
-    animation: mk-core-panel .26s ease;
+.core-set__panel.is-entering {
+    animation: core-panel .26s ease;
 }
 
-@keyframes mk-core-panel {
+@keyframes core-panel {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .mk-core-set__tabs-indicator {
+    .core-set__tabs-indicator {
         transition: none;
     }
 
-    .mk-core-set__panel.is-entering {
+    .core-set__panel.is-entering {
         animation: none;
     }
 }
 
 /* an add-on that is off – its tab can't be opened */
-.mk-core-set .mk-core-set__tabs .mk-core-set__tab--off,
-.mk-core-set .mk-core-set__tabs .mk-core-set__tab--off:hover {
+.core-set .core-set__tabs .core-set__tab--off,
+.core-set .core-set__tabs .core-set__tab--off:hover {
     color: #a7aaad;
     background: transparent;
     cursor: not-allowed;
@@ -396,7 +396,7 @@
 
 /* a message: a toast on the right, under the admin bar – over the page, so nothing moves; it fades out by itself */
 /* a toast: filled – success in the DEVELOPMENT badge's green, an error in the PRODUCTION red; with an icon */
-.mk-core-toast {
+.core-toast {
     position: fixed;
     z-index: 100000;
     top: 48px;
@@ -417,7 +417,7 @@
     pointer-events: none;
 }
 
-.mk-core-toast::before {
+.core-toast::before {
     content: "\2713";
     flex: none;
     display: flex;
@@ -432,31 +432,31 @@
     background: #fff;
 }
 
-.mk-core-toast--error {
+.core-toast--error {
     background: #d63638;
 }
 
-.mk-core-toast--error::before {
+.core-toast--error::before {
     content: "!";
     color: #d63638;
 }
 
-.mk-core-toast.is-shown {
-    animation: mk-core-toast 3.4s ease forwards;
+.core-toast.is-shown {
+    animation: core-toast 3.4s ease forwards;
 }
 
-.mk-core-toast--error.is-shown {
+.core-toast--error.is-shown {
     animation-duration: 6s;
 }
 
-@keyframes mk-core-toast {
+@keyframes core-toast {
     0% { opacity: 0; transform: translateY(-8px); }
     6%, 85% { opacity: 1; transform: none; }
     100% { opacity: 0; transform: none; }
 }
 
 @media screen and (max-width: 782px) {
-    .mk-core-toast {
+    .core-toast {
         top: 58px;
         left: 12px;
         right: 12px;
@@ -465,49 +465,49 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .mk-core-toast.is-shown {
-        animation-name: mk-core-toast-still;
+    .core-toast.is-shown {
+        animation-name: core-toast-still;
     }
 
-    @keyframes mk-core-toast-still {
+    @keyframes core-toast-still {
         0%, 85% { opacity: 1; }
         100% { opacity: 0; }
     }
 }
 
 /* the add-ons with JS: every switch saves itself – no button, a toast instead */
-.mk-core-set__addons {
+.core-set__addons {
     position: relative;
 }
 
-.mk-core-set__addons--live .mk-core-set__addons-submit {
+.core-set__addons--live .core-set__addons-submit {
     display: none;
 }
 
-.mk-core-set__open[hidden] {
+.core-set__open[hidden] {
     display: none;
 }
 
 
-.mk-core-set__source--panel { color: #135e96; background: rgba(34, 113, 177, .12); }
+.core-set__source--panel { color: #135e96; background: rgba(34, 113, 177, .12); }
 
-.mk-core-set__edit {
+.core-set__edit {
     margin-left: 6px;
     font-size: 12px;
 }
 
-.mk-core-set__addon {
+.core-set__addon {
     display: flex;
     align-items: center;
     gap: 18px;
 }
 
-.mk-core-set__addon-body {
+.core-set__addon-body {
     flex: 1;
     min-width: 0;
 }
 
-.mk-core-set__addon-body h3 {
+.core-set__addon-body h3 {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -515,20 +515,20 @@
     font-size: 15px;
 }
 
-.mk-core-set__addon-body p {
+.core-set__addon-body p {
     margin: 0;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
 /* the add-on's on/off switch – a real checkbox under it */
-.mk-core-set__switch {
+.core-set__switch {
     position: relative;
     flex: none;
     width: 40px;
     height: 22px;
 }
 
-.mk-core-set__switch input {
+.core-set__switch input {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -538,7 +538,7 @@
     cursor: pointer;
 }
 
-.mk-core-set__switch-track {
+.core-set__switch-track {
     position: relative;
     display: block;
     width: 40px;
@@ -549,7 +549,7 @@
 }
 
 /* the knob placed absolutely – a margin on it would collapse through the track and shift the track down */
-.mk-core-set__switch-track::after {
+.core-set__switch-track::after {
     content: "";
     position: absolute;
     top: 3px;
@@ -562,51 +562,51 @@
 }
 
 /* the real checkbox stays invisible also when disabled (locked, or saving) – WordPress gives :disabled opacity .7 */
-.mk-core-set .mk-core-set__switch input[type="checkbox"],
-.mk-core-set .mk-core-set__switch input[type="checkbox"]:disabled,
-.mk-core-set .mk-core-set__switch input[type="checkbox"]:focus {
+.core-set .core-set__switch input[type="checkbox"],
+.core-set .core-set__switch input[type="checkbox"]:disabled,
+.core-set .core-set__switch input[type="checkbox"]:focus {
     opacity: 0;
     border: 0;
     background: transparent;
     box-shadow: none;
 }
 
-.mk-core-set__switch input:checked + .mk-core-set__switch-track { background: var(--mk-core-primary, #3c8b3c); }
+.core-set__switch input:checked + .core-set__switch-track { background: var(--core-primary, #3c8b3c); }
 
 /* the caption follows the switch: „włączony” while on, „wyłączony” (greyer) while off */
-.mk-core-set__toggle:has(input:checked) .mk-core-set__caption--off,
-.mk-core-set__toggle:not(:has(input:checked)) .mk-core-set__caption--on { display: none; }
-.mk-core-set__caption--off { color: #646970; }
-.mk-core-set__switch input:checked + .mk-core-set__switch-track::after { left: 21px; }
-.mk-core-set__switch input:focus-visible + .mk-core-set__switch-track { outline: 2px solid #2271b1; outline-offset: 2px; }
-.mk-core-set__switch input:disabled + .mk-core-set__switch-track { opacity: .6; }
+.core-set__toggle:has(input:checked) .core-set__caption--off,
+.core-set__toggle:not(:has(input:checked)) .core-set__caption--on { display: none; }
+.core-set__caption--off { color: #646970; }
+.core-set__switch input:checked + .core-set__switch-track::after { left: 21px; }
+.core-set__switch input:focus-visible + .core-set__switch-track { outline: 2px solid #2271b1; outline-offset: 2px; }
+.core-set__switch input:disabled + .core-set__switch-track { opacity: .6; }
 
 /* editable fields: white; locked ones keep the grey of the overview */
-.mk-core-set__input:not([disabled]):not([readonly]) {
+.core-set__input:not([disabled]):not([readonly]) {
     width: 100%;
     min-height: 32px;
     font-size: 13px;
 }
 
 /* numbers here are small (days, px) – up to 4 digits, or „bez limitu” as a placeholder */
-input[type="number"].mk-core-set__input:not([disabled]) {
+input[type="number"].core-set__input:not([disabled]) {
     width: 100px;
 }
 
-textarea.mk-core-set__input {
+textarea.core-set__input {
     width: 100%;
 }
 
-.mk-core-set__control {
+.core-set__control {
     display: flex;
     gap: 6px;
 }
 
-.mk-core-set__control--prefix {
+.core-set__control--prefix {
     gap: 0;
 }
 
-.mk-core-set__prefix {
+.core-set__prefix {
     display: flex;
     align-items: center;
     padding: 0 8px;
@@ -615,23 +615,23 @@ textarea.mk-core-set__input {
     border-radius: 4px 0 0 4px;
     font: 12px/1 Consolas, Monaco, monospace;
     white-space: nowrap;
-    color: var(--mk-core-muted);
-    background: var(--mk-core-surface);
+    color: var(--core-muted);
+    background: var(--core-surface);
 }
 
-.mk-core-set__control--prefix .mk-core-set__input {
+.core-set__control--prefix .core-set__input {
     border-radius: 0 4px 4px 0;
 }
 
-.mk-core-set__control--prefix .mk-core-set__input[disabled] {
+.core-set__control--prefix .core-set__input[disabled] {
     border-left: 0;
 }
 
-.mk-core-set__control .button {
+.core-set__control .button {
     flex: none;
 }
 
-.mk-core-set__preview {
+.core-set__preview {
     display: block;
     box-sizing: content-box;
     width: 240px;
@@ -639,43 +639,43 @@ textarea.mk-core-set__input {
     height: auto;
     margin-top: 8px;
     padding: 8px;
-    border: 1px solid var(--mk-core-border);
+    border: 1px solid var(--core-border);
     border-radius: 6px;
     background: #fff;
 }
 
-.mk-core-set__preview[hidden] {
+.core-set__preview[hidden] {
     display: none;
 }
 
-.mk-core-set .wp-picker-container {
+.core-set .wp-picker-container {
     position: relative;
     display: block;
 }
 
 /* the open picker floats over the card like a dropdown instead of pushing the rows down */
-.mk-core-set .wp-picker-holder {
+.core-set .wp-picker-holder {
     position: absolute;
     z-index: 100;
     top: calc(100% + 6px);
     left: 0;
 }
 
-.mk-core-set .wp-picker-holder .iris-picker {
-    border-color: var(--mk-core-border);
+.core-set .wp-picker-holder .iris-picker {
+    border-color: var(--core-border);
     border-radius: 8px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
 }
 
 /* a checkbox field: the same switch as the add-ons, with its text */
 /* roles: chips with a tick – the ticked ones green */
-.mk-core-set__roles {
+.core-set__roles {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
 }
 
-.mk-core-set__chip {
+.core-set__chip {
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -689,39 +689,39 @@ textarea.mk-core-set__input {
     transition: border-color .15s, background-color .15s;
 }
 
-.mk-core-set__chip:hover {
-    border-color: var(--mk-core-accent-dark);
+.core-set__chip:hover {
+    border-color: var(--core-accent-dark);
 }
 
-.mk-core-set__chip:has(input:checked) {
-    border-color: var(--mk-core-accent-dark);
+.core-set__chip:has(input:checked) {
+    border-color: var(--core-accent-dark);
     background: rgba(148, 171, 76, .12);
 }
 
-.mk-core-set__chip input[type="checkbox"] {
+.core-set__chip input[type="checkbox"] {
     margin: 0;
 }
 
 /* needs another switch, which is off: greyed out, not clickable – the ticks stay */
-.mk-core-set__row.is-off .mk-core-set__roles,
-.mk-core-set__row.is-off input[data-needs],
-.mk-core-set__row.is-off input[data-needs] ~ .mk-core-set__hint,
-.mk-core-set__row.is-off .mk-core-set__control:has(input[data-needs]) + .mk-core-set__hint {
+.core-set__row.is-off .core-set__roles,
+.core-set__row.is-off input[data-needs],
+.core-set__row.is-off input[data-needs] ~ .core-set__hint,
+.core-set__row.is-off .core-set__control:has(input[data-needs]) + .core-set__hint {
     opacity: .5;
     pointer-events: none;
 }
 
-.mk-core-set__row.is-off .mk-core-set__label {
+.core-set__row.is-off .core-set__label {
     opacity: .55;
 }
 
-.mk-core-set__toggle-text {
+.core-set__toggle-text {
     min-width: 0;
     line-height: 1.5;
 }
 
 /* a dangerous action (Wyloguj wszystkich): the buttons' shape (as „Otwórz”), in red */
-.mk-core-set .button.mk-core-set__danger {
+.core-set .button.core-set__danger {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -738,23 +738,23 @@ textarea.mk-core-set__input {
     transition: background-color .15s, border-color .15s, box-shadow .15s;
 }
 
-.mk-core-set .button.mk-core-set__danger:hover {
+.core-set .button.core-set__danger:hover {
     border-color: #b32d2e;
     color: #b32d2e;
     background: #fcf0f1;
 }
 
-.mk-core-set .button.mk-core-set__danger:focus {
+.core-set .button.core-set__danger:focus {
     color: #b32d2e;
     box-shadow: none;
 }
 
-.mk-core-set .button.mk-core-set__danger:focus-visible {
+.core-set .button.core-set__danger:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px rgba(214, 54, 56, .25);
 }
 
-.mk-core-set .mk-core-set__danger .dashicons {
+.core-set .core-set__danger .dashicons {
     width: 18px;
     height: 18px;
     margin: 0;
@@ -763,26 +763,26 @@ textarea.mk-core-set__input {
 }
 
 /* a switch's hint – in the same line, after its text */
-.mk-core-set__hint--inline {
+.core-set__hint--inline {
     display: inline;
     margin: 0 0 0 4px;
 }
 
-.mk-core-set__hint--inline::before {
+.core-set__hint--inline::before {
     content: "– ";
 }
 
 /* a switch turned off by another one */
-.mk-core-set__row.is-off .mk-core-set__toggle,
-.mk-core-set__row.is-off .mk-core-set__label {
+.core-set__row.is-off .core-set__toggle,
+.core-set__row.is-off .core-set__label {
     opacity: .55;
 }
 
-.mk-core-set__row.is-off .mk-core-set__switch input {
+.core-set__row.is-off .core-set__switch input {
     cursor: not-allowed;
 }
 
-.mk-core-set__toggle {
+.core-set__toggle {
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -790,37 +790,37 @@ textarea.mk-core-set__input {
 }
 
 /* a module's field: name | field – no source column; what .env does is in the help icon's tip */
-.mk-core-set__row--form {
+.core-set__row--form {
     grid-template-columns: minmax(180px, 260px) 1fr;
 }
 
-.mk-core-set__row--form .mk-core-set__name {
+.core-set__row--form .core-set__name {
     flex-direction: row;
     align-items: center;
     gap: 6px;
 }
 
-.mk-core-set__help {
+.core-set__help {
     position: relative;
     display: inline-flex;
     color: #a7aaad;
     cursor: help;
 }
 
-.mk-core-set__help--locked,
-.mk-core-set__help:hover,
-.mk-core-set__help:focus-visible {
+.core-set__help--locked,
+.core-set__help:hover,
+.core-set__help:focus-visible {
     color: #2271b1;
     outline: none;
 }
 
-.mk-core-set__help .dashicons {
+.core-set__help .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
 }
 
-.mk-core-set__help::after {
+.core-set__help::after {
     content: attr(data-tip);
     position: absolute;
     z-index: 110;
@@ -843,63 +843,63 @@ textarea.mk-core-set__input {
     pointer-events: none;
 }
 
-.mk-core-set__help:hover::after,
-.mk-core-set__help:focus-visible::after {
+.core-set__help:hover::after,
+.core-set__help:focus-visible::after {
     opacity: 1;
     visibility: visible;
     transform: none;
 }
 
-.mk-core-set__section-about {
+.core-set__section-about {
     max-width: 900px;
     margin: 6px 0 4px;
     line-height: 1.5;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-set__actions {
+.core-set__actions {
     display: flex;
     gap: 8px;
 }
 
 /* the add-on's own part: a table */
-.mk-core-set__table {
+.core-set__table {
     width: 100%;
     margin-top: 12px;
     border-collapse: collapse;
 }
 
-.mk-core-set__table th {
+.core-set__table th {
     padding: 8px 12px 8px 0;
     font-size: 11px;
     font-weight: 600;
     letter-spacing: .06em;
     text-align: left;
     text-transform: uppercase;
-    color: var(--mk-core-muted);
-    border-bottom: 1px solid var(--mk-core-border);
+    color: var(--core-muted);
+    border-bottom: 1px solid var(--core-border);
 }
 
-.mk-core-set__table td {
+.core-set__table td {
     padding: 10px 12px 10px 0;
     vertical-align: middle;
-    border-bottom: 1px dashed var(--mk-core-border);
+    border-bottom: 1px dashed var(--core-border);
 }
 
-.mk-core-set__table tr:last-child td {
+.core-set__table tr:last-child td {
     border-bottom: 0;
 }
 
-.mk-core-set__table td strong {
+.core-set__table td strong {
     display: block;
 }
 
-.mk-core-set__muted {
+.core-set__muted {
     font-size: 12px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-set__pill {
+.core-set__pill {
     display: inline-block;
     padding: 1px 8px;
     border-radius: 999px;
@@ -909,17 +909,17 @@ textarea.mk-core-set__input {
     background: #f0f0f1;
 }
 
-.mk-core-set__pill--on { color: #2a6b2a; background: rgba(60, 139, 60, .13); }
-.mk-core-set__pill--off { color: #b32d2e; background: rgba(214, 54, 56, .1); }
+.core-set__pill--on { color: #2a6b2a; background: rgba(60, 139, 60, .13); }
+.core-set__pill--off { color: #b32d2e; background: rgba(214, 54, 56, .1); }
 
 
 @media screen and (max-width: 782px) {
-    .mk-core-set__addon {
+    .core-set__addon {
         flex-wrap: wrap;
     }
 
-    .mk-core-set__table th:nth-child(2),
-    .mk-core-set__table td:nth-child(2) {
+    .core-set__table th:nth-child(2),
+    .core-set__table td:nth-child(2) {
         display: none;
     }
 }
@@ -927,11 +927,11 @@ textarea.mk-core-set__input {
 
 /* ---- „Przenieś”: a menu next to the tabs ---- */
 
-.mk-core-transfer {
+.core-transfer {
     position: relative;
 }
 
-.mk-core-transfer__toggle {
+.core-transfer__toggle {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -941,48 +941,48 @@ textarea.mk-core-set__input {
     border-radius: 4px;
     font-size: 13px;
     font-weight: 600;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: #fff;
     cursor: pointer;
     list-style: none;
     user-select: none;
 }
 
-.mk-core-transfer__toggle::-webkit-details-marker {
+.core-transfer__toggle::-webkit-details-marker {
     display: none;
 }
 
-.mk-core-transfer__toggle:hover,
-.mk-core-transfer[open] .mk-core-transfer__toggle {
-    border-color: var(--mk-core-accent-dark);
+.core-transfer__toggle:hover,
+.core-transfer[open] .core-transfer__toggle {
+    border-color: var(--core-accent-dark);
 }
 
-.mk-core-transfer__toggle:focus-visible {
+.core-transfer__toggle:focus-visible {
     outline: 2px solid #2271b1;
     outline-offset: 2px;
 }
 
-.mk-core-transfer__toggle .dashicons {
+.core-transfer__toggle .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-transfer__caret {
+.core-transfer__caret {
     transition: transform .15s;
 }
 
-.mk-core-transfer[open] .mk-core-transfer__caret {
+.core-transfer[open] .core-transfer__caret {
     transform: rotate(180deg);
 }
 
-.mk-core-transfer.is-busy .mk-core-transfer__toggle {
+.core-transfer.is-busy .core-transfer__toggle {
     opacity: .6;
     cursor: progress;
 }
 
-.mk-core-transfer__menu {
+.core-transfer__menu {
     position: absolute;
     z-index: 120;
     top: calc(100% + 6px);
@@ -990,14 +990,14 @@ textarea.mk-core-set__input {
     width: 440px;
     max-width: calc(100vw - 40px);
     padding: 8px;
-    border: 1px solid var(--mk-core-border);
+    border: 1px solid var(--core-border);
     border-radius: 12px;
     background: #fff;
     box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
 }
 
 /* the scope: two options like the tabs – the chosen one white */
-.mk-core-transfer__scopes {
+.core-transfer__scopes {
     display: flex;
     gap: 2px;
     margin: 0 0 6px;
@@ -1006,23 +1006,23 @@ textarea.mk-core-set__input {
     background: #f0f0ea;
 }
 
-.mk-core-transfer__scope-option {
+.core-transfer__scope-option {
     flex: 1 1 0;
     min-width: 0;
     cursor: pointer;
 }
 
-.mk-core-transfer__scope-option[hidden] {
+.core-transfer__scope-option[hidden] {
     display: none;
 }
 
-.mk-core-transfer__scope-option input {
+.core-transfer__scope-option input {
     position: absolute;
     opacity: 0;
     pointer-events: none;
 }
 
-.mk-core-transfer__scope-option > span {
+.core-transfer__scope-option > span {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1033,57 +1033,57 @@ textarea.mk-core-set__input {
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     transition: background-color .15s, color .15s, box-shadow .15s;
 }
 
-.mk-core-transfer__scope-option > span .dashicons {
+.core-transfer__scope-option > span .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
 }
 
-.mk-core-transfer__scope-option:hover > span {
-    color: var(--mk-core-ink);
+.core-transfer__scope-option:hover > span {
+    color: var(--core-ink);
 }
 
-.mk-core-transfer__scope-option input:checked + span {
-    color: var(--mk-core-ink);
+.core-transfer__scope-option input:checked + span {
+    color: var(--core-ink);
     background: #fff;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 0 0 1px rgba(0, 0, 0, .03);
 }
 
-.mk-core-transfer__scope-option input:checked + span .dashicons {
-    color: var(--mk-core-accent-dark);
+.core-transfer__scope-option input:checked + span .dashicons {
+    color: var(--core-accent-dark);
 }
 
-.mk-core-transfer__scope-option input:focus-visible + span {
+.core-transfer__scope-option input:focus-visible + span {
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
 }
 
-.mk-core-transfer__scope {
+.core-transfer__scope {
     margin: 2px 8px 8px;
     font-size: 12px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-transfer__group + .mk-core-transfer__group {
+.core-transfer__group + .core-transfer__group {
     margin-top: 6px;
     padding-top: 6px;
-    border-top: 1px solid var(--mk-core-border);
+    border-top: 1px solid var(--core-border);
 }
 
-.mk-core-transfer__heading {
+.core-transfer__heading {
     display: block;
     margin: 4px 8px;
     font-size: 11px;
     font-weight: 600;
     letter-spacing: .06em;
     text-transform: uppercase;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-transfer__item {
+.core-transfer__item {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1095,26 +1095,26 @@ textarea.mk-core-set__input {
     font-size: 13px;
     text-align: left;
     text-decoration: none;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: transparent;
     cursor: pointer;
 }
 
-.mk-core-transfer__item:hover,
-.mk-core-transfer__item:focus-visible {
-    color: var(--mk-core-ink);
-    background: var(--mk-core-surface);
+.core-transfer__item:hover,
+.core-transfer__item:focus-visible {
+    color: var(--core-ink);
+    background: var(--core-surface);
     outline: none;
 }
 
-.mk-core-transfer__item .dashicons {
+.core-transfer__item .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-transfer__dot {
+.core-transfer__dot {
     width: 9px;
     height: 9px;
     margin: 0 3px;
@@ -1123,26 +1123,26 @@ textarea.mk-core-set__input {
 }
 
 /* „Kopiuj kod”: the code just copied, read-only, under its item */
-.mk-core-transfer__copied {
+.core-transfer__copied {
     display: grid;
     gap: 6px;
     margin: 4px 8px 6px;
 }
 
-.mk-core-transfer__copied[hidden] {
+.core-transfer__copied[hidden] {
     display: none;
 }
 
 /* the code with the copy icon in its top right corner */
-.mk-core-transfer__box {
+.core-transfer__box {
     position: relative;
 }
 
-.mk-core-transfer__box .mk-core-transfer__code {
+.core-transfer__box .core-transfer__code {
     padding-right: 44px;
 }
 
-.mk-core-transfer__copy {
+.core-transfer__copy {
     position: absolute;
     top: 6px;
     right: 6px;
@@ -1154,35 +1154,35 @@ textarea.mk-core-set__input {
     padding: 0;
     border: 0;
     border-radius: 4px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     background: #fff;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 0 0 1px rgba(0, 0, 0, .03);
     cursor: pointer;
     transition: color .15s;
 }
 
-.mk-core-transfer__copy:hover,
-.mk-core-transfer__copy:focus-visible {
-    color: var(--mk-core-accent-dark);
+.core-transfer__copy:hover,
+.core-transfer__copy:focus-visible {
+    color: var(--core-accent-dark);
     outline: none;
 }
 
-.mk-core-transfer__copy .dashicons {
+.core-transfer__copy .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
 }
 
-.mk-core-transfer__done[hidden] {
+.core-transfer__done[hidden] {
     display: none;
 }
 
-.mk-core-transfer__copied .mk-core-transfer__code {
-    color: var(--mk-core-muted);
-    background: var(--mk-core-surface);
+.core-transfer__copied .core-transfer__code {
+    color: var(--core-muted);
+    background: var(--core-surface);
 }
 
-.mk-core-transfer__done {
+.core-transfer__done {
     display: flex;
     align-items: flex-start;
     gap: 4px;
@@ -1191,7 +1191,7 @@ textarea.mk-core-set__input {
     color: #2a6b2a;
 }
 
-.mk-core-transfer__done .dashicons {
+.core-transfer__done .dashicons {
     flex: none;
     width: 16px;
     height: 16px;
@@ -1199,17 +1199,17 @@ textarea.mk-core-set__input {
 }
 
 /* „Wklej kod…”: the field and Wczytaj, inside the menu */
-.mk-core-transfer__paste {
+.core-transfer__paste {
     display: grid;
     gap: 6px;
     margin: 4px 8px 6px;
 }
 
-.mk-core-transfer__paste[hidden] {
+.core-transfer__paste[hidden] {
     display: none;
 }
 
-.mk-core-transfer__code {
+.core-transfer__code {
     width: 100%;
     min-height: 150px;
     padding: 8px 10px;
@@ -1220,188 +1220,188 @@ textarea.mk-core-set__input {
     resize: vertical;
 }
 
-.mk-core-transfer__code:focus {
-    border-color: var(--mk-core-accent-dark);
+.core-transfer__code:focus {
+    border-color: var(--core-accent-dark);
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .25);
     outline: none;
 }
 
 /* Anuluj | Wczytaj – on the right */
-.mk-core-transfer__paste-actions {
+.core-transfer__paste-actions {
     display: flex;
     justify-content: flex-end;
     align-items: center;
     gap: 6px;
 }
 
-.mk-core-transfer__cancel {
+.core-transfer__cancel {
     min-height: 32px;
     padding: 0 12px;
     border: 0;
     border-radius: 4px;
     font-size: 13px;
     font-weight: 600;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: transparent;
     cursor: pointer;
     transition: background-color .15s;
 }
 
-.mk-core-transfer__cancel:hover {
-    background: var(--mk-core-surface);
+.core-transfer__cancel:hover {
+    background: var(--core-surface);
 }
 
-.mk-core-transfer__cancel:focus-visible {
+.core-transfer__cancel:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
 }
 
-.mk-core-transfer__load {
+.core-transfer__load {
     min-height: 32px;
     padding: 0 14px;
-    border: 1px solid var(--mk-core-primary, #3c8b3c);
+    border: 1px solid var(--core-primary, #3c8b3c);
     border-radius: 4px;
     font-size: 13px;
     font-weight: 600;
     color: #fff;
-    background: var(--mk-core-primary, #3c8b3c);
+    background: var(--core-primary, #3c8b3c);
     cursor: pointer;
 }
 
-.mk-core-transfer__load:hover {
-    background: var(--mk-core-primary-hover, #327532);
+.core-transfer__load:hover {
+    background: var(--core-primary-hover, #327532);
 }
 
-.mk-core-transfer__load:focus-visible {
+.core-transfer__load:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
 }
 
-.mk-core-transfer__item[aria-expanded="true"] {
-    background: var(--mk-core-surface);
+.core-transfer__item[aria-expanded="true"] {
+    background: var(--core-surface);
 }
 
-.mk-core-transfer__note {
+.core-transfer__note {
     margin: 8px;
     font-size: 12px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
 /* ---- the plugin's own fields: one look (WordPress's fields elsewhere stay as they are) ---- */
 
-.mk-core-set__module-form {
-    --mk-core-field-h: 36px;
-    --mk-core-field-border: #c9ccc2;
-    --mk-core-field-radius: 4px;
-    --mk-core-field-focus: rgba(148, 171, 76, .25);
+.core-set__module-form {
+    --core-field-h: 36px;
+    --core-field-border: #c9ccc2;
+    --core-field-radius: 4px;
+    --core-field-focus: rgba(148, 171, 76, .25);
 }
 
-.mk-core-set__module-form .mk-core-set__input:not([disabled]),
-.mk-core-set__module-form .wp-picker-input-wrap input[type="text"] {
-    min-height: var(--mk-core-field-h);
+.core-set__module-form .core-set__input:not([disabled]),
+.core-set__module-form .wp-picker-input-wrap input[type="text"] {
+    min-height: var(--core-field-h);
     padding: 0 12px;
-    border: 1px solid var(--mk-core-field-border);
-    border-radius: var(--mk-core-field-radius);
+    border: 1px solid var(--core-field-border);
+    border-radius: var(--core-field-radius);
     font-size: 13px;
     background: #fff;
     box-shadow: none;
     transition: border-color .15s, box-shadow .15s;
 }
 
-.mk-core-set__module-form .mk-core-set__input[disabled] {
-    min-height: var(--mk-core-field-h);
-    border-radius: var(--mk-core-field-radius);
+.core-set__module-form .core-set__input[disabled] {
+    min-height: var(--core-field-h);
+    border-radius: var(--core-field-radius);
 }
 
-.mk-core-set__module-form .mk-core-set__input:focus,
-.mk-core-set__module-form .wp-picker-input-wrap input[type="text"]:focus {
-    border-color: var(--mk-core-accent-dark);
-    box-shadow: 0 0 0 3px var(--mk-core-field-focus);
+.core-set__module-form .core-set__input:focus,
+.core-set__module-form .wp-picker-input-wrap input[type="text"]:focus {
+    border-color: var(--core-accent-dark);
+    box-shadow: 0 0 0 3px var(--core-field-focus);
     outline: none;
 }
 
-.mk-core-set__module-form .mk-core-set__prefix {
-    border-color: var(--mk-core-field-border);
-    border-radius: var(--mk-core-field-radius) 0 0 var(--mk-core-field-radius);
+.core-set__module-form .core-set__prefix {
+    border-color: var(--core-field-border);
+    border-radius: var(--core-field-radius) 0 0 var(--core-field-radius);
 }
 
-.mk-core-set__module-form .mk-core-set__control--prefix .mk-core-set__input {
-    border-radius: 0 var(--mk-core-field-radius) var(--mk-core-field-radius) 0;
+.core-set__module-form .core-set__control--prefix .core-set__input {
+    border-radius: 0 var(--core-field-radius) var(--core-field-radius) 0;
 }
 
 /* „Wybierz”, the colour button, „Wyczyść” – the same height, border and corners as the fields */
-.mk-core-set__module-form .mk-core-media,
-.mk-core-set__module-form .wp-picker-container .button {
-    min-height: var(--mk-core-field-h);
-    border-color: var(--mk-core-field-border);
-    border-radius: var(--mk-core-field-radius);
-    color: var(--mk-core-ink);
+.core-set__module-form .core-media,
+.core-set__module-form .wp-picker-container .button {
+    min-height: var(--core-field-h);
+    border-color: var(--core-field-border);
+    border-radius: var(--core-field-radius);
+    color: var(--core-ink);
     background: #fff;
     box-shadow: none;
 }
 
-.mk-core-set__module-form .mk-core-media:hover,
-.mk-core-set__module-form .mk-core-media:focus,
-.mk-core-set__module-form .wp-picker-container .button:hover,
-.mk-core-set__module-form .wp-picker-container .button:focus {
-    border-color: var(--mk-core-accent-dark);
-    color: var(--mk-core-ink);
-    background: var(--mk-core-surface);
-    box-shadow: 0 0 0 3px var(--mk-core-field-focus);
+.core-set__module-form .core-media:hover,
+.core-set__module-form .core-media:focus,
+.core-set__module-form .wp-picker-container .button:hover,
+.core-set__module-form .wp-picker-container .button:focus {
+    border-color: var(--core-accent-dark);
+    color: var(--core-ink);
+    background: var(--core-surface);
+    box-shadow: 0 0 0 3px var(--core-field-focus);
 }
 
-.mk-core-set__module-form .wp-color-result {
+.core-set__module-form .wp-color-result {
     display: inline-flex;
     align-items: stretch;
-    height: var(--mk-core-field-h);
+    height: var(--core-field-h);
     padding: 0 0 0 36px;
     overflow: hidden;
 }
 
-.mk-core-set__module-form .wp-color-result-text {
+.core-set__module-form .wp-color-result-text {
     display: flex;
     align-items: center;
     height: auto;
     padding: 0 12px;
-    border-left: 1px solid var(--mk-core-field-border);
+    border-left: 1px solid var(--core-field-border);
     border-radius: 0;
     font-size: 12px;
     line-height: 1;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: #fff;
 }
 
-.mk-core-set__module-form .wp-picker-input-wrap {
+.core-set__module-form .wp-picker-input-wrap {
     vertical-align: top;
 }
 
-.mk-core-set__module-form .wp-picker-input-wrap input[type="text"] {
+.core-set__module-form .wp-picker-input-wrap input[type="text"] {
     width: 96px;
     font-family: Consolas, Monaco, monospace;
 }
 
 /* a label opens its field */
-.mk-core-set__label[for],
-.mk-core-set__toggle {
+.core-set__label[for],
+.core-set__toggle {
     cursor: pointer;
 }
 
-.mk-core-set__row.is-off .mk-core-set__label,
-.mk-core-set__row.is-off .mk-core-set__toggle {
+.core-set__row.is-off .core-set__label,
+.core-set__row.is-off .core-set__toggle {
     cursor: not-allowed;
 }
 
 /* ---- the plugin's buttons: Zapisz green (the accent darkened for white text), the others white like the fields ---- */
 
-.mk-core-set {
+.core-set {
     /* the switch's green – Zapisz and a ticked checkbox the same */
-    --mk-core-primary: #3c8b3c;
-    --mk-core-primary-hover: #327532;
+    --core-primary: #3c8b3c;
+    --core-primary-hover: #327532;
 }
 
-.mk-core-set .mk-core-set__actions .button,
-.mk-core-set .mk-core-set__addons-submit .button,
-.mk-core-set .mk-core-set__addon .mk-core-set__open {
+.core-set .core-set__actions .button,
+.core-set .core-set__addons-submit .button,
+.core-set .core-set__addon .core-set__open {
     display: inline-flex;
     align-items: center;
     min-height: 36px;
@@ -1411,48 +1411,48 @@ textarea.mk-core-set__input {
     font-size: 13px;
     font-weight: 600;
     line-height: 1;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: #fff;
     box-shadow: none;
     transition: background-color .15s, border-color .15s, box-shadow .15s;
 }
 
-.mk-core-set .mk-core-set__actions .button:hover,
-.mk-core-set .mk-core-set__addons-submit .button:hover,
-.mk-core-set .mk-core-set__addon .mk-core-set__open:hover {
-    border-color: var(--mk-core-accent-dark);
-    color: var(--mk-core-ink);
-    background: var(--mk-core-surface);
+.core-set .core-set__actions .button:hover,
+.core-set .core-set__addons-submit .button:hover,
+.core-set .core-set__addon .core-set__open:hover {
+    border-color: var(--core-accent-dark);
+    color: var(--core-ink);
+    background: var(--core-surface);
 }
 
-.mk-core-set .mk-core-set__actions .button:focus-visible,
-.mk-core-set .mk-core-set__addons-submit .button:focus-visible,
-.mk-core-set .mk-core-set__addon .mk-core-set__open:focus-visible {
+.core-set .core-set__actions .button:focus-visible,
+.core-set .core-set__addons-submit .button:focus-visible,
+.core-set .core-set__addon .core-set__open:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
 }
 
-.mk-core-set .mk-core-set__actions .button-primary,
-.mk-core-set .mk-core-set__addons-submit .button-primary {
-    border-color: var(--mk-core-primary);
+.core-set .core-set__actions .button-primary,
+.core-set .core-set__addons-submit .button-primary {
+    border-color: var(--core-primary);
     color: #fff;
-    background: var(--mk-core-primary);
+    background: var(--core-primary);
 }
 
-.mk-core-set .mk-core-set__actions .button-primary:hover,
-.mk-core-set .mk-core-set__addons-submit .button-primary:hover {
-    border-color: var(--mk-core-primary-hover);
+.core-set .core-set__actions .button-primary:hover,
+.core-set .core-set__addons-submit .button-primary:hover {
+    border-color: var(--core-primary-hover);
     color: #fff;
-    background: var(--mk-core-primary-hover);
+    background: var(--core-primary-hover);
 }
 
-.mk-core-set .mk-core-set__actions .button[disabled] {
+.core-set .core-set__actions .button[disabled] {
     opacity: .6;
     cursor: progress;
 }
 
 /* right under the last card – the same 14px as between the cards (WordPress gives p.submit its own padding) */
-.mk-core-set .mk-core-set__actions {
+.core-set .core-set__actions {
     gap: 10px;
     margin: 0;
     padding: 0;
@@ -1460,12 +1460,12 @@ textarea.mk-core-set__input {
 
 /* ---- a module's field row: the label centred on the field, the hint to the right of the field (lighter) ---- */
 
-.mk-core-set .mk-core-set__row--form .mk-core-set__name {
+.core-set .core-set__row--form .core-set__name {
     min-height: 36px;
     padding-top: 0;
 }
 
-.mk-core-set .mk-core-set__row--form .mk-core-set__field {
+.core-set .core-set__row--form .core-set__field {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1473,18 +1473,18 @@ textarea.mk-core-set__input {
 }
 
 /* a wide field takes the room, a number or a colour only what it needs */
-.mk-core-set .mk-core-set__row--form .mk-core-set__control {
+.core-set .core-set__row--form .core-set__control {
     flex: 1 1 320px;
     min-width: 0;
 }
 
-.mk-core-set .mk-core-set__row--form .mk-core-set__control:has(input[type="number"]),
-.mk-core-set .mk-core-set__row--form .mk-core-set__field > .wp-picker-container,
-.mk-core-set .mk-core-set__row--form .mk-core-set__toggle {
+.core-set .core-set__row--form .core-set__control:has(input[type="number"]),
+.core-set .core-set__row--form .core-set__field > .wp-picker-container,
+.core-set .core-set__row--form .core-set__toggle {
     flex: none;
 }
 
-.mk-core-set .mk-core-set__row--form .mk-core-set__field > .mk-core-set__hint {
+.core-set .core-set__row--form .core-set__field > .core-set__hint {
     flex: 0 1 auto;
     max-width: 520px;
     margin: 0;
@@ -1492,25 +1492,25 @@ textarea.mk-core-set__input {
 
 /* the logo's preview under the field and its hint */
 /* above its field (a line of its own) – as wide as it will be on the login page */
-.mk-core-set .mk-core-set__row--form .mk-core-set__preview-box {
+.core-set .core-set__row--form .core-set__preview-box {
     flex: 0 0 100%;
 }
 
-.mk-core-set .mk-core-set__row--form .mk-core-set__preview {
+.core-set .core-set__row--form .core-set__preview {
     margin: 0 0 8px;
 }
 
-.mk-core-set .mk-core-set__row--form .mk-core-set__preview[hidden] {
+.core-set .core-set__row--form .core-set__preview[hidden] {
     display: none;
 }
 
-.mk-core-set__module-form .mk-core-set__hint {
+.core-set__module-form .core-set__hint {
     color: #8c8f94;
 }
 
 /* ---- Raport: the sending, then the report in cards (two columns when there's room), the raw JSON ---- */
 
-.mk-core-report__grid {
+.core-report__grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
     gap: 14px;
@@ -1518,22 +1518,22 @@ textarea.mk-core-set__input {
     margin-bottom: 14px;
 }
 
-.mk-core-report__grid .mk-core-set__card {
+.core-report__grid .core-set__card {
     margin: 0;
 }
 
-.mk-core-set__card .mk-core-set__head h3 .dashicons {
+.core-set__card .core-set__head h3 .dashicons {
     width: 18px;
     height: 18px;
     font-size: 18px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-report__rows {
+.core-report__rows {
     margin-top: 8px;
 }
 
-.mk-core-report__row {
+.core-report__row {
     display: grid;
     grid-template-columns: minmax(140px, 200px) 1fr;
     align-items: center;
@@ -1542,37 +1542,37 @@ textarea.mk-core-set__input {
     font-size: 13px;
 }
 
-.mk-core-report__row + .mk-core-report__row {
-    border-top: 1px dashed var(--mk-core-border);
+.core-report__row + .core-report__row {
+    border-top: 1px dashed var(--core-border);
 }
 
-.mk-core-report__key {
+.core-report__key {
     font-weight: 600;
 }
 
-.mk-core-report__value {
+.core-report__value {
     min-width: 0;
     overflow-wrap: anywhere;
 }
 
-.mk-core-report__num {
+.core-report__num {
     text-align: right;
     white-space: nowrap;
     font-family: Consolas, Monaco, monospace;
     font-size: 12px;
 }
 
-.mk-core-report__send .mk-core-report__actions {
+.core-report__send .core-report__actions {
     margin-top: 12px;
     align-items: center;
 }
 
-.mk-core-report__form {
+.core-report__form {
     padding: 10px 0;
-    border-bottom: 1px dashed var(--mk-core-border);
+    border-bottom: 1px dashed var(--core-border);
 }
 
-.mk-core-report__form-head {
+.core-report__form-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1581,7 +1581,7 @@ textarea.mk-core-set__input {
     margin-bottom: 2px;
 }
 
-.mk-core-report__errors {
+.core-report__errors {
     margin: 6px 0 0 16px;
     padding: 0;
     list-style: disc;
@@ -1589,12 +1589,12 @@ textarea.mk-core-set__input {
     color: #b32d2e;
 }
 
-.mk-core-report__raw summary {
+.core-report__raw summary {
     font-weight: 600;
     cursor: pointer;
 }
 
-.mk-core-report__raw pre {
+.core-report__raw pre {
     max-height: 480px;
     margin: 12px 0 0;
     padding: 12px;
@@ -1602,11 +1602,11 @@ textarea.mk-core-set__input {
     border-radius: 4px;
     font-size: 12px;
     line-height: 1.5;
-    background: var(--mk-core-surface);
+    background: var(--core-surface);
 }
 
 @media screen and (max-width: 782px) {
-    .mk-core-report__row {
+    .core-report__row {
         grid-template-columns: 1fr;
     }
 }
@@ -1614,9 +1614,9 @@ textarea.mk-core-set__input {
 /* ---- Zapisz: the active tab's look turned round – green, white text; Przywróć domyślne: quiet, no box;
         Przenieś: the active tab's look, the icon green on hover ---- */
 
-.mk-core-set .mk-core-set__actions .mk-core-set__save,
-.mk-core-set .mk-core-set__actions .mk-core-set__reset,
-.mk-core-transfer .mk-core-transfer__toggle {
+.core-set .core-set__actions .core-set__save,
+.core-set .core-set__actions .core-set__reset,
+.core-transfer .core-transfer__toggle {
     /* the tabs' measures: 7px / 14px inside, 7px between the icon and the text, an 18px icon */
     display: inline-flex;
     align-items: center;
@@ -1631,40 +1631,40 @@ textarea.mk-core-set__input {
     transition: color .15s, background-color .15s, box-shadow .15s;
 }
 
-.mk-core-set .mk-core-set__actions .mk-core-set__save {
+.core-set .core-set__actions .core-set__save {
     color: #fff;
-    background: var(--mk-core-primary);
+    background: var(--core-primary);
     box-shadow: 0 1px 3px rgba(0, 0, 0, .14), 0 0 0 1px rgba(0, 0, 0, .04);
 }
 
-.mk-core-set .mk-core-set__actions .mk-core-set__save:hover,
-.mk-core-set .mk-core-set__actions .mk-core-set__save:focus {
+.core-set .core-set__actions .core-set__save:hover,
+.core-set .core-set__actions .core-set__save:focus {
     color: #fff;
-    background: var(--mk-core-primary-hover);
+    background: var(--core-primary-hover);
 }
 
-.mk-core-set .mk-core-set__actions .mk-core-set__reset {
-    color: var(--mk-core-muted);
+.core-set .core-set__actions .core-set__reset {
+    color: var(--core-muted);
     background: transparent;
     box-shadow: none;
 }
 
-.mk-core-set .mk-core-set__actions .mk-core-set__reset:hover,
-.mk-core-set .mk-core-set__actions .mk-core-set__reset:focus {
-    color: var(--mk-core-ink);
+.core-set .core-set__actions .core-set__reset:hover,
+.core-set .core-set__actions .core-set__reset:focus {
+    color: var(--core-ink);
     background: rgba(255, 255, 255, .7);
 }
 
-.mk-core-set .mk-core-set__actions .mk-core-set__save:focus-visible,
-.mk-core-set .mk-core-set__actions .mk-core-set__reset:focus-visible {
+.core-set .core-set__actions .core-set__save:focus-visible,
+.core-set .core-set__actions .core-set__reset:focus-visible {
     outline: 2px solid #2271b1;
     outline-offset: 1px;
 }
 
 /* WordPress gives an icon in .button its own margin and line – centred on the text instead; 18px like the tabs' */
-.mk-core-set .mk-core-set__actions .mk-core-set__save .dashicons,
-.mk-core-set .mk-core-set__actions .mk-core-set__reset .dashicons,
-.mk-core-transfer .mk-core-transfer__toggle .dashicons {
+.core-set .core-set__actions .core-set__save .dashicons,
+.core-set .core-set__actions .core-set__reset .dashicons,
+.core-transfer .core-transfer__toggle .dashicons {
     width: 18px;
     height: 18px;
     margin: 0;
@@ -1673,101 +1673,101 @@ textarea.mk-core-set__input {
     vertical-align: middle;
 }
 
-.mk-core-transfer .mk-core-transfer__toggle {
+.core-transfer .core-transfer__toggle {
     height: auto;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: #fff;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 0 0 1px rgba(0, 0, 0, .03);
 }
 
-.mk-core-transfer .mk-core-transfer__toggle .dashicons {
+.core-transfer .core-transfer__toggle .dashicons {
     transition: color .15s, transform .15s;
 }
 
-.mk-core-transfer .mk-core-transfer__toggle:hover .dashicons,
-.mk-core-transfer[open] .mk-core-transfer__toggle .dashicons {
-    color: var(--mk-core-accent-dark);
+.core-transfer .core-transfer__toggle:hover .dashicons,
+.core-transfer[open] .core-transfer__toggle .dashicons {
+    color: var(--core-accent-dark);
 }
 
 /* ---- a row that needs a switch: its child – no line between them, the label indented, a thin green line down from
         the switch through all its children (grey while the switch is off). The colour is solid, so where two rows'
         lines meet nothing gets darker; only the first child reaches up to the switch ---- */
 
-.mk-core-set .mk-core-set__row.mk-core-set__row--child {
-    --mk-core-branch: #d3dcb4;
+.core-set .core-set__row.core-set__row--child {
+    --core-branch: #d3dcb4;
 
     position: relative;
     border-top: 0;
 }
 
-.mk-core-set__row--child::before {
+.core-set__row--child::before {
     content: "";
     position: absolute;
     top: 0;
     bottom: 0;
     left: 8px;
-    border-left: 1px solid var(--mk-core-branch);
+    border-left: 1px solid var(--core-branch);
 }
 
-.mk-core-set__row:not(.mk-core-set__row--child) + .mk-core-set__row--child::before {
+.core-set__row:not(.core-set__row--child) + .core-set__row--child::before {
     top: -6px;
 }
 
 /* the last child: the line stops at its label */
-.mk-core-set__row--child:not(:has(+ .mk-core-set__row--child))::before {
+.core-set__row--child:not(:has(+ .core-set__row--child))::before {
     bottom: calc(100% - 28px);
 }
 
-.mk-core-set__row--child::after {
+.core-set__row--child::after {
     content: "";
     position: absolute;
     top: 28px;
     left: 8px;
     width: 9px;
-    border-top: 1px solid var(--mk-core-branch);
+    border-top: 1px solid var(--core-branch);
 }
 
-.mk-core-set .mk-core-set__row--child .mk-core-set__name {
+.core-set .core-set__row--child .core-set__name {
     padding-left: 24px;
 }
 
-.mk-core-set__row--child .mk-core-set__label {
+.core-set__row--child .core-set__label {
     font-weight: 500;
 }
 
-.mk-core-set .mk-core-set__row.mk-core-set__row--child.is-off {
-    --mk-core-branch: #e3e5dc;
+.core-set .core-set__row.core-set__row--child.is-off {
+    --core-branch: #e3e5dc;
 }
 
 /* ---- roles: chips like the fields (36px, the same border and focus); a checkbox of our own – a green square with a
         crisp white tick (an SVG, centred); a ticked chip only gets the green border, its background stays white ---- */
 
-.mk-core-set .mk-core-set__chip {
+.core-set .core-set__chip {
     gap: 8px;
     min-height: 36px;
     padding: 0 12px 0 10px;
-    border-color: var(--mk-core-field-border, #c9ccc2);
-    color: var(--mk-core-ink);
+    border-color: var(--core-field-border, #c9ccc2);
+    color: var(--core-ink);
     background: #fff;
 }
 
-.mk-core-set .mk-core-set__chip:has(input:checked) {
-    border-color: var(--mk-core-primary);
+.core-set .core-set__chip:has(input:checked) {
+    border-color: var(--core-primary);
     background: #fff;
 }
 
-.mk-core-set .mk-core-set__chip:has(input:focus-visible) {
-    border-color: var(--mk-core-accent-dark);
+.core-set .core-set__chip:has(input:focus-visible) {
+    border-color: var(--core-accent-dark);
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .25);
 }
 
-.mk-core-set .mk-core-set__chip input[type="checkbox"] {
+.core-set .core-set__chip input[type="checkbox"] {
     flex: none;
     width: 16px;
     height: 16px;
     min-width: 0;
     margin: 0;
-    border: 1px solid var(--mk-core-field-border, #c9ccc2);
+    border: 1px solid var(--core-field-border, #c9ccc2);
     border-radius: 3px;
     background: #fff no-repeat center / 12px 12px;
     box-shadow: none;
@@ -1777,17 +1777,17 @@ textarea.mk-core-set__input {
 }
 
 /* no WordPress tick on top of ours */
-.mk-core-set .mk-core-set__chip input[type="checkbox"]::before {
+.core-set .core-set__chip input[type="checkbox"]::before {
     content: none;
 }
 
-.mk-core-set .mk-core-set__chip input[type="checkbox"]:checked {
-    border-color: var(--mk-core-primary);
-    background-color: var(--mk-core-primary);
+.core-set .core-set__chip input[type="checkbox"]:checked {
+    border-color: var(--core-primary);
+    background-color: var(--core-primary);
     background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27M2.5 6.2 5 8.6 9.6 3.6%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");
 }
 
-.mk-core-set .mk-core-set__chip input[type="checkbox"]:focus {
+.core-set .core-set__chip input[type="checkbox"]:focus {
     outline: none;
     box-shadow: none;
 }
@@ -1795,11 +1795,11 @@ textarea.mk-core-set__input {
 /* ---- unsaved changes (assets/js/settings.js): the row tinted amber with a dot by its label, a dot on the tab,
         Zapisz greyed until something changes, the count by it with the list on hover ---- */
 
-.mk-core-set {
-    --mk-core-dirty: #dba617;
+.core-set {
+    --core-dirty: #dba617;
 }
 
-.mk-core-set .mk-core-set__row.is-dirty {
+.core-set .core-set__row.is-dirty {
     margin: 0 -10px;
     padding-right: 10px;
     padding-left: 10px;
@@ -1808,12 +1808,12 @@ textarea.mk-core-set__input {
 }
 
 /* the branch of a child row stays where it was */
-.mk-core-set__row--child.is-dirty::before,
-.mk-core-set__row--child.is-dirty::after {
+.core-set__row--child.is-dirty::before,
+.core-set__row--child.is-dirty::after {
     margin-left: 10px;
 }
 
-.mk-core-set__row.is-dirty .mk-core-set__label::after {
+.core-set__row.is-dirty .core-set__label::after {
     content: "";
     display: inline-block;
     width: 6px;
@@ -1821,32 +1821,32 @@ textarea.mk-core-set__input {
     margin: 0 0 1px 7px;
     border-radius: 50%;
     vertical-align: middle;
-    background: var(--mk-core-dirty);
+    background: var(--core-dirty);
 }
 
-.mk-core-set .mk-core-set__tabs .nav-tab.is-dirty::after {
+.core-set .core-set__tabs .nav-tab.is-dirty::after {
     content: "";
     width: 7px;
     height: 7px;
     margin-left: 1px;
     border-radius: 50%;
-    background: var(--mk-core-dirty);
+    background: var(--core-dirty);
 }
 
 /* nothing to save */
-.mk-core-set .mk-core-set__actions .mk-core-set__save:disabled {
+.core-set .core-set__actions .core-set__save:disabled {
     color: #fff;
-    background: var(--mk-core-primary);
+    background: var(--core-primary);
     box-shadow: none;
     opacity: .4;
     cursor: not-allowed;
 }
 
-.mk-core-set__module-form.is-saving .mk-core-set__save:disabled {
+.core-set__module-form.is-saving .core-set__save:disabled {
     cursor: progress;
 }
 
-.mk-core-set__pending {
+.core-set__pending {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -1858,24 +1858,24 @@ textarea.mk-core-set__input {
     cursor: help;
 }
 
-.mk-core-set__pending[hidden] {
+.core-set__pending[hidden] {
     display: none;
 }
 
-.mk-core-set__pending:focus-visible {
+.core-set__pending:focus-visible {
     outline: 2px solid #2271b1;
     outline-offset: 3px;
     border-radius: 2px;
 }
 
-.mk-core-set__pending-dot {
+.core-set__pending-dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--mk-core-dirty);
+    background: var(--core-dirty);
 }
 
-.mk-core-set__pending-tip {
+.core-set__pending-tip {
     position: absolute;
     z-index: 110;
     bottom: calc(100% + 10px);
@@ -1896,14 +1896,14 @@ textarea.mk-core-set__input {
     pointer-events: none;
 }
 
-.mk-core-set__pending:hover .mk-core-set__pending-tip,
-.mk-core-set__pending:focus-visible .mk-core-set__pending-tip {
+.core-set__pending:hover .core-set__pending-tip,
+.core-set__pending:focus-visible .core-set__pending-tip {
     opacity: 1;
     visibility: visible;
     transform: none;
 }
 
-.mk-core-set__pending-head {
+.core-set__pending-head {
     display: block;
     margin-bottom: 6px;
     font-size: 11px;
@@ -1913,7 +1913,7 @@ textarea.mk-core-set__input {
     color: #a7aaad;
 }
 
-.mk-core-set__pending-list {
+.core-set__pending-list {
     display: block;
     margin: 0;
     padding: 0;
@@ -1921,24 +1921,24 @@ textarea.mk-core-set__input {
     line-height: 1.5;
 }
 
-.mk-core-set__pending-item {
+.core-set__pending-item {
     display: block;
     margin: 3px 0;
 }
 
-.mk-core-set__pending-list strong {
+.core-set__pending-list strong {
     font-weight: 600;
     color: #fff;
 }
 
-.mk-core-set__was {
+.core-set__was {
     color: #a7aaad;
     text-decoration: line-through;
 }
 
-/* ---- the plugin's own question (window.mkCoreConfirm in assets/js/notice.js) instead of the browser's ---- */
+/* ---- the plugin's own question (window.coreConfirm in assets/js/notice.js) instead of the browser's ---- */
 
-.mk-core-dialog {
+.core-dialog {
     position: fixed;
     z-index: 160000;
     inset: 0;
@@ -1950,15 +1950,15 @@ textarea.mk-core-set__input {
     transition: background-color .15s;
 }
 
-.mk-core-dialog[hidden] {
+.core-dialog[hidden] {
     display: none;
 }
 
-.mk-core-dialog.is-open {
+.core-dialog.is-open {
     background: rgba(29, 35, 39, .35);
 }
 
-.mk-core-dialog__box {
+.core-dialog__box {
     width: 100%;
     max-width: 420px;
     padding: 20px 20px 16px;
@@ -1971,26 +1971,26 @@ textarea.mk-core-set__input {
     transition: opacity .15s, transform .15s;
 }
 
-.mk-core-dialog.is-open .mk-core-dialog__box {
+.core-dialog.is-open .core-dialog__box {
     opacity: 1;
     transform: none;
 }
 
-.mk-core-dialog__text {
+.core-dialog__text {
     margin: 0 0 18px;
     font-size: 14px;
     line-height: 1.5;
     color: #1d2327;
 }
 
-.mk-core-dialog__actions {
+.core-dialog__actions {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
 }
 
-.mk-core-dialog__ok,
-.mk-core-dialog__cancel {
+.core-dialog__ok,
+.core-dialog__cancel {
     padding: 7px 14px;
     border: 0;
     border-radius: 4px;
@@ -1999,64 +1999,64 @@ textarea.mk-core-set__input {
     transition: background-color .15s, color .15s;
 }
 
-.mk-core-dialog__ok {
+.core-dialog__ok {
     color: #fff;
     background: #3c8b3c;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .14), 0 0 0 1px rgba(0, 0, 0, .04);
 }
 
-.mk-core-dialog__ok:hover {
+.core-dialog__ok:hover {
     background: #327532;
 }
 
-.mk-core-dialog__ok--danger {
+.core-dialog__ok--danger {
     background: #d63638;
 }
 
-.mk-core-dialog__ok--danger:hover {
+.core-dialog__ok--danger:hover {
     background: #b32d2e;
 }
 
-.mk-core-dialog__cancel {
+.core-dialog__cancel {
     color: #646970;
     background: transparent;
 }
 
-.mk-core-dialog__cancel:hover {
+.core-dialog__cancel:hover {
     color: #1d2327;
     background: #f0f0f1;
 }
 
-.mk-core-dialog__ok:focus-visible,
-.mk-core-dialog__cancel:focus-visible {
+.core-dialog__ok:focus-visible,
+.core-dialog__cancel:focus-visible {
     outline: 2px solid #2271b1;
     outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .mk-core-dialog,
-    .mk-core-dialog__box {
+    .core-dialog,
+    .core-dialog__box {
         transition: none;
     }
 }
 
 /* ---- the copy icon at the end of a field with a prefix (the login address) ---- */
 
-.mk-core-set__control:has(.mk-core-set__copy) {
+.core-set__control:has(.core-set__copy) {
     position: relative;
 }
 
-.mk-core-set__control:has(.mk-core-set__copy) .mk-core-set__input {
+.core-set__control:has(.core-set__copy) .core-set__input {
     padding-right: 44px;
 }
 
 /* with „open in a new tab” too: two icons */
-.mk-core-set__control:has(.mk-core-set__visit) .mk-core-set__input {
+.core-set__control:has(.core-set__visit) .core-set__input {
     padding-right: 76px;
 }
 
-.mk-core-set__copy,
-.mk-core-set__visit {
+.core-set__copy,
+.core-set__visit {
     position: absolute;
     top: 50%;
     right: 4px;
@@ -2068,7 +2068,7 @@ textarea.mk-core-set__input {
     padding: 0;
     border: 0;
     border-radius: 4px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     background: transparent;
     transform: translateY(-50%);
     cursor: pointer;
@@ -2076,61 +2076,61 @@ textarea.mk-core-set__input {
 }
 
 /* „open in a new tab” – left of the copy icon */
-.mk-core-set .mk-core-set__visit {
+.core-set .core-set__visit {
     right: 36px;
     text-decoration: none;
     box-shadow: none;
 }
 
-.mk-core-set__visit.is-disabled {
+.core-set__visit.is-disabled {
     opacity: .35;
     cursor: default;
     pointer-events: none;
 }
 
-.mk-core-set__copy:hover,
-.mk-core-set__copy:focus-visible,
-.mk-core-set__visit:hover,
-.mk-core-set__visit:focus-visible {
-    color: var(--mk-core-primary);
-    background: var(--mk-core-surface);
+.core-set__copy:hover,
+.core-set__copy:focus-visible,
+.core-set__visit:hover,
+.core-set__visit:focus-visible {
+    color: var(--core-primary);
+    background: var(--core-surface);
     outline: none;
 }
 
-.mk-core-set__copy:disabled {
+.core-set__copy:disabled {
     opacity: .35;
     cursor: default;
     background: transparent;
 }
 
-.mk-core-set__copy .dashicons,
-.mk-core-set__visit .dashicons {
+.core-set__copy .dashicons,
+.core-set__visit .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
 }
 
 /* a role on hover – the green border, the light background (also a ticked one) */
-.mk-core-set .mk-core-set__chip:hover,
-.mk-core-set .mk-core-set__chip:has(input:checked):hover {
-    border-color: var(--mk-core-primary);
+.core-set .core-set__chip:hover,
+.core-set .core-set__chip:has(input:checked):hover {
+    border-color: var(--core-primary);
     background: #f6f7f2;
 }
 
-.mk-core-set__row.is-off .mk-core-set__chip:hover {
-    border-color: var(--mk-core-field-border, #c9ccc2);
+.core-set__row.is-off .core-set__chip:hover {
+    border-color: var(--core-field-border, #c9ccc2);
     background: #fff;
 }
 
 /* ---- „Wybierz” with its icon; a colour's hex with a copy icon ---- */
 
-.mk-core-set__module-form .mk-core-media {
+.core-set__module-form .core-media {
     display: inline-flex;
     align-items: center;
     gap: 7px;
 }
 
-.mk-core-set__module-form .mk-core-media .dashicons {
+.core-set__module-form .core-media .dashicons {
     width: 18px;
     height: 18px;
     margin: 0;
@@ -2138,23 +2138,23 @@ textarea.mk-core-set__input {
     line-height: 1;
 }
 
-.mk-core-set__hex {
+.core-set__hex {
     display: inline-flex;
     align-items: center;
     gap: 2px;
 }
 
-.mk-core-set .mk-core-set__hex-value {
+.core-set .core-set__hex-value {
     min-width: 62px;
     padding: 2px 6px;
     font-family: Consolas, Monaco, monospace;
     font-size: 12px;
-    color: var(--mk-core-ink);
-    background: var(--mk-core-surface);
+    color: var(--core-ink);
+    background: var(--core-surface);
 }
 
-.mk-core-set__hex-copy,
-.mk-core-set__hex-clear {
+.core-set__hex-copy,
+.core-set__hex-clear {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2163,30 +2163,30 @@ textarea.mk-core-set__input {
     padding: 0;
     border: 0;
     border-radius: 4px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     background: transparent;
     cursor: pointer;
     transition: color .15s, background-color .15s;
 }
 
-.mk-core-set__hex-copy:hover,
-.mk-core-set__hex-copy:focus-visible,
-.mk-core-set__hex-clear:hover,
-.mk-core-set__hex-clear:focus-visible {
-    color: var(--mk-core-primary);
-    background: var(--mk-core-surface);
+.core-set__hex-copy:hover,
+.core-set__hex-copy:focus-visible,
+.core-set__hex-clear:hover,
+.core-set__hex-clear:focus-visible {
+    color: var(--core-primary);
+    background: var(--core-surface);
     outline: none;
 }
 
-.mk-core-set__hex-copy:disabled,
-.mk-core-set__hex-clear:disabled {
+.core-set__hex-copy:disabled,
+.core-set__hex-clear:disabled {
     opacity: .35;
     cursor: default;
     background: transparent;
 }
 
-.mk-core-set__hex-copy .dashicons,
-.mk-core-set__hex-clear .dashicons {
+.core-set__hex-copy .dashicons,
+.core-set__hex-clear .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
@@ -2195,7 +2195,7 @@ textarea.mk-core-set__input {
 /* ---- the open picker: the hex field and Wyczyść on top of the dropdown, the colours under them – one card that floats
         over the page, so nothing in the row moves (the hex and its copy icon stay where they are) ---- */
 
-.mk-core-set__module-form .wp-picker-container .wp-picker-input-wrap:not(.hidden) {
+.core-set__module-form .wp-picker-container .wp-picker-input-wrap:not(.hidden) {
     position: absolute;
     z-index: 101;
     top: calc(100% + 6px);
@@ -2206,30 +2206,30 @@ textarea.mk-core-set__input {
     box-sizing: border-box;
     width: 257px;
     padding: 8px;
-    border: 1px solid var(--mk-core-border);
+    border: 1px solid var(--core-border);
     border-bottom: 0;
     border-radius: 8px 8px 0 0;
     background: #fff;
     box-shadow: 0 -4px 16px rgba(0, 0, 0, .06);
 }
 
-.mk-core-set__module-form .wp-picker-container .wp-picker-input-wrap input[type="text"] {
+.core-set__module-form .wp-picker-container .wp-picker-input-wrap input[type="text"] {
     flex: 1;
     width: auto;
     margin: 0;
 }
 
-.mk-core-set__module-form .wp-picker-container .wp-picker-input-wrap .button {
+.core-set__module-form .wp-picker-container .wp-picker-input-wrap .button {
     flex: none;
     margin: 0;
 }
 
 /* the colours right under the hex field: 6px below the button + the field's 49px */
-.mk-core-set__module-form .wp-picker-container .wp-picker-holder {
+.core-set__module-form .wp-picker-container .wp-picker-holder {
     top: calc(100% + 55px);
 }
 
-.mk-core-set__module-form .wp-picker-container .wp-picker-holder .iris-picker {
+.core-set__module-form .wp-picker-container .wp-picker-holder .iris-picker {
     margin-top: 0;
     border-top: 0;
     border-radius: 0 0 8px 8px;
@@ -2237,13 +2237,13 @@ textarea.mk-core-set__input {
 
 /* WordPress gives the colour button 6px below it – the hex and its copy icon are centred on the button itself */
 /* stronger than WordPress' .wp-picker-container .wp-color-result.button, loaded after this file */
-.mk-core-set .mk-core-set__module-form .wp-picker-container .wp-color-result.button {
+.core-set .core-set__module-form .wp-picker-container .wp-color-result.button {
     margin: 0;
 }
 
 /* ---- a CSS field: WordPress' code editor in the fields' look ---- */
 
-.mk-core-set__module-form .mk-core-set__code {
+.core-set__module-form .core-set__code {
     width: 100%;
     min-height: 160px;
     padding: 10px 12px;
@@ -2251,42 +2251,42 @@ textarea.mk-core-set__input {
     font-size: 12px;
 }
 
-.mk-core-set__module-form .CodeMirror {
+.core-set__module-form .CodeMirror {
     width: 100%;
     height: 180px;
-    border: 1px solid var(--mk-core-field-border, #c9ccc2);
+    border: 1px solid var(--core-field-border, #c9ccc2);
     border-radius: 4px;
     font-size: 12px;
 }
 
-.mk-core-set__module-form .CodeMirror-focused {
-    border-color: var(--mk-core-accent-dark);
+.core-set__module-form .CodeMirror-focused {
+    border-color: var(--core-accent-dark);
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .25);
 }
 
-.mk-core-set__module-form .CodeMirror-gutters {
-    border-right-color: var(--mk-core-border);
-    background: var(--mk-core-surface);
+.core-set__module-form .CodeMirror-gutters {
+    border-right-color: var(--core-border);
+    background: var(--core-surface);
 }
 
 /* the code editor takes the row – its hint under it */
-.mk-core-set .mk-core-set__row--form .mk-core-set__field:has(.mk-core-set__code) > .CodeMirror,
-.mk-core-set .mk-core-set__row--form .mk-core-set__field:has(.mk-core-set__code) > .mk-core-set__code {
+.core-set .core-set__row--form .core-set__field:has(.core-set__code) > .CodeMirror,
+.core-set .core-set__row--form .core-set__field:has(.core-set__code) > .core-set__code {
     flex: 1 1 100%;
 }
 
-.mk-core-set .mk-core-set__row--form .mk-core-set__field:has(.mk-core-set__code) > .mk-core-set__hint {
+.core-set .core-set__row--form .core-set__field:has(.core-set__code) > .core-set__hint {
     flex-basis: 100%;
     max-width: none;
 }
 
 /* the code editor's example while empty – grey, like the other fields' placeholders */
-.mk-core-set__module-form .CodeMirror .CodeMirror-placeholder {
+.core-set__module-form .CodeMirror .CodeMirror-placeholder {
     color: #a7aaad;
 }
 
 /* Przegląd → Moduły: a required module – a lock where the switch is; the state next to the name; the details folded */
-.mk-core-set__always {
+.core-set__always {
     display: flex;
     flex: none;
     align-items: center;
@@ -2296,51 +2296,51 @@ textarea.mk-core-set__input {
     color: #8c8f94;
 }
 
-.mk-core-set__addon {
+.core-set__addon {
     align-items: flex-start;
 }
 
-.mk-core-set__addon > .mk-core-set__switch,
-.mk-core-set__addon > .mk-core-set__always {
+.core-set__addon > .core-set__switch,
+.core-set__addon > .core-set__always {
     margin-top: 2px;
 }
 
-.mk-core-set__addon-body h3 {
+.core-set__addon-body h3 {
     flex-wrap: wrap;
 }
 
-.mk-core-set__addon-body h3 .mk-core-set__state {
+.core-set__addon-body h3 .core-set__state {
     margin-left: auto;
     font-weight: 400;
 }
 
-.mk-core-set__more {
+.core-set__more {
     margin-top: 8px;
 }
 
-.mk-core-set__more summary {
+.core-set__more summary {
     width: max-content;
     font-size: 12px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     cursor: pointer;
 }
 
-.mk-core-set__more summary:hover {
-    color: var(--mk-core-ink);
+.core-set__more summary:hover {
+    color: var(--core-ink);
 }
 
-.mk-core-set__more[open] summary {
+.core-set__more[open] summary {
     margin-bottom: 6px;
 }
 
 /* a module switched off has no way to its tab – stronger than the button's own display above */
-.mk-core-set .mk-core-set__addon .mk-core-set__open[hidden] {
+.core-set .core-set__addon .core-set__open[hidden] {
     display: none;
 }
 
 /* ---- a field row under the cursor: a faint background (the same shape as an unsaved row) ---- */
 
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--form {
+.core-set .core-set__module-form .core-set__row--form {
     margin: 0 -10px;
     padding-right: 10px;
     padding-left: 10px;
@@ -2348,59 +2348,59 @@ textarea.mk-core-set__input {
     transition: background-color .15s;
 }
 
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--form:hover {
+.core-set .core-set__module-form .core-set__row--form:hover {
     background: rgba(29, 35, 39, .025);
 }
 
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--form.is-dirty:hover {
+.core-set .core-set__module-form .core-set__row--form.is-dirty:hover {
     background: rgba(219, 166, 23, .12);
 }
 
 /* the branch of a child row stays where it was */
-.mk-core-set__module-form .mk-core-set__row--child::before,
-.mk-core-set__module-form .mk-core-set__row--child::after {
+.core-set__module-form .core-set__row--child::before,
+.core-set__module-form .core-set__row--child::after {
     margin-left: 10px;
 }
 
 /* ---- fields side by side (`row`): one line – its label in the other rows' column, then a caption and a field per
-   column (--mk-columns), the hints beside their fields (under them when short of room) ---- */
+   column (--core-columns), the hints beside their fields (under them when short of room) ---- */
 
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--split {
-    grid-template-columns: minmax(180px, 260px) repeat(var(--mk-columns, 2), auto minmax(0, 1fr));
+.core-set .core-set__module-form .core-set__row--split {
+    grid-template-columns: minmax(180px, 260px) repeat(var(--core-columns, 2), auto minmax(0, 1fr));
     gap: 6px 14px;
 }
 
 /* the fields' own rows add nothing – their caption and field are the line's cells */
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--split > .mk-core-set__row {
+.core-set .core-set__module-form .core-set__row--split > .core-set__row {
     display: contents;
 }
 
 /* a column's caption: lighter than a label */
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--split > .mk-core-set__row > .mk-core-set__name .mk-core-set__label {
+.core-set .core-set__module-form .core-set__row--split > .core-set__row > .core-set__name .core-set__label {
     font-weight: 400;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--split > .mk-core-set__row + .mk-core-set__row > .mk-core-set__name {
+.core-set .core-set__module-form .core-set__row--split > .core-set__row + .core-set__row > .core-set__name {
     padding-left: 14px;
-    border-left: 1px dashed var(--mk-core-border);
+    border-left: 1px dashed var(--core-border);
 }
 
 /* an unsaved one: the caption's dot – and the line's background */
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--split:has(.is-dirty) {
+.core-set .core-set__module-form .core-set__row--split:has(.is-dirty) {
     background: rgba(219, 166, 23, .08);
 }
 
 @media (max-width: 1100px) {
-    .mk-core-set .mk-core-set__module-form .mk-core-set__row--split {
+    .core-set .core-set__module-form .core-set__row--split {
         grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
     }
 
-    .mk-core-set .mk-core-set__module-form .mk-core-set__row--split > .mk-core-set__name--row {
+    .core-set .core-set__module-form .core-set__row--split > .core-set__name--row {
         grid-column: 1 / -1;
     }
 
-    .mk-core-set .mk-core-set__module-form .mk-core-set__row--split > .mk-core-set__row + .mk-core-set__row > .mk-core-set__name {
+    .core-set .core-set__module-form .core-set__row--split > .core-set__row + .core-set__row > .core-set__name {
         padding-left: 0;
         border-left: 0;
     }
@@ -2408,22 +2408,22 @@ textarea.mk-core-set__input {
 
 /* ---- a parent row (`parent`): only a name – its fields hang under it as children ---- */
 
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--parent {
+.core-set .core-set__module-form .core-set__row--parent {
     padding-bottom: 4px;
 }
 
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--parent:hover {
+.core-set .core-set__module-form .core-set__row--parent:hover {
     background: none;
 }
 
 /* ---- a colour: „Usuń kolor” red on hover; no colour – a red ✕ in the swatch ---- */
 
-.mk-core-set__hex-clear:hover,
-.mk-core-set__hex-clear:focus-visible {
+.core-set__hex-clear:hover,
+.core-set__hex-clear:focus-visible {
     color: #d63638;
 }
 
-.mk-core-set .mk-core-set__module-form .wp-picker-container.is-empty .wp-color-result {
+.core-set .core-set__module-form .wp-picker-container.is-empty .wp-color-result {
     background-color: #fff;
     background-image:
         linear-gradient(45deg, transparent calc(50% - 1px), #d63638 calc(50% - 1px), #d63638 calc(50% + 1px), transparent calc(50% + 1px)),
@@ -2436,36 +2436,36 @@ textarea.mk-core-set__input {
 /* ---- the small icons by a field (copy, open, remove a colour): none while the field is empty; with a mouse – only
    on the row under it (or a focus inside it) ---- */
 
-.mk-core-set .mk-core-set__copy:disabled,
-.mk-core-set .mk-core-set__visit.is-disabled,
-.mk-core-set .mk-core-set__hex-copy:disabled,
-.mk-core-set .mk-core-set__hex-clear:disabled {
+.core-set .core-set__copy:disabled,
+.core-set .core-set__visit.is-disabled,
+.core-set .core-set__hex-copy:disabled,
+.core-set .core-set__hex-clear:disabled {
     visibility: hidden;
 }
 
 @media (hover: hover) {
-    .mk-core-set .mk-core-set__copy,
-    .mk-core-set .mk-core-set__visit,
-    .mk-core-set .mk-core-set__hex-copy,
-    .mk-core-set .mk-core-set__hex-clear {
+    .core-set .core-set__copy,
+    .core-set .core-set__visit,
+    .core-set .core-set__hex-copy,
+    .core-set .core-set__hex-clear {
         opacity: 0;
         transition: opacity .15s, color .15s, background-color .15s;
     }
 
-    .mk-core-set .mk-core-set__row:hover .mk-core-set__copy,
-    .mk-core-set .mk-core-set__row:hover .mk-core-set__visit,
-    .mk-core-set .mk-core-set__row:hover .mk-core-set__hex-copy,
-    .mk-core-set .mk-core-set__row:hover .mk-core-set__hex-clear,
-    .mk-core-set .mk-core-set__row:focus-within .mk-core-set__copy,
-    .mk-core-set .mk-core-set__row:focus-within .mk-core-set__visit,
-    .mk-core-set .mk-core-set__row:focus-within .mk-core-set__hex-copy,
-    .mk-core-set .mk-core-set__row:focus-within .mk-core-set__hex-clear {
+    .core-set .core-set__row:hover .core-set__copy,
+    .core-set .core-set__row:hover .core-set__visit,
+    .core-set .core-set__row:hover .core-set__hex-copy,
+    .core-set .core-set__row:hover .core-set__hex-clear,
+    .core-set .core-set__row:focus-within .core-set__copy,
+    .core-set .core-set__row:focus-within .core-set__visit,
+    .core-set .core-set__row:focus-within .core-set__hex-copy,
+    .core-set .core-set__row:focus-within .core-set__hex-clear {
         opacity: 1;
     }
 }
 
 /* the unsaved changes\x27 bubble: a tail pointing down at the dot (the dot is 7px wide, the bubble starts 8px left of it) */
-.mk-core-set__pending-tip::after {
+.core-set__pending-tip::after {
     content: "";
     position: absolute;
     top: 100%;
@@ -2477,44 +2477,44 @@ textarea.mk-core-set__input {
 
 /* a line of columns lines up at the bottom – a field with a preview above it (Logo) keeps its neighbours by its input;
    the labels sit by the middle of a 36px field */
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--split {
+.core-set .core-set__module-form .core-set__row--split {
     align-items: end;
 }
 
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--split .mk-core-set__name {
-    min-height: var(--mk-core-field-h, 36px);
+.core-set .core-set__module-form .core-set__row--split .core-set__name {
+    min-height: var(--core-field-h, 36px);
     padding-top: 0;
     align-items: center;
 }
 
 /* a column without a caption: its field takes the caption's cell too (no empty gap before it) */
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--split .mk-core-set__name--hidden {
+.core-set .core-set__module-form .core-set__row--split .core-set__name--hidden {
     display: contents;
 }
 
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--split .mk-core-set__name--hidden + .mk-core-set__field {
+.core-set .core-set__module-form .core-set__row--split .core-set__name--hidden + .core-set__field {
     grid-column: span 2;
 }
 
 /* a field in a line of columns has no box of its own – no branch either (it would land at the top of the page) */
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--split > .mk-core-set__row::before,
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--split > .mk-core-set__row::after {
+.core-set .core-set__module-form .core-set__row--split > .core-set__row::before,
+.core-set .core-set__module-form .core-set__row--split > .core-set__row::after {
     content: none;
 }
 
 /* ---- a wrong number: a red border and a red bubble under the field (assets/js/settings.js validate) ---- */
 
-.mk-core-set__control:has(input[type="number"]) {
+.core-set__control:has(input[type="number"]) {
     position: relative;
 }
 
-.mk-core-set .mk-core-set__module-form input.mk-core-set__input.is-invalid,
-.mk-core-set .mk-core-set__module-form input.mk-core-set__input.is-invalid:focus {
+.core-set .core-set__module-form input.core-set__input.is-invalid,
+.core-set .core-set__module-form input.core-set__input.is-invalid:focus {
     border-color: #d63638;
     box-shadow: 0 0 0 3px rgba(214, 54, 56, .18);
 }
 
-.mk-core-set__invalid {
+.core-set__invalid {
     position: absolute;
     z-index: 20;
     top: calc(100% + 8px);
@@ -2533,7 +2533,7 @@ textarea.mk-core-set__input {
 }
 
 /* its tail points up at the field */
-.mk-core-set__invalid::before {
+.core-set__invalid::before {
     content: "";
     position: absolute;
     bottom: 100%;
@@ -2545,19 +2545,19 @@ textarea.mk-core-set__input {
 
 /* ---- an image field: ✕ „Usuń obrazek” inside the field, at its right edge (like copy), red on hover ---- */
 
-.mk-core-set__input-wrap {
+.core-set__input-wrap {
     position: relative;
     display: flex;
     flex: 1 1 auto;
     min-width: 0;
 }
 
-.mk-core-set__input-wrap .mk-core-set__input {
+.core-set__input-wrap .core-set__input {
     width: 100%;
     padding-right: 40px;
 }
 
-.mk-core-set__image-clear {
+.core-set__image-clear {
     position: absolute;
     top: 50%;
     right: 4px;
@@ -2569,44 +2569,44 @@ textarea.mk-core-set__input {
     padding: 0;
     border: 0;
     border-radius: 4px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     background: transparent;
     cursor: pointer;
     transform: translateY(-50%);
     transition: opacity .15s, color .15s, background-color .15s;
 }
 
-.mk-core-set__image-clear:hover,
-.mk-core-set__image-clear:focus-visible {
+.core-set__image-clear:hover,
+.core-set__image-clear:focus-visible {
     color: #d63638;
-    background: var(--mk-core-surface);
+    background: var(--core-surface);
     outline: none;
 }
 
-.mk-core-set__image-clear .dashicons {
+.core-set__image-clear .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
 }
 
-.mk-core-set .mk-core-set__image-clear:disabled {
+.core-set .core-set__image-clear:disabled {
     visibility: hidden;
 }
 
 @media (hover: hover) {
-    .mk-core-set .mk-core-set__image-clear {
+    .core-set .core-set__image-clear {
         opacity: 0;
     }
 
-    .mk-core-set .mk-core-set__row:hover .mk-core-set__image-clear,
-    .mk-core-set .mk-core-set__row:focus-within .mk-core-set__image-clear {
+    .core-set .core-set__row:hover .core-set__image-clear,
+    .core-set .core-set__row:focus-within .core-set__image-clear {
         opacity: 1;
     }
 }
 
 /* Anuluj and Wczytaj: one height, the icon and the text centred alike */
-.mk-core-transfer__cancel,
-.mk-core-transfer__load {
+.core-transfer__cancel,
+.core-transfer__load {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -2616,59 +2616,59 @@ textarea.mk-core-set__input {
     line-height: 1;
 }
 
-.mk-core-transfer__cancel .dashicons,
-.mk-core-transfer__load .dashicons {
+.core-transfer__cancel .dashicons,
+.core-transfer__load .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
     line-height: 1;
 }
 
-.mk-core-transfer__cancel {
+.core-transfer__cancel {
     border: 1px solid transparent;
 }
 
 /* the menu's headings with an icon – Kod, Eksportuj na, Importuj z */
-.mk-core-transfer__heading {
+.core-transfer__heading {
     display: flex;
     align-items: center;
     gap: 6px;
 }
 
-.mk-core-transfer__heading .dashicons {
+.core-transfer__heading .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
-    color: var(--mk-core-accent-dark);
+    color: var(--core-accent-dark);
 }
 
 /* ---- a tags field: chips in a box like the other fields; the box under the cursor – its border ---- */
 
-.mk-core-set .mk-core-set__tags {
+.core-set .core-set__tags {
     display: flex;
     flex: 1 1 320px;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    min-height: var(--mk-core-field-h, 36px);
+    min-height: var(--core-field-h, 36px);
     padding: 4px 6px;
-    border: 1px solid var(--mk-core-field-border, #c9ccc2);
+    border: 1px solid var(--core-field-border, #c9ccc2);
     border-radius: 4px;
     background: #fff;
     cursor: text;
     transition: border-color .15s, box-shadow .15s;
 }
 
-.mk-core-set .mk-core-set__tags:hover {
+.core-set .core-set__tags:hover {
     border-color: #a7aaad;
 }
 
-.mk-core-set .mk-core-set__tags:focus-within {
-    border-color: var(--mk-core-accent-dark);
+.core-set .core-set__tags:focus-within {
+    border-color: var(--core-accent-dark);
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .25);
 }
 
-.mk-core-set__tag {
+.core-set__tag {
     display: inline-flex;
     align-items: center;
     gap: 2px;
@@ -2677,15 +2677,15 @@ textarea.mk-core-set__input {
     border-radius: 4px;
     font-size: 13px;
     line-height: 1;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: #f0f0ea;
 }
 
-.mk-core-set__tags.is-locked .mk-core-set__tag {
+.core-set__tags.is-locked .core-set__tag {
     padding-right: 9px;
 }
 
-.mk-core-set__tag-remove {
+.core-set__tag-remove {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2694,25 +2694,25 @@ textarea.mk-core-set__input {
     padding: 0;
     border: 0;
     border-radius: 3px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     background: transparent;
     cursor: pointer;
 }
 
-.mk-core-set__tag-remove:hover,
-.mk-core-set__tag-remove:focus-visible {
+.core-set__tag-remove:hover,
+.core-set__tag-remove:focus-visible {
     color: #d63638;
     background: #fff;
     outline: none;
 }
 
-.mk-core-set__tag-remove .dashicons {
+.core-set__tag-remove .dashicons {
     width: 14px;
     height: 14px;
     font-size: 14px;
 }
 
-.mk-core-set .mk-core-set__tags .mk-core-set__tags-input {
+.core-set .core-set__tags .core-set__tags-input {
     flex: 1 0 120px;
     min-width: 120px;
     min-height: 26px;
@@ -2724,110 +2724,110 @@ textarea.mk-core-set__input {
     font-size: 13px;
 }
 
-.mk-core-set .mk-core-set__tags .mk-core-set__tags-input:focus {
+.core-set .core-set__tags .core-set__tags-input:focus {
     border: 0;
     box-shadow: none;
     outline: none;
 }
 
-.mk-core-set__row.is-off .mk-core-set__tags {
+.core-set__row.is-off .core-set__tags {
     opacity: .55;
 }
 
 /* ---- a slider (a number with `slider`): the panel's green for the filled part, its value beside it ---- */
 
-.mk-core-set__slider {
+.core-set__slider {
     display: inline-flex;
     align-items: center;
     gap: 14px;
-    min-height: var(--mk-core-field-h, 36px);
+    min-height: var(--core-field-h, 36px);
 }
 
-.mk-core-set__slider input[type="range"] {
-    --mk-core-range: 0%;
+.core-set__slider input[type="range"] {
+    --core-range: 0%;
 
     width: 260px;
     height: 6px;
     margin: 0;
     border-radius: 3px;
-    background: linear-gradient(to right, var(--mk-core-primary, #3c8b3c) var(--mk-core-range), #dcdcde var(--mk-core-range));
+    background: linear-gradient(to right, var(--core-primary, #3c8b3c) var(--core-range), #dcdcde var(--core-range));
     cursor: pointer;
     appearance: none;
 }
 
-.mk-core-set__slider input[type="range"]::-webkit-slider-thumb {
+.core-set__slider input[type="range"]::-webkit-slider-thumb {
     width: 18px;
     height: 18px;
     border: 2px solid #fff;
     border-radius: 50%;
-    background: var(--mk-core-primary, #3c8b3c);
+    background: var(--core-primary, #3c8b3c);
     box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
     appearance: none;
 }
 
-.mk-core-set__slider input[type="range"]::-moz-range-thumb {
+.core-set__slider input[type="range"]::-moz-range-thumb {
     width: 14px;
     height: 14px;
     border: 2px solid #fff;
     border-radius: 50%;
-    background: var(--mk-core-primary, #3c8b3c);
+    background: var(--core-primary, #3c8b3c);
     box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
 }
 
-.mk-core-set__slider input[type="range"]:focus-visible {
+.core-set__slider input[type="range"]:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
 }
 
-.mk-core-set__slider-value {
+.core-set__slider-value {
     min-width: 92px;
     font-size: 13px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
 }
 
-.mk-core-set__slider-value.is-zero {
-    color: var(--mk-core-muted);
+.core-set__slider-value.is-zero {
+    color: var(--core-muted);
 }
 
 /* the unsaved dot on a tab: in its corner, not beside the label – the tab keeps its width, so the white indicator
    under the active one still covers it */
-.mk-core-set .mk-core-set__tabs .nav-tab {
+.core-set .core-set__tabs .nav-tab {
     position: relative;
 }
 
 /* the unsaved dot: in the icon's place – the tab keeps its width (the white indicator still covers it) */
-.mk-core-set .mk-core-set__tabs .nav-tab.is-dirty::after {
+.core-set .core-set__tabs .nav-tab.is-dirty::after {
     content: none;
 }
 
-.mk-core-set .mk-core-set__tabs .nav-tab.is-dirty .dashicons {
+.core-set .core-set__tabs .nav-tab.is-dirty .dashicons {
     display: inline-flex;
     align-items: center;
     justify-content: center;
 }
 
-.mk-core-set .mk-core-set__tabs .nav-tab.is-dirty .dashicons::before {
+.core-set .core-set__tabs .nav-tab.is-dirty .dashicons::before {
     content: "";
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--mk-core-dirty);
+    background: var(--core-dirty);
 }
 
 /* ---- Użytkownicy: the accounts list – sortable headers, roles with icons, actions, a pager like the tabs ---- */
 
-.mk-core-accounts__scroll {
+.core-accounts__scroll {
     overflow-x: auto;
 }
 
-.mk-core-set .mk-core-accounts__table th {
+.core-set .core-accounts__table th {
     padding: 0 8px 0 0;
     white-space: nowrap;
 }
 
-.mk-core-accounts__sort {
+.core-accounts__sort {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -2841,19 +2841,19 @@ textarea.mk-core-set__input {
     cursor: pointer;
 }
 
-.mk-core-accounts__sort:hover,
-.mk-core-accounts__sort.is-sorted {
-    color: var(--mk-core-ink);
+.core-accounts__sort:hover,
+.core-accounts__sort.is-sorted {
+    color: var(--core-ink);
 }
 
-.mk-core-accounts__sort:focus-visible {
+.core-accounts__sort:focus-visible {
     outline: none;
     border-radius: 3px;
     box-shadow: 0 0 0 2px rgba(148, 171, 76, .45);
 }
 
 /* the arrow: faint on hover, green on the sorted column – ▲ up, ▼ down */
-.mk-core-accounts__arrow {
+.core-accounts__arrow {
     width: 0;
     height: 0;
     border: 4px solid transparent;
@@ -2863,42 +2863,42 @@ textarea.mk-core-set__input {
     transition: opacity .15s;
 }
 
-.mk-core-accounts__sort:hover .mk-core-accounts__arrow {
+.core-accounts__sort:hover .core-accounts__arrow {
     opacity: .6;
 }
 
-.mk-core-accounts__sort.is-sorted .mk-core-accounts__arrow {
-    border-bottom-color: var(--mk-core-primary, #3c8b3c);
+.core-accounts__sort.is-sorted .core-accounts__arrow {
+    border-bottom-color: var(--core-primary, #3c8b3c);
     opacity: 1;
 }
 
-.mk-core-accounts__sort.is-desc .mk-core-accounts__arrow {
-    border-top: 5px solid var(--mk-core-primary, #3c8b3c);
+.core-accounts__sort.is-desc .core-accounts__arrow {
+    border-top: 5px solid var(--core-primary, #3c8b3c);
     border-bottom: 0;
 }
 
 /* the login, „Ty” and „zablokowane” in one line */
-.mk-core-accounts__who {
+.core-accounts__who {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 6px;
 }
 
-.mk-core-set .mk-core-accounts__table td .mk-core-accounts__login strong {
+.core-set .core-accounts__table td .core-accounts__login strong {
     display: inline;
 }
 
-.mk-core-accounts__me {
+.core-accounts__me {
     color: #1e4620;
     background: #edf7ee;
 }
 
-.mk-core-accounts__name {
+.core-accounts__name {
     display: block;
 }
 
-.mk-core-accounts__role {
+.core-accounts__role {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -2911,31 +2911,31 @@ textarea.mk-core-set__input {
     background: #f0f0f1;
 }
 
-.mk-core-accounts__role .dashicons {
+.core-accounts__role .dashicons {
     width: 14px;
     height: 14px;
     font-size: 14px;
 }
 
-.mk-core-accounts__role--administrator {
+.core-accounts__role--administrator {
     color: #1e4620;
     background: #edf7ee;
 }
 
-.mk-core-accounts__role--editor,
-.mk-core-accounts__role--shop_manager {
+.core-accounts__role--editor,
+.core-accounts__role--shop_manager {
     color: #135e96;
     background: rgba(34, 113, 177, .1);
 }
 
 /* the actions: quiet until the row is under the cursor */
-.mk-core-set .mk-core-accounts__table td.mk-core-accounts__actions {
+.core-set .core-accounts__table td.core-accounts__actions {
     padding-right: 0;
     white-space: nowrap;
     text-align: right;
 }
 
-.mk-core-accounts__action {
+.core-accounts__action {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2945,55 +2945,55 @@ textarea.mk-core-set__input {
     padding: 0;
     border: 1px solid transparent;
     border-radius: 4px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     background: transparent;
     cursor: pointer;
     transition: color .15s, background-color .15s, border-color .15s;
 }
 
-.mk-core-accounts__action .dashicons {
+.core-accounts__action .dashicons {
     width: 18px;
     height: 18px;
     font-size: 18px;
 }
 
-.mk-core-accounts__table tbody tr:hover .mk-core-accounts__action:not(:disabled) {
-    color: var(--mk-core-ink);
+.core-accounts__table tbody tr:hover .core-accounts__action:not(:disabled) {
+    color: var(--core-ink);
 }
 
-.mk-core-accounts__action:not(:disabled):hover,
-.mk-core-accounts__action:focus-visible {
-    border-color: var(--mk-core-field-border, #c9ccc2);
+.core-accounts__action:not(:disabled):hover,
+.core-accounts__action:focus-visible {
+    border-color: var(--core-field-border, #c9ccc2);
     background: #fff;
     outline: none;
 }
 
-.mk-core-accounts__action--logout:not(:disabled):hover {
+.core-accounts__action--logout:not(:disabled):hover {
     border-color: #d63638;
     color: #d63638;
 }
 
-.mk-core-accounts__action--password:not(:disabled):hover {
-    border-color: var(--mk-core-accent-dark);
-    color: var(--mk-core-primary, #3c8b3c);
+.core-accounts__action--password:not(:disabled):hover {
+    border-color: var(--core-accent-dark);
+    color: var(--core-primary, #3c8b3c);
 }
 
-.mk-core-accounts__action:disabled {
+.core-accounts__action:disabled {
     opacity: .3;
     cursor: default;
 }
 
 /* even / odd – and the row under the cursor a shade deeper */
-.mk-core-accounts__table tbody tr:nth-child(even) td {
+.core-accounts__table tbody tr:nth-child(even) td {
     background: #fafaf8;
 }
 
-.mk-core-accounts__table tbody tr:hover td {
+.core-accounts__table tbody tr:hover td {
     background: #f3f4ee;
 }
 
 /* the pager: the range on the left, the pages like the tabs on the right */
-.mk-core-accounts__pager {
+.core-accounts__pager {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -3001,20 +3001,20 @@ textarea.mk-core-set__input {
     gap: 10px;
     margin-top: 0;
     padding-top: 12px;
-    border-top: 1px solid var(--mk-core-border);
+    border-top: 1px solid var(--core-border);
 }
 
-.mk-core-accounts__pager[hidden] {
+.core-accounts__pager[hidden] {
     display: none;
 }
 
-.mk-core-accounts__range {
+.core-accounts__range {
     font-size: 12px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     font-variant-numeric: tabular-nums;
 }
 
-.mk-core-accounts__pages {
+.core-accounts__pages {
     display: inline-flex;
     align-items: center;
     gap: 2px;
@@ -3023,7 +3023,7 @@ textarea.mk-core-set__input {
     background: #f0f0ea;
 }
 
-.mk-core-accounts__page {
+.core-accounts__page {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3035,61 +3035,61 @@ textarea.mk-core-set__input {
     font-size: 13px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     background: transparent;
     cursor: pointer;
     transition: color .15s, background-color .15s, box-shadow .15s;
 }
 
-.mk-core-accounts__page:not(:disabled):hover {
-    color: var(--mk-core-ink);
+.core-accounts__page:not(:disabled):hover {
+    color: var(--core-ink);
 }
 
-.mk-core-accounts__page.is-current {
-    color: var(--mk-core-ink);
+.core-accounts__page.is-current {
+    color: var(--core-ink);
     background: #fff;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 0 0 1px rgba(0, 0, 0, .03);
 }
 
-.mk-core-accounts__page:disabled:not(.is-current) {
+.core-accounts__page:disabled:not(.is-current) {
     opacity: .35;
     cursor: default;
 }
 
-.mk-core-accounts__page:focus-visible {
+.core-accounts__page:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
 }
 
-.mk-core-accounts__page .dashicons {
+.core-accounts__page .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
 }
 
-.mk-core-accounts__gap {
+.core-accounts__gap {
     padding: 0 4px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
 /* the new password dialog – the plugin's dialog, a little wider */
-.mk-core-accounts__dialog .mk-core-dialog__box {
+.core-accounts__dialog .core-dialog__box {
     max-width: 460px;
 }
 
-.mk-core-accounts__dialog-title {
+.core-accounts__dialog-title {
     margin: 0 0 14px;
     font-size: 15px;
     font-weight: 600;
     color: #1d2327;
 }
 
-.mk-core-accounts__password {
+.core-accounts__password {
     position: relative;
     display: flex;
 }
 
-.mk-core-accounts__password-input {
+.core-accounts__password-input {
     flex: 1;
     min-height: 40px;
     padding: 0 76px 0 12px;
@@ -3099,13 +3099,13 @@ textarea.mk-core-set__input {
     letter-spacing: .02em;
 }
 
-.mk-core-accounts__password-input:focus {
-    border-color: var(--mk-core-accent-dark, #88a24c);
+.core-accounts__password-input:focus {
+    border-color: var(--core-accent-dark, #88a24c);
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .25);
     outline: none;
 }
 
-.mk-core-accounts__icon {
+.core-accounts__icon {
     position: absolute;
     top: 50%;
     display: flex;
@@ -3122,46 +3122,46 @@ textarea.mk-core-set__input {
     transform: translateY(-50%);
 }
 
-.mk-core-accounts__icon[data-do="toggle"] {
+.core-accounts__icon[data-do="toggle"] {
     right: 38px;
 }
 
-.mk-core-accounts__icon[data-do="copy"] {
+.core-accounts__icon[data-do="copy"] {
     right: 6px;
 }
 
-.mk-core-accounts__icon:hover,
-.mk-core-accounts__icon:focus-visible {
+.core-accounts__icon:hover,
+.core-accounts__icon:focus-visible {
     color: #3c8b3c;
     background: #f6f7f2;
     outline: none;
 }
 
-.mk-core-accounts__icon .dashicons {
+.core-accounts__icon .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
 }
 
-.mk-core-accounts__password-bar {
+.core-accounts__password-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin: 8px 0 12px;
 }
 
-.mk-core-accounts__password-rule {
+.core-accounts__password-rule {
     font-size: 12px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: #3c8b3c;
 }
 
-.mk-core-accounts__password-rule.is-short {
+.core-accounts__password-rule.is-short {
     color: #d63638;
 }
 
-.mk-core-accounts__generate {
+.core-accounts__generate {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -3175,116 +3175,116 @@ textarea.mk-core-set__input {
     cursor: pointer;
 }
 
-.mk-core-accounts__generate:hover,
-.mk-core-accounts__generate:focus-visible {
+.core-accounts__generate:hover,
+.core-accounts__generate:focus-visible {
     border-color: #88a24c;
     background: #f6f7f2;
     outline: none;
 }
 
-.mk-core-accounts__generate .dashicons {
+.core-accounts__generate .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
 }
 
-.mk-core-accounts__dialog-note {
+.core-accounts__dialog-note {
     margin: 0 0 16px;
     font-size: 12px;
     line-height: 1.5;
     color: #646970;
 }
 
-.mk-core-dialog__ok:disabled {
+.core-dialog__ok:disabled {
     opacity: .5;
     cursor: default;
 }
 
 /* room on the left and the right of the rows – the hover background doesn't touch the text */
-.mk-core-set .mk-core-accounts__table th:first-child,
-.mk-core-set .mk-core-accounts__table td:first-child {
+.core-set .core-accounts__table th:first-child,
+.core-set .core-accounts__table td:first-child {
     padding-left: 12px;
 }
 
-.mk-core-set .mk-core-accounts__table th:last-child,
-.mk-core-set .mk-core-accounts__table td:last-child {
+.core-set .core-accounts__table th:last-child,
+.core-set .core-accounts__table td:last-child {
     padding-right: 12px;
 }
 
-.mk-core-accounts__table tbody td:first-child {
+.core-accounts__table tbody td:first-child {
     border-radius: 6px 0 0 6px;
 }
 
-.mk-core-accounts__table tbody td:last-child {
+.core-accounts__table tbody td:last-child {
     border-radius: 0 6px 6px 0;
 }
 
 /* the last activity: the pill, its date and time under it */
-.mk-core-accounts__when {
+.core-accounts__when {
     margin-right: 8px;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
 /* a blocked account: greyed out, its actions still at hand */
-.mk-core-accounts__blocked {
+.core-accounts__blocked {
     display: inline-flex;
     align-items: center;
     gap: 3px;
 }
 
-.mk-core-accounts__blocked .dashicons {
+.core-accounts__blocked .dashicons {
     width: 12px;
     height: 12px;
     font-size: 12px;
 }
 
-.mk-core-accounts__table tr.is-blocked td:not(.mk-core-accounts__actions) {
+.core-accounts__table tr.is-blocked td:not(.core-accounts__actions) {
     opacity: .5;
 }
 
-.mk-core-accounts__table tr.is-blocked td:first-child {
+.core-accounts__table tr.is-blocked td:first-child {
     opacity: 1;
 }
 
-.mk-core-accounts__table tr.is-blocked .mk-core-accounts__login {
+.core-accounts__table tr.is-blocked .core-accounts__login {
     opacity: .55;
 }
 
-.mk-core-accounts__action--block:not(:disabled):hover {
+.core-accounts__action--block:not(:disabled):hover {
     border-color: #d63638;
     color: #d63638;
 }
 
-.mk-core-accounts__action--unblock {
+.core-accounts__action--unblock {
     color: #b32d2e;
 }
 
-.mk-core-accounts__action--unblock:hover {
-    border-color: var(--mk-core-accent-dark);
-    color: var(--mk-core-primary, #3c8b3c);
+.core-accounts__action--unblock:hover {
+    border-color: var(--core-accent-dark);
+    color: var(--core-primary, #3c8b3c);
 }
 
 /* a page number: digits sit low in this font – lifted to the middle (the arrows are centred icons already) */
-.mk-core-accounts__page:not(:has(.dashicons)) {
+.core-accounts__page:not(:has(.dashicons)) {
     padding-bottom: 2px;
     line-height: 1;
 }
 
 /* the list runs straight into its footer */
-.mk-core-accounts__scroll .mk-core-accounts__table {
+.core-accounts__scroll .core-accounts__table {
     margin-bottom: 0;
 }
 
 /* ---- Użytkownicy: ticking accounts – the panel's checkbox, a bar with what to do ---- */
 
-.mk-core-set .mk-core-accounts__table th.mk-core-accounts__check-head,
-.mk-core-set .mk-core-accounts__table td.mk-core-accounts__check-cell {
+.core-set .core-accounts__table th.core-accounts__check-head,
+.core-set .core-accounts__table td.core-accounts__check-cell {
     width: 28px;
     padding-right: 4px;
 }
 
-.mk-core-accounts__check {
+.core-accounts__check {
     position: relative;
     display: inline-flex;
     width: 16px;
@@ -3293,7 +3293,7 @@ textarea.mk-core-set__input {
     vertical-align: middle;
 }
 
-.mk-core-accounts__check input {
+.core-accounts__check input {
     position: absolute;
     inset: 0;
     width: 16px;
@@ -3303,43 +3303,43 @@ textarea.mk-core-set__input {
     cursor: pointer;
 }
 
-.mk-core-accounts__check span {
+.core-accounts__check span {
     width: 16px;
     height: 16px;
-    border: 1px solid var(--mk-core-field-border, #c9ccc2);
+    border: 1px solid var(--core-field-border, #c9ccc2);
     border-radius: 3px;
     background: #fff no-repeat center / 12px 12px;
     transition: background-color .15s, border-color .15s;
     pointer-events: none;
 }
 
-.mk-core-accounts__check input:checked + span {
-    border-color: var(--mk-core-primary, #3c8b3c);
-    background-color: var(--mk-core-primary, #3c8b3c);
+.core-accounts__check input:checked + span {
+    border-color: var(--core-primary, #3c8b3c);
+    background-color: var(--core-primary, #3c8b3c);
     background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27M2.5 6.2 5 8.6 9.6 3.6%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");
 }
 
-.mk-core-accounts__check input:indeterminate + span {
-    border-color: var(--mk-core-primary, #3c8b3c);
-    background-color: var(--mk-core-primary, #3c8b3c);
+.core-accounts__check input:indeterminate + span {
+    border-color: var(--core-primary, #3c8b3c);
+    background-color: var(--core-primary, #3c8b3c);
     background-image: linear-gradient(#fff, #fff);
     background-size: 8px 2px;
 }
 
-.mk-core-accounts__check input:hover + span {
-    border-color: var(--mk-core-accent-dark);
+.core-accounts__check input:hover + span {
+    border-color: var(--core-accent-dark);
 }
 
-.mk-core-accounts__check input:focus-visible + span {
+.core-accounts__check input:focus-visible + span {
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
 }
 
-.mk-core-accounts__table tbody tr.is-ticked td {
+.core-accounts__table tbody tr.is-ticked td {
     background: #f1f5e6;
 }
 
 /* the bar: how many and what to do – between the list and its pager */
-.mk-core-accounts__bulk {
+.core-accounts__bulk {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -3350,70 +3350,70 @@ textarea.mk-core-set__input {
     background: #f1f5e6;
 }
 
-.mk-core-accounts__bulk[hidden] {
+.core-accounts__bulk[hidden] {
     display: none;
 }
 
-.mk-core-accounts__bulk.is-busy {
+.core-accounts__bulk.is-busy {
     opacity: .6;
     pointer-events: none;
 }
 
-.mk-core-accounts__bulk-count {
+.core-accounts__bulk-count {
     margin-right: 6px;
     font-size: 13px;
     font-weight: 600;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
 }
 
 /* „Akcje” – a dropdown like Synchronizacja: the toggle, the menu with icons */
-.mk-core-accounts__menu {
+.core-accounts__menu {
     position: relative;
 }
 
-.mk-core-accounts__menu-toggle,
-.mk-core-accounts__bulk-clear {
+.core-accounts__menu-toggle,
+.core-accounts__bulk-clear {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     height: 30px;
     padding: 0 8px 0 8px;
-    border: 1px solid var(--mk-core-field-border, #c9ccc2);
+    border: 1px solid var(--core-field-border, #c9ccc2);
     border-radius: 4px;
     font-size: 13px;
     font-weight: 600;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: #fff;
     cursor: pointer;
     transition: border-color .15s, color .15s;
 }
 
-.mk-core-accounts__menu-toggle:hover,
-.mk-core-accounts__menu-toggle[aria-expanded="true"] {
-    border-color: var(--mk-core-accent-dark);
+.core-accounts__menu-toggle:hover,
+.core-accounts__menu-toggle[aria-expanded="true"] {
+    border-color: var(--core-accent-dark);
 }
 
-.mk-core-accounts__menu-toggle:focus-visible {
+.core-accounts__menu-toggle:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
 }
 
-.mk-core-accounts__menu-toggle .dashicons {
+.core-accounts__menu-toggle .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
 }
 
-.mk-core-accounts__caret {
-    color: var(--mk-core-muted);
+.core-accounts__caret {
+    color: var(--core-muted);
     transition: transform .15s;
 }
 
-.mk-core-accounts__menu-toggle[aria-expanded="true"] .mk-core-accounts__caret {
+.core-accounts__menu-toggle[aria-expanded="true"] .core-accounts__caret {
     transform: rotate(180deg);
 }
 
-.mk-core-accounts__menu-list {
+.core-accounts__menu-list {
     position: absolute;
     z-index: 50;
     bottom: calc(100% + 6px);
@@ -3422,17 +3422,17 @@ textarea.mk-core-set__input {
     flex-direction: column;
     min-width: 220px;
     padding: 6px;
-    border: 1px solid var(--mk-core-border);
+    border: 1px solid var(--core-border);
     border-radius: 10px;
     background: #fff;
     box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
 }
 
-.mk-core-accounts__menu-list[hidden] {
+.core-accounts__menu-list[hidden] {
     display: none;
 }
 
-.mk-core-accounts__bulk-do {
+.core-accounts__bulk-do {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -3444,56 +3444,56 @@ textarea.mk-core-set__input {
     font-size: 13px;
     font-weight: 600;
     text-align: left;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: transparent;
     cursor: pointer;
     transition: background-color .15s, color .15s;
 }
 
-.mk-core-accounts__bulk-do .dashicons {
+.core-accounts__bulk-do .dashicons {
     width: 18px;
     height: 18px;
     font-size: 18px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-accounts__bulk-do:not(:disabled):hover,
-.mk-core-accounts__bulk-do:focus-visible {
-    background: var(--mk-core-surface);
+.core-accounts__bulk-do:not(:disabled):hover,
+.core-accounts__bulk-do:focus-visible {
+    background: var(--core-surface);
     outline: none;
 }
 
-.mk-core-accounts__bulk-do[data-bulk="logout"]:not(:disabled):hover,
-.mk-core-accounts__bulk-do[data-bulk="block"]:not(:disabled):hover,
-.mk-core-accounts__bulk-do[data-bulk="logout"]:not(:disabled):hover .dashicons,
-.mk-core-accounts__bulk-do[data-bulk="block"]:not(:disabled):hover .dashicons {
+.core-accounts__bulk-do[data-bulk="logout"]:not(:disabled):hover,
+.core-accounts__bulk-do[data-bulk="block"]:not(:disabled):hover,
+.core-accounts__bulk-do[data-bulk="logout"]:not(:disabled):hover .dashicons,
+.core-accounts__bulk-do[data-bulk="block"]:not(:disabled):hover .dashicons {
     color: #d63638;
 }
 
-.mk-core-accounts__bulk-do[data-bulk="unblock"]:not(:disabled):hover .dashicons {
-    color: var(--mk-core-primary, #3c8b3c);
+.core-accounts__bulk-do[data-bulk="unblock"]:not(:disabled):hover .dashicons {
+    color: var(--core-primary, #3c8b3c);
 }
 
-.mk-core-accounts__bulk-do:disabled {
+.core-accounts__bulk-do:disabled {
     opacity: .4;
     cursor: default;
 }
 
-.mk-core-accounts__bulk-clear {
+.core-accounts__bulk-clear {
     margin-left: auto;
     padding: 0 10px;
     border-color: transparent;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     background: transparent;
 }
 
-.mk-core-accounts__bulk-clear:hover {
-    color: var(--mk-core-ink);
+.core-accounts__bulk-clear:hover {
+    color: var(--core-ink);
 }
 
 /* the dropdowns’ arrow (Synchronizacja, Akcje): a thin chevron instead of the heavy dashicon – drawn in the text colour */
-.mk-core-transfer__caret,
-.mk-core-accounts__caret {
+.core-transfer__caret,
+.core-accounts__caret {
     width: 14px;
     height: 14px;
     background-color: currentColor;
@@ -3501,14 +3501,14 @@ textarea.mk-core-set__input {
     mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath d=%27M4 6l4 4 4-4%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center / 14px 14px no-repeat;
 }
 
-.mk-core-transfer__caret::before,
-.mk-core-accounts__caret::before {
+.core-transfer__caret::before,
+.core-accounts__caret::before {
     content: none;
 }
 
 /* ---- Użytkownicy: search and filter above the list ---- */
 
-.mk-core-accounts__toolbar {
+.core-accounts__toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -3516,92 +3516,92 @@ textarea.mk-core-set__input {
     margin-top: 14px;
 }
 
-.mk-core-accounts__search-box {
+.core-accounts__search-box {
     position: relative;
     flex: 0 1 340px;
 }
 
-.mk-core-accounts__search-box .dashicons {
+.core-accounts__search-box .dashicons {
     position: absolute;
     top: 50%;
     left: 10px;
     width: 16px;
     height: 16px;
     font-size: 16px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     transform: translateY(-50%);
     pointer-events: none;
 }
 
-.mk-core-set .mk-core-accounts__search,
-.mk-core-set .mk-core-accounts__filter,
-.mk-core-accounts__dialog-input {
+.core-set .core-accounts__search,
+.core-set .core-accounts__filter,
+.core-accounts__dialog-input {
     width: 100%;
     min-height: 34px;
-    border: 1px solid var(--mk-core-field-border, #c9ccc2);
+    border: 1px solid var(--core-field-border, #c9ccc2);
     border-radius: 4px;
     font-size: 13px;
     background-color: #fff;
     box-shadow: none;
 }
 
-.mk-core-set .mk-core-accounts__search {
+.core-set .core-accounts__search {
     padding: 0 10px 0 32px;
 }
 
-.mk-core-set .mk-core-accounts__filter {
+.core-set .core-accounts__filter {
     width: auto;
     min-width: 180px;
     padding: 0 28px 0 10px;
 }
 
-.mk-core-set .mk-core-accounts__search:focus,
-.mk-core-set .mk-core-accounts__filter:focus,
-.mk-core-accounts__dialog-input:focus {
-    border-color: var(--mk-core-accent-dark, #88a24c);
+.core-set .core-accounts__search:focus,
+.core-set .core-accounts__filter:focus,
+.core-accounts__dialog-input:focus {
+    border-color: var(--core-accent-dark, #88a24c);
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .25);
     outline: none;
 }
 
-.mk-core-accounts__nothing {
+.core-accounts__nothing {
     padding: 18px 12px !important;
     text-align: center;
 }
 
 /* ---- an account's state by its login: blocked, inactive, temporary / expired, a password to change ---- */
 
-.mk-core-accounts__state {
+.core-accounts__state {
     display: inline-flex;
     align-items: center;
     gap: 3px;
 }
 
-.mk-core-accounts__state .dashicons {
+.core-accounts__state .dashicons {
     width: 12px;
     height: 12px;
     font-size: 12px;
 }
 
-.mk-core-accounts__state--blocked,
-.mk-core-accounts__state--expired {
+.core-accounts__state--blocked,
+.core-accounts__state--expired {
     color: #b32d2e;
     background: rgba(214, 54, 56, .1);
 }
 
-.mk-core-accounts__state--inactive,
-.mk-core-accounts__state--force {
+.core-accounts__state--inactive,
+.core-accounts__state--force {
     color: #8a5a00;
     background: rgba(219, 166, 23, .14);
 }
 
-.mk-core-accounts__state--until {
+.core-accounts__state--until {
     color: #135e96;
     background: rgba(34, 113, 177, .1);
 }
 
 /* ---- the sessions' count: a button that opens them; a dot – the account has application passwords ---- */
 
-.mk-core-accounts__sessions {
+.core-accounts__sessions {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -3619,23 +3619,23 @@ textarea.mk-core-set__input {
     transition: border-color .15s, background-color .15s;
 }
 
-.mk-core-accounts__sessions:hover,
-.mk-core-accounts__sessions[aria-expanded="true"] {
-    border-color: var(--mk-core-accent-dark, #88a24c);
+.core-accounts__sessions:hover,
+.core-accounts__sessions[aria-expanded="true"] {
+    border-color: var(--core-accent-dark, #88a24c);
     background: #fff;
 }
 
-.mk-core-accounts__sessions:focus-visible {
+.core-accounts__sessions:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
 }
 
-.mk-core-accounts__sessions.is-none {
-    color: var(--mk-core-muted);
+.core-accounts__sessions.is-none {
+    color: var(--core-muted);
     background: transparent;
 }
 
-.mk-core-accounts__apps-dot {
+.core-accounts__apps-dot {
     position: absolute;
     top: -2px;
     right: -2px;
@@ -3648,115 +3648,115 @@ textarea.mk-core-set__input {
 
 /* ---- a floating panel by a button (the sessions, a row's „more”) – white, a tail to its button ---- */
 
-.mk-core-accounts__float {
-    --mk-core-tail: 20px;
+.core-accounts__float {
+    --core-tail: 20px;
 
     position: absolute;
     z-index: 100050;
     bottom: auto;
     padding: 6px;
-    border: 1px solid var(--mk-core-border, #e6e9dc);
+    border: 1px solid var(--core-border, #e6e9dc);
     border-radius: 10px;
     background: #fff;
     box-shadow: 0 12px 32px rgba(0, 0, 0, .16);
 }
 
-.mk-core-accounts__float.mk-core-accounts__menu-list {
+.core-accounts__float.core-accounts__menu-list {
     display: flex;
     min-width: 260px;
 }
 
-.mk-core-accounts__float::before {
+.core-accounts__float::before {
     content: "";
     position: absolute;
     top: -6px;
-    left: calc(var(--mk-core-tail) - 6px);
+    left: calc(var(--core-tail) - 6px);
     width: 10px;
     height: 10px;
-    border-top: 1px solid var(--mk-core-border, #e6e9dc);
-    border-left: 1px solid var(--mk-core-border, #e6e9dc);
+    border-top: 1px solid var(--core-border, #e6e9dc);
+    border-left: 1px solid var(--core-border, #e6e9dc);
     background: #fff;
     transform: rotate(45deg);
 }
 
-.mk-core-accounts__float.is-above::before {
+.core-accounts__float.is-above::before {
     top: auto;
     bottom: -6px;
     transform: rotate(225deg);
 }
 
-.mk-core-accounts__more .is-danger:hover,
-.mk-core-accounts__more .is-danger:hover .dashicons {
+.core-accounts__more .is-danger:hover,
+.core-accounts__more .is-danger:hover .dashicons {
     color: #d63638;
 }
 
-.mk-core-accounts__sessions-panel {
+.core-accounts__sessions-panel {
     width: 380px;
     max-width: calc(100vw - 16px);
     padding: 0;
 }
 
-.mk-core-accounts__float-head {
+.core-accounts__float-head {
     display: flex;
     align-items: baseline;
     gap: 8px;
     padding: 12px 14px 10px;
-    border-bottom: 1px solid var(--mk-core-border, #e6e9dc);
+    border-bottom: 1px solid var(--core-border, #e6e9dc);
     font-size: 13px;
 }
 
-.mk-core-accounts__float-empty {
+.core-accounts__float-empty {
     margin: 0;
     padding: 14px;
     font-size: 13px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-accounts__session {
+.core-accounts__session {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 10px 14px;
 }
 
-.mk-core-accounts__session + .mk-core-accounts__session {
-    border-top: 1px dashed var(--mk-core-border, #e6e9dc);
+.core-accounts__session + .core-accounts__session {
+    border-top: 1px dashed var(--core-border, #e6e9dc);
 }
 
-.mk-core-accounts__session.is-current {
+.core-accounts__session.is-current {
     background: #f6f9ef;
 }
 
-.mk-core-accounts__session-info {
+.core-accounts__session-info {
     flex: 1;
     min-width: 0;
 }
 
-.mk-core-accounts__session-device {
+.core-accounts__session-device {
     display: flex;
     align-items: center;
     gap: 6px;
     font-size: 13px;
     font-weight: 600;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
 }
 
-.mk-core-accounts__session-device .dashicons {
+.core-accounts__session-device .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-accounts__session-meta {
+.core-accounts__session-meta {
     margin-top: 3px;
     font-size: 12px;
     line-height: 1.45;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     font-variant-numeric: tabular-nums;
 }
 
-.mk-core-accounts__session-end {
+.core-accounts__session-end {
     display: flex;
     flex: none;
     align-items: center;
@@ -3766,36 +3766,36 @@ textarea.mk-core-set__input {
     padding: 0;
     border: 1px solid transparent;
     border-radius: 4px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
     background: transparent;
     cursor: pointer;
 }
 
-.mk-core-accounts__session-end:hover,
-.mk-core-accounts__session-end:focus-visible {
+.core-accounts__session-end:hover,
+.core-accounts__session-end:focus-visible {
     border-color: #d63638;
     color: #d63638;
     background: #fff;
     outline: none;
 }
 
-.mk-core-accounts__session-end .dashicons {
+.core-accounts__session-end .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
 }
 
-.mk-core-accounts__float-foot {
+.core-accounts__float-foot {
     display: flex;
     align-items: center;
     gap: 6px;
     padding: 9px 14px;
-    border-top: 1px solid var(--mk-core-border, #e6e9dc);
+    border-top: 1px solid var(--core-border, #e6e9dc);
     font-size: 12px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-accounts__float-foot .dashicons {
+.core-accounts__float-foot .dashicons {
     width: 14px;
     height: 14px;
     font-size: 14px;
@@ -3803,62 +3803,62 @@ textarea.mk-core-set__input {
 
 /* ---- the small dialogs (the role, the expiry date) ---- */
 
-.mk-core-accounts__dialog-field {
+.core-accounts__dialog-field {
     display: block;
 }
 
-.mk-core-accounts__dialog-input {
+.core-accounts__dialog-input {
     min-height: 38px;
     padding: 0 10px;
     font-size: 14px;
 }
 
-.mk-core-accounts__dialog .mk-core-accounts__dialog-note {
+.core-accounts__dialog .core-accounts__dialog-note {
     margin-top: 10px;
 }
 
-.mk-core-accounts__dialog-extra {
+.core-accounts__dialog-extra {
     margin-right: auto;
 }
 
 /* ---- a choices field: a dropdown like the fields, the list with the panel's checkboxes ---- */
 
-.mk-core-set__choices {
+.core-set__choices {
     position: relative;
     flex: 0 1 420px;
     min-width: 260px;
 }
 
-.mk-core-set__choices-toggle {
+.core-set__choices-toggle {
     display: flex;
     align-items: center;
     gap: 8px;
     width: 100%;
-    min-height: var(--mk-core-field-h, 36px);
+    min-height: var(--core-field-h, 36px);
     padding: 0 10px 0 12px;
-    border: 1px solid var(--mk-core-field-border, #c9ccc2);
+    border: 1px solid var(--core-field-border, #c9ccc2);
     border-radius: 4px;
     font: inherit;
     font-size: 13px;
     text-align: left;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: #fff;
     cursor: pointer;
     transition: border-color .15s, box-shadow .15s;
 }
 
-.mk-core-set__choices-toggle:hover {
+.core-set__choices-toggle:hover {
     border-color: #a7aaad;
 }
 
-.mk-core-set__choices.is-open .mk-core-set__choices-toggle,
-.mk-core-set__choices-toggle:focus-visible {
-    border-color: var(--mk-core-accent-dark, #88a24c);
+.core-set__choices.is-open .core-set__choices-toggle,
+.core-set__choices-toggle:focus-visible {
+    border-color: var(--core-accent-dark, #88a24c);
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .25);
     outline: none;
 }
 
-.mk-core-set__choices-text {
+.core-set__choices-text {
     flex: 1;
     min-width: 0;
     overflow: hidden;
@@ -3866,7 +3866,7 @@ textarea.mk-core-set__input {
     white-space: nowrap;
 }
 
-.mk-core-set__choices-count {
+.core-set__choices-count {
     flex: none;
     padding: 1px 7px;
     border-radius: 999px;
@@ -3877,11 +3877,11 @@ textarea.mk-core-set__input {
     font-variant-numeric: tabular-nums;
 }
 
-.mk-core-set__choices.is-open .mk-core-accounts__caret {
+.core-set__choices.is-open .core-accounts__caret {
     transform: rotate(180deg);
 }
 
-.mk-core-set__choices-list {
+.core-set__choices-list {
     position: absolute;
     z-index: 60;
     top: 100%;
@@ -3890,17 +3890,17 @@ textarea.mk-core-set__input {
     display: flex;
     flex-direction: column;
     padding: 6px;
-    border: 1px solid var(--mk-core-border);
+    border: 1px solid var(--core-border);
     border-radius: 10px;
     background: #fff;
     box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
 }
 
-.mk-core-set__choices-list[hidden] {
+.core-set__choices-list[hidden] {
     display: none;
 }
 
-.mk-core-set__choice {
+.core-set__choice {
     position: relative;
     display: flex;
     align-items: center;
@@ -3912,59 +3912,59 @@ textarea.mk-core-set__input {
     cursor: pointer;
 }
 
-.mk-core-set__choice:hover {
-    background: var(--mk-core-surface);
+.core-set__choice:hover {
+    background: var(--core-surface);
 }
 
-.mk-core-set__choice input {
+.core-set__choice input {
     position: absolute;
     opacity: 0;
     pointer-events: none;
 }
 
-.mk-core-set__choice-box {
+.core-set__choice-box {
     flex: none;
     width: 16px;
     height: 16px;
-    border: 1px solid var(--mk-core-field-border, #c9ccc2);
+    border: 1px solid var(--core-field-border, #c9ccc2);
     border-radius: 3px;
     background: #fff no-repeat center / 12px 12px;
 }
 
-.mk-core-set__choice input:checked + .mk-core-set__choice-box {
-    border-color: var(--mk-core-primary, #3c8b3c);
-    background-color: var(--mk-core-primary, #3c8b3c);
+.core-set__choice input:checked + .core-set__choice-box {
+    border-color: var(--core-primary, #3c8b3c);
+    background-color: var(--core-primary, #3c8b3c);
     background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27M2.5 6.2 5 8.6 9.6 3.6%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");
 }
 
-.mk-core-set__choice input:focus-visible + .mk-core-set__choice-box {
+.core-set__choice input:focus-visible + .core-set__choice-box {
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
 }
 
-.mk-core-set__row.is-off .mk-core-set__choices {
+.core-set__row.is-off .core-set__choices {
     opacity: .55;
 }
 
 /* the sessions panel: as wide as a session needs – each one in one line (on a phone it may wrap) */
-.mk-core-accounts__sessions-panel {
+.core-accounts__sessions-panel {
     width: max-content;
     min-width: 320px;
     max-width: calc(100vw - 16px);
 }
 
-.mk-core-accounts__session-meta {
+.core-accounts__session-meta {
     white-space: nowrap;
 }
 
 @media (max-width: 600px) {
-    .mk-core-accounts__session-meta {
+    .core-accounts__session-meta {
         white-space: normal;
     }
 }
 
 /* how fresh the last activity is: a dot after its time – online green (a soft pulse), the last 24 hours yellow,
    the last week orange */
-.mk-core-accounts__dot {
+.core-accounts__dot {
     position: relative;
     display: inline-block;
     width: 8px;
@@ -3974,26 +3974,26 @@ textarea.mk-core-set__input {
     vertical-align: 1px;
 }
 
-.mk-core-accounts__dot--online { background: #4caf50; }
-.mk-core-accounts__dot--day { background: #f5c518; }
-.mk-core-accounts__dot--week { background: #f08c2b; }
+.core-accounts__dot--online { background: #4caf50; }
+.core-accounts__dot--day { background: #f5c518; }
+.core-accounts__dot--week { background: #f08c2b; }
 
-.mk-core-accounts__dot--online::after {
+.core-accounts__dot--online::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: 50%;
     background: #4caf50;
-    animation: mk-core-online 2.4s ease-out infinite;
+    animation: core-online 2.4s ease-out infinite;
 }
 
-@keyframes mk-core-online {
+@keyframes core-online {
     0% { opacity: .35; transform: scale(1); }
     70%, 100% { opacity: 0; transform: scale(1.9); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .mk-core-accounts__dot--online::after {
+    .core-accounts__dot--online::after {
         animation: none;
         opacity: .2;
         transform: scale(1.6);
@@ -4002,187 +4002,187 @@ textarea.mk-core-set__input {
 
 /* ---- a select and a date with a time: the fields' look, as wide as they need ---- */
 
-.mk-core-set .mk-core-set__module-form select.mk-core-set__select {
+.core-set .core-set__module-form select.core-set__select {
     flex: 0 1 360px;
     min-width: 240px;
-    min-height: var(--mk-core-field-h, 36px);
+    min-height: var(--core-field-h, 36px);
     padding: 0 30px 0 12px;
 }
 
-.mk-core-set .mk-core-set__module-form input.mk-core-set__datetime {
+.core-set .core-set__module-form input.core-set__datetime {
     flex: 0 0 auto;
     width: 220px;
 }
 
-/* ---- MK Core's own date and time picker: a field like the others, a white panel, the panel's green ---- */
+/* ---- _Core's own date and time picker: a field like the others, a white panel, the panel's green ---- */
 
-.mk-core-set__dt {
+.core-set__dt {
     position: relative;
     flex: 0 0 auto;
 }
 
-.mk-core-set__dt-toggle {
+.core-set__dt-toggle {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     min-width: 220px;
-    min-height: var(--mk-core-field-h, 36px);
+    min-height: var(--core-field-h, 36px);
     padding: 0 10px;
-    border: 1px solid var(--mk-core-field-border, #c9ccc2);
+    border: 1px solid var(--core-field-border, #c9ccc2);
     border-radius: 4px;
     font: inherit;
     font-size: 14px;
     text-align: left;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: #fff;
     cursor: pointer;
     transition: border-color .15s, box-shadow .15s;
     font-variant-numeric: tabular-nums;
 }
 
-.mk-core-set__dt-toggle .dashicons {
+.core-set__dt-toggle .dashicons {
     width: 18px;
     height: 18px;
     font-size: 18px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-set__dt-text {
+.core-set__dt-text {
     flex: 1;
 }
 
-.mk-core-set__dt.is-empty .mk-core-set__dt-text {
+.core-set__dt.is-empty .core-set__dt-text {
     color: #8c8f94;
 }
 
-.mk-core-set__dt-toggle:hover {
+.core-set__dt-toggle:hover {
     border-color: #a7aaad;
 }
 
-.mk-core-set__dt.is-open .mk-core-set__dt-toggle,
-.mk-core-set__dt-toggle:focus-visible {
-    border-color: var(--mk-core-accent-dark, #88a24c);
+.core-set__dt.is-open .core-set__dt-toggle,
+.core-set__dt-toggle:focus-visible {
+    border-color: var(--core-accent-dark, #88a24c);
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .25);
     outline: none;
 }
 
-.mk-core-set__dt.is-open .mk-core-accounts__caret {
+.core-set__dt.is-open .core-accounts__caret {
     transform: rotate(180deg);
 }
 
-.mk-core-set__dt-pop {
+.core-set__dt-pop {
     position: absolute;
     z-index: 60;
     top: 100%;
     left: 0;
     width: 300px;
     padding: 12px;
-    border: 1px solid var(--mk-core-border);
+    border: 1px solid var(--core-border);
     border-radius: 10px;
     background: #fff;
     box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
 }
 
-.mk-core-set__dt-pop[hidden] {
+.core-set__dt-pop[hidden] {
     display: none;
 }
 
-.mk-core-set__dt-head {
+.core-set__dt-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 8px;
 }
 
-.mk-core-set__dt-head strong {
+.core-set__dt-head strong {
     font-size: 14px;
     text-transform: capitalize;
 }
 
-.mk-core-set__dt-nav,
-.mk-core-set__dt-day {
+.core-set__dt-nav,
+.core-set__dt-day {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     border: 0;
     border-radius: 6px;
     font: inherit;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: transparent;
     cursor: pointer;
     transition: background-color .15s, color .15s;
 }
 
-.mk-core-set__dt-nav {
+.core-set__dt-nav {
     width: 30px;
     height: 30px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-set__dt-nav:hover,
-.mk-core-set__dt-day:hover {
-    color: var(--mk-core-ink);
-    background: var(--mk-core-surface);
+.core-set__dt-nav:hover,
+.core-set__dt-day:hover {
+    color: var(--core-ink);
+    background: var(--core-surface);
 }
 
-.mk-core-set__dt-nav .dashicons {
+.core-set__dt-nav .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
 }
 
-.mk-core-set__dt-grid {
+.core-set__dt-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 2px;
 }
 
-.mk-core-set__dt-dow {
+.core-set__dt-dow {
     padding: 4px 0 6px;
     font-size: 11px;
     font-weight: 600;
     text-align: center;
     text-transform: uppercase;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-set__dt-day {
+.core-set__dt-day {
     height: 34px;
     font-size: 13px;
     font-variant-numeric: tabular-nums;
 }
 
-.mk-core-set__dt-day.is-today {
-    box-shadow: inset 0 0 0 1px var(--mk-core-accent-dark, #88a24c);
+.core-set__dt-day.is-today {
+    box-shadow: inset 0 0 0 1px var(--core-accent-dark, #88a24c);
 }
 
-.mk-core-set__dt-day.is-on,
-.mk-core-set__dt-day.is-on:hover {
+.core-set__dt-day.is-on,
+.core-set__dt-day.is-on:hover {
     font-weight: 600;
     color: #fff;
-    background: var(--mk-core-primary, #3c8b3c);
+    background: var(--core-primary, #3c8b3c);
 }
 
-.mk-core-set__dt-time {
+.core-set__dt-time {
     display: flex;
     align-items: center;
     gap: 6px;
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px solid var(--mk-core-border);
+    border-top: 1px solid var(--core-border);
 }
 
-.mk-core-set__dt-time-label {
+.core-set__dt-time-label {
     margin-right: auto;
     font-size: 13px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-set .mk-core-set__dt-time select {
+.core-set .core-set__dt-time select {
     min-width: 64px;
     min-height: 32px;
     padding: 0 26px 0 10px;
-    border: 1px solid var(--mk-core-field-border, #c9ccc2);
+    border: 1px solid var(--core-field-border, #c9ccc2);
     border-radius: 4px;
     font-size: 14px;
     font-variant-numeric: tabular-nums;
@@ -4191,26 +4191,26 @@ textarea.mk-core-set__input {
     cursor: pointer;
 }
 
-.mk-core-set .mk-core-set__dt-time select:focus {
-    border-color: var(--mk-core-accent-dark, #88a24c);
+.core-set .core-set__dt-time select:focus {
+    border-color: var(--core-accent-dark, #88a24c);
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .25);
     outline: none;
 }
 
-.mk-core-set__dt-colon {
+.core-set__dt-colon {
     font-weight: 600;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-set__dt-foot {
+.core-set__dt-foot {
     display: flex;
     align-items: center;
     gap: 4px;
     margin-top: 10px;
 }
 
-.mk-core-set__dt-link,
-.mk-core-set__dt-done {
+.core-set__dt-link,
+.core-set__dt-done {
     height: 30px;
     padding: 0 10px;
     border: 0;
@@ -4221,35 +4221,35 @@ textarea.mk-core-set__input {
     cursor: pointer;
 }
 
-.mk-core-set__dt-link {
-    color: var(--mk-core-muted);
+.core-set__dt-link {
+    color: var(--core-muted);
     background: transparent;
 }
 
-.mk-core-set__dt-link:hover {
-    color: var(--mk-core-ink);
-    background: var(--mk-core-surface);
+.core-set__dt-link:hover {
+    color: var(--core-ink);
+    background: var(--core-surface);
 }
 
-.mk-core-set__dt-done {
+.core-set__dt-done {
     margin-left: auto;
     color: #fff;
-    background: var(--mk-core-primary, #3c8b3c);
+    background: var(--core-primary, #3c8b3c);
 }
 
-.mk-core-set__dt-done:hover {
-    background: var(--mk-core-primary-hover, #327532);
+.core-set__dt-done:hover {
+    background: var(--core-primary-hover, #327532);
 }
 
 /* a select keeps its arrow (the fields’ own background would hide WordPress’s) */
-.mk-core-set .mk-core-set__module-form select.mk-core-set__select {
+.core-set .core-set__module-form select.core-set__select {
     appearance: none;
     background: #fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath d=%27M4 6l4 4 4-4%27 fill=%27none%27 stroke=%27%23646970%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") no-repeat right 10px center / 14px 14px;
     cursor: pointer;
 }
 
 /* a textarea like the inputs: the same side padding, its first line where an input's text sits */
-.mk-core-set .mk-core-set__module-form textarea.mk-core-set__input:not(.mk-core-set__code) {
+.core-set .core-set__module-form textarea.core-set__input:not(.core-set__code) {
     padding: 8px 12px;
     font-size: 14px;
     line-height: 1.5;
@@ -4257,14 +4257,14 @@ textarea.mk-core-set__input {
 
 /* a greyed row (`needs` off): every kind of field greyed and out of reach – a select, a textarea, a date, tags, a
    field with a prefix */
-.mk-core-set__row.is-off .mk-core-set__field {
+.core-set__row.is-off .core-set__field {
     opacity: .5;
     pointer-events: none;
 }
 
 /* „Wszyscy zalogowani” by the roles: not one of the chips – a grey pill without a frame, a line after it; while all are
    ticked filled green with white words */
-.mk-core-set .mk-core-set__chip--all {
+.core-set .core-set__chip--all {
     position: relative;
     gap: 6px;
     margin-right: 13px;
@@ -4274,75 +4274,75 @@ textarea.mk-core-set__input {
     font: inherit;
     font-size: 13px;
     font-weight: 600;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: #eef0e8;
 }
 
-.mk-core-set .mk-core-set__chip--all::after {
+.core-set .core-set__chip--all::after {
     content: "";
     position: absolute;
     top: 6px;
     right: -11px;
     bottom: 6px;
-    border-left: 1px solid var(--mk-core-field-border, #c9ccc2);
+    border-left: 1px solid var(--core-field-border, #c9ccc2);
 }
 
-.mk-core-set .mk-core-set__chip--all:hover,
-.mk-core-set .mk-core-set__chip--all:focus-visible {
+.core-set .core-set__chip--all:hover,
+.core-set .core-set__chip--all:focus-visible {
     background: #e3e7d8;
 }
 
-.mk-core-set .mk-core-set__chip--all .dashicons {
+.core-set .core-set__chip--all .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-set .mk-core-set__chip--all.is-on {
+.core-set .core-set__chip--all.is-on {
     border-color: transparent;
     color: #fff;
-    background: var(--mk-core-primary, #3c8b3c);
+    background: var(--core-primary, #3c8b3c);
 }
 
-.mk-core-set .mk-core-set__chip--all.is-on:hover,
-.mk-core-set .mk-core-set__chip--all.is-on:focus-visible {
-    background: var(--mk-core-primary-hover, #327532);
+.core-set .core-set__chip--all.is-on:hover,
+.core-set .core-set__chip--all.is-on:focus-visible {
+    background: var(--core-primary-hover, #327532);
 }
 
-.mk-core-set .mk-core-set__chip--all.is-on .dashicons {
+.core-set .core-set__chip--all.is-on .dashicons {
     color: #fff;
 }
 
 /* a grandchild (Kontakt → Telefon → Numer): its label one step further in, its own branch from its switch; the
    child's line carried on past it when another child follows (`through`); a child followed only by grandchildren
    ends its line at its label (`last`) */
-.mk-core-set .mk-core-set__row--grandchild .mk-core-set__name {
+.core-set .core-set__row--grandchild .core-set__name {
     padding-left: 48px;
 }
 
-.mk-core-set .mk-core-set__row--grandchild::before,
-.mk-core-set .mk-core-set__row--grandchild::after {
+.core-set .core-set__row--grandchild::before,
+.core-set .core-set__row--grandchild::after {
     left: 32px;
 }
 
-.mk-core-set .mk-core-set__row--child:not(.mk-core-set__row--grandchild) + .mk-core-set__row--grandchild::before {
+.core-set .core-set__row--child:not(.core-set__row--grandchild) + .core-set__row--grandchild::before {
     top: -6px;
 }
 
-.mk-core-set .mk-core-set__row--grandchild:not(:has(+ .mk-core-set__row--grandchild))::before {
+.core-set .core-set__row--grandchild:not(:has(+ .core-set__row--grandchild))::before {
     bottom: calc(100% - 28px);
 }
 
-.mk-core-set .mk-core-set__row--grandchild.mk-core-set__row--grandchild:has(+ .mk-core-set__row--grandchild)::before {
+.core-set .core-set__row--grandchild.core-set__row--grandchild:has(+ .core-set__row--grandchild)::before {
     bottom: 0;
 }
 
-.mk-core-set .mk-core-set__row--last::before {
+.core-set .core-set__row--last::before {
     bottom: calc(100% - 28px);
 }
 
-.mk-core-set .mk-core-set__row--through > .mk-core-set__name::before {
+.core-set .core-set__row--through > .core-set__name::before {
     content: "";
     position: absolute;
     top: 0;
@@ -4352,26 +4352,26 @@ textarea.mk-core-set__input {
 }
 
 /* a field of another mode (`needs` on a select's value) – out of sight; so its group's name, its line, its card */
-.mk-core-set .mk-core-set__module-form .mk-core-set__row.is-hidden,
-.mk-core-set .mk-core-set__module-form .mk-core-set__card.is-hidden {
+.core-set .core-set__module-form .core-set__row.is-hidden,
+.core-set .core-set__module-form .core-set__card.is-hidden {
     display: none;
 }
 
 /* Przywróć domyślne – a menu like Synchronizacja: this tab or everything */
-.mk-core-set .mk-core-set__reset-menu {
+.core-set .core-set__reset-menu {
     position: relative;
     display: inline-block;
 }
 
-.mk-core-set .mk-core-set__reset-menu > summary {
+.core-set .core-set__reset-menu > summary {
     list-style: none;
 }
 
-.mk-core-set .mk-core-set__reset-menu > summary::-webkit-details-marker {
+.core-set .core-set__reset-menu > summary::-webkit-details-marker {
     display: none;
 }
 
-.mk-core-set .mk-core-set__reset-caret {
+.core-set .core-set__reset-caret {
     width: 14px;
     height: 14px;
     margin-left: 2px;
@@ -4379,11 +4379,11 @@ textarea.mk-core-set__input {
     transition: transform .15s;
 }
 
-.mk-core-set .mk-core-set__reset-menu[open] .mk-core-set__reset-caret {
+.core-set .core-set__reset-menu[open] .core-set__reset-caret {
     transform: rotate(180deg);
 }
 
-.mk-core-set .mk-core-set__reset-list {
+.core-set .core-set__reset-list {
     position: absolute;
     top: calc(100% + 6px);
     left: 0;
@@ -4391,13 +4391,13 @@ textarea.mk-core-set__input {
     display: grid;
     min-width: 280px;
     padding: 6px;
-    border: 1px solid var(--mk-core-border);
+    border: 1px solid var(--core-border);
     border-radius: 6px;
     background: #fff;
     box-shadow: 0 6px 20px rgba(0, 0, 0, .12);
 }
 
-.mk-core-set .mk-core-set__reset-item {
+.core-set .core-set__reset-item {
     display: flex;
     align-items: flex-start;
     gap: 10px;
@@ -4409,41 +4409,41 @@ textarea.mk-core-set__input {
     font-size: 13px;
     font-weight: 600;
     text-align: left;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: none;
     cursor: pointer;
 }
 
-.mk-core-set .mk-core-set__reset-item:hover,
-.mk-core-set .mk-core-set__reset-item:focus-visible {
+.core-set .core-set__reset-item:hover,
+.core-set .core-set__reset-item:focus-visible {
     color: #b32d2e;
     background: #fcf0f1;
 }
 
-.mk-core-set .mk-core-set__reset-item .dashicons {
+.core-set .core-set__reset-item .dashicons {
     flex: none;
     width: 18px;
     height: 18px;
     font-size: 18px;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-.mk-core-set .mk-core-set__reset-item:hover .dashicons,
-.mk-core-set .mk-core-set__reset-item:focus-visible .dashicons {
+.core-set .core-set__reset-item:hover .dashicons,
+.core-set .core-set__reset-item:focus-visible .dashicons {
     color: #b32d2e;
 }
 
-.mk-core-set .mk-core-set__reset-item small {
+.core-set .core-set__reset-item small {
     display: block;
     margin-top: 2px;
     font-size: 12px;
     font-weight: 400;
-    color: var(--mk-core-muted);
+    color: var(--core-muted);
 }
 
-/* a select as MK Core's dropdown (assets/js/settings.js): the select hidden, the dropdown as wide as the select was */
-.mk-core-set .mk-core-set__module-form select.mk-core-set__select.is-enhanced,
-.mk-core-set select.mk-core-accounts__filter.is-enhanced {
+/* a select as _Core's dropdown (assets/js/settings.js): the select hidden, the dropdown as wide as the select was */
+.core-set .core-set__module-form select.core-set__select.is-enhanced,
+.core-set select.core-accounts__filter.is-enhanced {
     position: absolute;
     width: 1px;
     min-width: 0;
@@ -4455,66 +4455,66 @@ textarea.mk-core-set__input {
     pointer-events: none;
 }
 
-.mk-core-set .mk-core-set__dropdown {
+.core-set .core-set__dropdown {
     flex: 0 1 360px;
     min-width: 240px;
 }
 
-.mk-core-set .mk-core-set__dropdown .mk-core-set__choices-toggle {
+.core-set .core-set__dropdown .core-set__choices-toggle {
     font-size: 14px;
 }
 
 
 /* an option: the whole line, the chosen one bold with a green tick */
-.mk-core-set .mk-core-set__option {
+.core-set .core-set__option {
     justify-content: space-between;
     width: 100%;
     border: 0;
     font: inherit;
     font-size: 14px;
     text-align: left;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: none;
 }
 
-.mk-core-set .mk-core-set__option:focus-visible {
+.core-set .core-set__option:focus-visible {
     outline: none;
-    background: var(--mk-core-surface);
+    background: var(--core-surface);
 }
 
-.mk-core-set .mk-core-set__option-tick {
+.core-set .core-set__option-tick {
     flex: none;
     width: 18px;
     height: 18px;
     font-size: 18px;
-    color: var(--mk-core-primary, #3c8b3c);
+    color: var(--core-primary, #3c8b3c);
     visibility: hidden;
 }
 
-.mk-core-set .mk-core-set__option.is-chosen {
+.core-set .core-set__option.is-chosen {
     font-weight: 600;
 }
 
-.mk-core-set .mk-core-set__option.is-chosen .mk-core-set__option-tick {
+.core-set .core-set__option.is-chosen .core-set__option-tick {
     visibility: visible;
 }
 
-.mk-core-set .mk-core-set__row.is-off .mk-core-set__dropdown {
+.core-set .core-set__row.is-off .core-set__dropdown {
     opacity: .55;
 }
 
 /* Użytkownicy: the filter's dropdown – the toolbar's height, as wide as its words */
-.mk-core-set .mk-core-accounts__filter-box .mk-core-set__dropdown {
+.core-set .core-accounts__filter-box .core-set__dropdown {
     flex: none;
     min-width: 200px;
 }
 
-.mk-core-set .mk-core-accounts__filter-box .mk-core-set__choices-toggle {
+.core-set .core-accounts__filter-box .core-set__choices-toggle {
     min-height: 34px;
     font-size: 13px;
 }
 
-.mk-core-set .mk-core-accounts__filter-box .mk-core-set__option {
+.core-set .core-accounts__filter-box .core-set__option {
     font-size: 13px;
 }
 
@@ -4523,43 +4523,43 @@ textarea.mk-core-set__input {
    closed: one look for all – a field: white, the fields' border, 36px (a select, a choices field, Synchronizacja,
    Przywróć domyślne); open: the green border and ring, the list in graphite like WordPress's menu – 1px below the
    button, 1px between the lines, the chosen one bold with a green tick */
-.mk-core-set .mk-core-set__choices-toggle,
-.mk-core-transfer .mk-core-transfer__toggle,
-.mk-core-set .mk-core-set__actions .mk-core-set__reset {
-    min-height: var(--mk-core-field-h, 36px);
+.core-set .core-set__choices-toggle,
+.core-transfer .core-transfer__toggle,
+.core-set .core-set__actions .core-set__reset {
+    min-height: var(--core-field-h, 36px);
     padding: 0 10px 0 12px;
-    border: 1px solid var(--mk-core-field-border, #c9ccc2);
+    border: 1px solid var(--core-field-border, #c9ccc2);
     border-radius: 4px;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: #fff;
     box-shadow: none;
 }
 
-.mk-core-transfer .mk-core-transfer__toggle,
-.mk-core-set .mk-core-set__actions .mk-core-set__reset {
-    height: var(--mk-core-field-h, 36px);
+.core-transfer .core-transfer__toggle,
+.core-set .core-set__actions .core-set__reset {
+    height: var(--core-field-h, 36px);
     padding: 0 10px 0 12px;
 }
 
-.mk-core-set .mk-core-set__choices-toggle:hover,
-.mk-core-transfer .mk-core-transfer__toggle:hover,
-.mk-core-set .mk-core-set__actions .mk-core-set__reset:hover {
+.core-set .core-set__choices-toggle:hover,
+.core-transfer .core-transfer__toggle:hover,
+.core-set .core-set__actions .core-set__reset:hover {
     border-color: #a7aaad;
-    color: var(--mk-core-ink);
+    color: var(--core-ink);
     background: #fff;
 }
 
-.mk-core-set .mk-core-set__choices.is-open .mk-core-set__choices-toggle,
-.mk-core-transfer[open] .mk-core-transfer__toggle,
-.mk-core-set .mk-core-set__reset-menu[open] .mk-core-set__reset {
-    border-color: var(--mk-core-accent-dark, #88a24c);
+.core-set .core-set__choices.is-open .core-set__choices-toggle,
+.core-transfer[open] .core-transfer__toggle,
+.core-set .core-set__reset-menu[open] .core-set__reset {
+    border-color: var(--core-accent-dark, #88a24c);
     border-radius: 4px;
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .25);
 }
 
 /* the list */
-.mk-core-set .mk-core-set__choices .mk-core-set__choices-list,
-.mk-core-set .mk-core-set__reset-list {
+.core-set .core-set__choices .core-set__choices-list,
+.core-set .core-set__reset-list {
     top: calc(100% + 1px);
     gap: 1px;
     margin-top: 0;
@@ -4572,48 +4572,48 @@ textarea.mk-core-set__input {
 }
 
 /* its lines */
-.mk-core-set .mk-core-set__choices .mk-core-set__choice,
-.mk-core-set .mk-core-set__choices .mk-core-set__option,
-.mk-core-set .mk-core-set__reset-item {
+.core-set .core-set__choices .core-set__choice,
+.core-set .core-set__choices .core-set__option,
+.core-set .core-set__reset-item {
     border-radius: 5px;
     color: #f0f0f1;
     background: transparent;
 }
 
-.mk-core-set .mk-core-set__choices .mk-core-set__choice:hover,
-.mk-core-set .mk-core-set__choices .mk-core-set__option:focus-visible,
-.mk-core-set .mk-core-set__choices .mk-core-set__option.is-chosen,
-.mk-core-set .mk-core-set__reset-item:hover,
-.mk-core-set .mk-core-set__reset-item:focus-visible {
+.core-set .core-set__choices .core-set__choice:hover,
+.core-set .core-set__choices .core-set__option:focus-visible,
+.core-set .core-set__choices .core-set__option.is-chosen,
+.core-set .core-set__reset-item:hover,
+.core-set .core-set__reset-item:focus-visible {
     color: #fff;
     background: #2c3338;
 }
 
-.mk-core-set .mk-core-set__choices .mk-core-set__option-tick {
+.core-set .core-set__choices .core-set__option-tick {
     color: #9ec25a;
 }
 
 /* the choices' boxes on graphite: a light frame, ticked – green as before */
-.mk-core-set .mk-core-set__choices .mk-core-set__choice-box {
+.core-set .core-set__choices .core-set__choice-box {
     border-color: #646970;
     background-color: #2c3338;
 }
 
-.mk-core-set .mk-core-set__choices .mk-core-set__choice input:checked + .mk-core-set__choice-box {
-    border-color: var(--mk-core-primary, #3c8b3c);
-    background-color: var(--mk-core-primary, #3c8b3c);
+.core-set .core-set__choices .core-set__choice input:checked + .core-set__choice-box {
+    border-color: var(--core-primary, #3c8b3c);
+    background-color: var(--core-primary, #3c8b3c);
 }
 
 /* Przywróć domyślne's lines: grey icons and notes, red when pointed at (it deletes) */
-.mk-core-set .mk-core-set__reset-item .dashicons,
-.mk-core-set .mk-core-set__reset-item small {
+.core-set .core-set__reset-item .dashicons,
+.core-set .core-set__reset-item small {
     color: #a7aaad;
 }
 
-.mk-core-set .mk-core-set__reset-item:hover,
-.mk-core-set .mk-core-set__reset-item:focus-visible,
-.mk-core-set .mk-core-set__reset-item:hover .dashicons,
-.mk-core-set .mk-core-set__reset-item:focus-visible .dashicons {
+.core-set .core-set__reset-item:hover,
+.core-set .core-set__reset-item:focus-visible,
+.core-set .core-set__reset-item:hover .dashicons,
+.core-set .core-set__reset-item:focus-visible .dashicons {
     color: #ff8085;
 }
 
@@ -4621,21 +4621,21 @@ textarea.mk-core-set__input {
         „more”, the dialogs' role and date – closed like a field, open in graphite 1px below ---- */
 
 /* closed */
-.mk-core-accounts__menu-toggle {
-    height: var(--mk-core-field-h, 36px);
+.core-accounts__menu-toggle {
+    height: var(--core-field-h, 36px);
     padding: 0 10px 0 12px;
 }
 
-.mk-core-accounts__menu-toggle[aria-expanded="true"],
-.mk-core-set__dt.is-open .mk-core-set__dt-toggle {
-    border-color: var(--mk-core-accent-dark, #88a24c);
+.core-accounts__menu-toggle[aria-expanded="true"],
+.core-set__dt.is-open .core-set__dt-toggle {
+    border-color: var(--core-accent-dark, #88a24c);
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .25);
 }
 
 /* the graphite panels */
-.mk-core-set__dt-pop,
-.mk-core-transfer .mk-core-transfer__menu,
-.mk-core-accounts__menu-list {
+.core-set__dt-pop,
+.core-transfer .core-transfer__menu,
+.core-accounts__menu-list {
     border: 0;
     border-radius: 8px;
     color: #f0f0f1;
@@ -4643,220 +4643,220 @@ textarea.mk-core-set__input {
     box-shadow: 0 12px 30px rgba(0, 0, 0, .3);
 }
 
-.mk-core-set__dt-pop {
+.core-set__dt-pop {
     top: calc(100% + 1px);
 }
 
-.mk-core-transfer .mk-core-transfer__menu {
+.core-transfer .core-transfer__menu {
     top: calc(100% + 1px);
 }
 
 /* Akcje opens upwards (the list's foot) – 1px above */
-.mk-core-accounts__bulk .mk-core-accounts__menu-list {
+.core-accounts__bulk .core-accounts__menu-list {
     bottom: calc(100% + 1px);
 }
 
-.mk-core-accounts__menu-list {
+.core-accounts__menu-list {
     gap: 1px;
 }
 
 /* the lines */
-.mk-core-accounts__bulk-do,
-.mk-core-transfer .mk-core-transfer__item {
+.core-accounts__bulk-do,
+.core-transfer .core-transfer__item {
     border-radius: 5px;
     color: #f0f0f1;
 }
 
-.mk-core-accounts__bulk-do .dashicons,
-.mk-core-transfer .mk-core-transfer__item .dashicons {
+.core-accounts__bulk-do .dashicons,
+.core-transfer .core-transfer__item .dashicons {
     color: #a7aaad;
 }
 
-.mk-core-accounts__bulk-do:not(:disabled):hover,
-.mk-core-accounts__bulk-do:focus-visible,
-.mk-core-transfer .mk-core-transfer__item:hover,
-.mk-core-transfer .mk-core-transfer__item:focus-visible,
-.mk-core-transfer .mk-core-transfer__item[aria-expanded="true"] {
+.core-accounts__bulk-do:not(:disabled):hover,
+.core-accounts__bulk-do:focus-visible,
+.core-transfer .core-transfer__item:hover,
+.core-transfer .core-transfer__item:focus-visible,
+.core-transfer .core-transfer__item[aria-expanded="true"] {
     color: #fff;
     background: #2c3338;
 }
 
-.mk-core-accounts__bulk-do[data-bulk="logout"]:not(:disabled):hover,
-.mk-core-accounts__bulk-do[data-bulk="block"]:not(:disabled):hover,
-.mk-core-accounts__bulk-do[data-bulk="logout"]:not(:disabled):hover .dashicons,
-.mk-core-accounts__bulk-do[data-bulk="block"]:not(:disabled):hover .dashicons,
-.mk-core-accounts__more .is-danger:hover,
-.mk-core-accounts__more .is-danger:hover .dashicons {
+.core-accounts__bulk-do[data-bulk="logout"]:not(:disabled):hover,
+.core-accounts__bulk-do[data-bulk="block"]:not(:disabled):hover,
+.core-accounts__bulk-do[data-bulk="logout"]:not(:disabled):hover .dashicons,
+.core-accounts__bulk-do[data-bulk="block"]:not(:disabled):hover .dashicons,
+.core-accounts__more .is-danger:hover,
+.core-accounts__more .is-danger:hover .dashicons {
     color: #ff8085;
 }
 
-.mk-core-accounts__bulk-do[data-bulk="unblock"]:not(:disabled):hover .dashicons {
+.core-accounts__bulk-do[data-bulk="unblock"]:not(:disabled):hover .dashicons {
     color: #9ec25a;
 }
 
 /* Synchronizacja's inside on graphite */
-.mk-core-transfer .mk-core-transfer__scopes {
+.core-transfer .core-transfer__scopes {
     background: #2c3338;
 }
 
-.mk-core-transfer .mk-core-transfer__scope-option > span {
+.core-transfer .core-transfer__scope-option > span {
     color: #a7aaad;
 }
 
-.mk-core-transfer .mk-core-transfer__scope-option:hover > span {
+.core-transfer .core-transfer__scope-option:hover > span {
     color: #fff;
 }
 
-.mk-core-transfer .mk-core-transfer__scope-option input:checked + span {
+.core-transfer .core-transfer__scope-option input:checked + span {
     color: #fff;
     background: #3c434a;
     box-shadow: none;
 }
 
-.mk-core-transfer .mk-core-transfer__scope-option input:checked + span .dashicons,
-.mk-core-transfer .mk-core-transfer__heading .dashicons {
+.core-transfer .core-transfer__scope-option input:checked + span .dashicons,
+.core-transfer .core-transfer__heading .dashicons {
     color: #9ec25a;
 }
 
-.mk-core-transfer .mk-core-transfer__scope,
-.mk-core-transfer .mk-core-transfer__note {
+.core-transfer .core-transfer__scope,
+.core-transfer .core-transfer__note {
     color: #a7aaad;
 }
 
-.mk-core-transfer .mk-core-transfer__heading {
+.core-transfer .core-transfer__heading {
     color: #8c8f94;
 }
 
-.mk-core-transfer .mk-core-transfer__group + .mk-core-transfer__group {
+.core-transfer .core-transfer__group + .core-transfer__group {
     border-top-color: #2c3338;
 }
 
-.mk-core-transfer .mk-core-transfer__code {
+.core-transfer .core-transfer__code {
     border-color: #3c434a;
     color: #f0f0f1;
     background: #2c3338;
 }
 
-.mk-core-transfer .mk-core-transfer__copied .mk-core-transfer__code {
+.core-transfer .core-transfer__copied .core-transfer__code {
     color: #c3c4c7;
     background: #2c3338;
 }
 
-.mk-core-transfer .mk-core-transfer__copy {
+.core-transfer .core-transfer__copy {
     color: #c3c4c7;
     background: #3c434a;
     box-shadow: none;
 }
 
-.mk-core-transfer .mk-core-transfer__copy:hover,
-.mk-core-transfer .mk-core-transfer__copy:focus-visible {
+.core-transfer .core-transfer__copy:hover,
+.core-transfer .core-transfer__copy:focus-visible {
     color: #9ec25a;
 }
 
-.mk-core-transfer .mk-core-transfer__done {
+.core-transfer .core-transfer__done {
     color: #9ec25a;
 }
 
-.mk-core-transfer .mk-core-transfer__cancel {
+.core-transfer .core-transfer__cancel {
     color: #f0f0f1;
 }
 
-.mk-core-transfer .mk-core-transfer__cancel:hover {
+.core-transfer .core-transfer__cancel:hover {
     background: #2c3338;
 }
 
 /* the date picker on graphite */
-.mk-core-set__dt-pop .mk-core-set__dt-head strong {
+.core-set__dt-pop .core-set__dt-head strong {
     color: #fff;
 }
 
-.mk-core-set__dt-pop .mk-core-set__dt-nav {
+.core-set__dt-pop .core-set__dt-nav {
     color: #a7aaad;
 }
 
-.mk-core-set__dt-pop .mk-core-set__dt-day {
+.core-set__dt-pop .core-set__dt-day {
     color: #f0f0f1;
 }
 
-.mk-core-set__dt-pop .mk-core-set__dt-nav:hover,
-.mk-core-set__dt-pop .mk-core-set__dt-day:hover {
+.core-set__dt-pop .core-set__dt-nav:hover,
+.core-set__dt-pop .core-set__dt-day:hover {
     color: #fff;
     background: #2c3338;
 }
 
-.mk-core-set__dt-pop .mk-core-set__dt-day:disabled {
+.core-set__dt-pop .core-set__dt-day:disabled {
     color: #50575e;
     background: transparent;
     cursor: default;
 }
 
-.mk-core-set__dt-pop .mk-core-set__dt-dow {
+.core-set__dt-pop .core-set__dt-dow {
     color: #8c8f94;
 }
 
-.mk-core-set__dt-pop .mk-core-set__dt-day.is-today {
+.core-set__dt-pop .core-set__dt-day.is-today {
     box-shadow: inset 0 0 0 1px #9ec25a;
 }
 
-.mk-core-set__dt-pop .mk-core-set__dt-day.is-on,
-.mk-core-set__dt-pop .mk-core-set__dt-day.is-on:hover {
+.core-set__dt-pop .core-set__dt-day.is-on,
+.core-set__dt-pop .core-set__dt-day.is-on:hover {
     color: #fff;
-    background: var(--mk-core-primary, #3c8b3c);
+    background: var(--core-primary, #3c8b3c);
 }
 
-.mk-core-set__dt-pop .mk-core-set__dt-time {
+.core-set__dt-pop .core-set__dt-time {
     border-top-color: #2c3338;
 }
 
-.mk-core-set__dt-pop .mk-core-set__dt-time-label,
-.mk-core-set__dt-pop .mk-core-set__dt-colon {
+.core-set__dt-pop .core-set__dt-time-label,
+.core-set__dt-pop .core-set__dt-colon {
     color: #a7aaad;
 }
 
-.mk-core-set__dt-pop .mk-core-set__dt-link {
+.core-set__dt-pop .core-set__dt-link {
     color: #c3c4c7;
 }
 
-.mk-core-set__dt-pop .mk-core-set__dt-link:hover {
+.core-set__dt-pop .core-set__dt-link:hover {
     color: #fff;
     background: #2c3338;
 }
 
 /* its hour and minutes: small dropdowns – on graphite their button a shade lighter, the list scrolls */
-.mk-core-set__dt-pop .mk-core-set__dropdown {
+.core-set__dt-pop .core-set__dropdown {
     flex: none;
     min-width: 76px;
 }
 
-.mk-core-set .mk-core-set__dt-pop .mk-core-set__choices-toggle {
+.core-set .core-set__dt-pop .core-set__choices-toggle {
     min-height: 32px;
     border-color: #3c434a;
     color: #f0f0f1;
     background: #2c3338;
 }
 
-.mk-core-set .mk-core-set__dt-pop .mk-core-set__choices-toggle:hover {
+.core-set .core-set__dt-pop .core-set__choices-toggle:hover {
     border-color: #646970;
     color: #fff;
     background: #2c3338;
 }
 
-.mk-core-set .mk-core-set__dt-pop .mk-core-set__choices.is-open .mk-core-set__choices-toggle {
+.core-set .core-set__dt-pop .core-set__choices.is-open .core-set__choices-toggle {
     border-color: #9ec25a;
 }
 
-.mk-core-set .mk-core-set__dt-pop .mk-core-set__choices-list {
+.core-set .core-set__dt-pop .core-set__choices-list {
     max-height: 220px;
     overflow-y: auto;
     background: #2c3338;
 }
 
-.mk-core-set .mk-core-set__dt-pop .mk-core-set__option:hover,
-.mk-core-set .mk-core-set__dt-pop .mk-core-set__option.is-chosen {
+.core-set .core-set__dt-pop .core-set__option:hover,
+.core-set .core-set__dt-pop .core-set__option.is-chosen {
     background: #3c434a;
 }
 
-.mk-core-set__dt-pop .mk-core-set__dt-time select.is-enhanced {
+.core-set__dt-pop .core-set__dt-time select.is-enhanced {
     position: absolute;
     width: 1px;
     min-width: 0;
@@ -4869,13 +4869,13 @@ textarea.mk-core-set__input {
 }
 
 /* Użytkownicy's dialogs: the role's dropdown and the date as wide as the dialog's field; the hidden select out */
-.mk-core-accounts__dialog .mk-core-set__dropdown,
-.mk-core-accounts__dialog .mk-core-set__dt,
-.mk-core-accounts__dialog .mk-core-set__dt-toggle {
+.core-accounts__dialog .core-set__dropdown,
+.core-accounts__dialog .core-set__dt,
+.core-accounts__dialog .core-set__dt-toggle {
     width: 100%;
 }
 
-.mk-core-accounts__dialog select.is-enhanced {
+.core-accounts__dialog select.is-enhanced {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -4886,29 +4886,29 @@ textarea.mk-core-set__input {
 }
 
 /* Synchronizacja: its lines like the other dropdowns – 34px, 1px between them */
-.mk-core-transfer .mk-core-transfer__group {
+.core-transfer .core-transfer__group {
     display: grid;
     gap: 1px;
 }
 
-.mk-core-transfer .mk-core-transfer__item {
+.core-transfer .core-transfer__item {
     min-height: 34px;
     padding: 0 10px;
 }
 
 /* a child row's field indented like its label (24px; a grandchild 48px) – the field visibly under its parent's; a line
    of columns stays as it is */
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--child:not(.mk-core-set__row--split) > .mk-core-set__field {
+.core-set .core-set__module-form .core-set__row--child:not(.core-set__row--split) > .core-set__field {
     padding-left: 24px;
 }
 
-.mk-core-set .mk-core-set__module-form .mk-core-set__row--grandchild:not(.mk-core-set__row--split) > .mk-core-set__field {
+.core-set .core-set__module-form .core-set__row--grandchild:not(.core-set__row--split) > .core-set__field {
     padding-left: 48px;
 }
 
 /* a command (`cli`): a small graphite chip at the far right of its line, a green $ (.env for a line of .env) – a click
    copies it */
-.mk-core-set .mk-core-cli {
+.core-set .core-cli {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -4924,43 +4924,43 @@ textarea.mk-core-set__input {
     cursor: pointer;
 }
 
-.mk-core-set .mk-core-cli::before {
+.core-set .core-cli::before {
     content: "$";
     color: #9ec25a;
 }
 
-.mk-core-set .mk-core-cli--env::before {
+.core-set .core-cli--env::before {
     content: ".env";
 }
 
-.mk-core-set .mk-core-cli .dashicons {
+.core-set .core-cli .dashicons {
     width: 12px;
     height: 12px;
     font-size: 12px;
     color: #8c8f94;
 }
 
-.mk-core-set .mk-core-cli:hover .dashicons,
-.mk-core-set .mk-core-cli:focus-visible .dashicons {
+.core-set .core-cli:hover .dashicons,
+.core-set .core-cli:focus-visible .dashicons {
     color: #fff;
 }
 
-.mk-core-set .mk-core-cli:focus-visible {
+.core-set .core-cli:focus-visible {
     outline: 2px solid #9ec25a;
     outline-offset: 1px;
 }
 
 /* a blocked field's chip stays clear (the row is greyed) */
-.mk-core-set .mk-core-set__row.is-off .mk-core-cli {
+.core-set .core-set__row.is-off .core-cli {
     pointer-events: auto;
 }
 
 /* Raport: the chip by Wyślij teraz at the right end, the forms' one in its own line */
-.mk-core-set .mk-core-report__actions {
+.core-set .core-report__actions {
     align-items: center;
 }
 
-.mk-core-set .mk-core-report__cli {
+.core-set .core-report__cli {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -4970,24 +4970,24 @@ textarea.mk-core-set__input {
 
 /* a field at least as tall as its label (36px) – a switch, a command chip, a short hint sit on the label's middle,
    not 4px above it */
-.mk-core-set .mk-core-set__row--form > .mk-core-set__field {
-    min-height: var(--mk-core-field-h, 36px);
+.core-set .core-set__row--form > .core-set__field {
+    min-height: var(--core-field-h, 36px);
 }
 
 /* a command with its ▶: together at the far right of the line */
-.mk-core-set .mk-core-cli-box {
+.core-set .core-cli-box {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     margin-left: auto;
 }
 
-.mk-core-set .mk-core-cli-box .mk-core-cli {
+.core-set .core-cli-box .core-cli {
     margin-left: 0;
 }
 
 /* ▶ – a graphite square like the chip, a green triangle; running – a spinner in its place */
-.mk-core-set .mk-core-cli-run {
+.core-set .core-cli-run {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -5002,33 +5002,33 @@ textarea.mk-core-set__input {
     cursor: pointer;
 }
 
-.mk-core-set .mk-core-cli-run svg {
+.core-set .core-cli-run svg {
     width: 11px;
     height: 11px;
     fill: currentColor;
 }
 
-.mk-core-set .mk-core-cli-run:hover,
-.mk-core-set .mk-core-cli-run:focus-visible {
+.core-set .core-cli-run:hover,
+.core-set .core-cli-run:focus-visible {
     color: #c5e08f;
     background: #2c3338;
 }
 
-.mk-core-set .mk-core-cli-run:focus-visible {
+.core-set .core-cli-run:focus-visible {
     outline: 2px solid #9ec25a;
     outline-offset: 1px;
 }
 
-.mk-core-set .mk-core-cli-run:disabled {
+.core-set .core-cli-run:disabled {
     color: #646970;
     cursor: default;
 }
 
-.mk-core-set .mk-core-cli-run.is-running svg {
+.core-set .core-cli-run.is-running svg {
     visibility: hidden;
 }
 
-.mk-core-set .mk-core-cli-run.is-running::after {
+.core-set .core-cli-run.is-running::after {
     content: "";
     position: absolute;
     width: 11px;
@@ -5036,44 +5036,44 @@ textarea.mk-core-set__input {
     border: 2px solid #3c434a;
     border-top-color: #9ec25a;
     border-radius: 50%;
-    animation: mk-core-cli-spin .7s linear infinite;
+    animation: core-cli-spin .7s linear infinite;
 }
 
-@keyframes mk-core-cli-spin {
+@keyframes core-cli-spin {
     to { transform: rotate(360deg); }
 }
 
 /* ---- a colour field like the others: one box (the fields' border, 36px) – the swatch (a click opens the picker), the
         hex in it, ✕ to empty it; the hex chip and its icons beside it are gone; the picker on graphite 1px below ---- */
-.mk-core-set .mk-core-set__module-form .mk-core-set__hex {
+.core-set .core-set__module-form .core-set__hex {
     display: none !important;
 }
 
-.mk-core-set .mk-core-set__module-form .wp-picker-container {
+.core-set .core-set__module-form .wp-picker-container {
     display: inline-flex;
     flex: none;
     align-items: center;
     width: 206px;
-    height: var(--mk-core-field-h, 36px);
+    height: var(--core-field-h, 36px);
     padding: 0 0 0 6px;
-    border: 1px solid var(--mk-core-field-border, #c9ccc2);
+    border: 1px solid var(--core-field-border, #c9ccc2);
     border-radius: 4px;
     background: #fff;
     transition: border-color .15s, box-shadow .15s;
 }
 
-.mk-core-set .mk-core-set__module-form .wp-picker-container:hover {
+.core-set .core-set__module-form .wp-picker-container:hover {
     border-color: #a7aaad;
 }
 
-.mk-core-set .mk-core-set__module-form .wp-picker-container.wp-picker-active,
-.mk-core-set .mk-core-set__module-form .wp-picker-container:focus-within {
-    border-color: var(--mk-core-accent-dark, #88a24c);
+.core-set .core-set__module-form .wp-picker-container.wp-picker-active,
+.core-set .core-set__module-form .wp-picker-container:focus-within {
+    border-color: var(--core-accent-dark, #88a24c);
     box-shadow: 0 0 0 3px rgba(148, 171, 76, .25);
 }
 
 /* the swatch */
-.mk-core-set .mk-core-set__module-form .wp-picker-container .wp-color-result.button {
+.core-set .core-set__module-form .wp-picker-container .wp-color-result.button {
     flex: none;
     width: 22px;
     min-width: 0;
@@ -5086,18 +5086,18 @@ textarea.mk-core-set__input {
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12);
 }
 
-.mk-core-set .mk-core-set__module-form .wp-picker-container .wp-color-result-text {
+.core-set .core-set__module-form .wp-picker-container .wp-color-result-text {
     display: none;
 }
 
-.mk-core-set .mk-core-set__module-form .wp-picker-container.is-empty .wp-color-result {
+.core-set .core-set__module-form .wp-picker-container.is-empty .wp-color-result {
     background-position: center;
     background-size: 12px 12px;
 }
 
 /* the hex – always there, not only while the picker is open */
-.mk-core-set .mk-core-set__module-form .wp-picker-container .wp-picker-input-wrap,
-.mk-core-set .mk-core-set__module-form .wp-picker-container .wp-picker-input-wrap.hidden {
+.core-set .core-set__module-form .wp-picker-container .wp-picker-input-wrap,
+.core-set .core-set__module-form .wp-picker-container .wp-picker-input-wrap.hidden {
     display: flex !important;
     flex: 1;
     align-items: center;
@@ -5109,13 +5109,13 @@ textarea.mk-core-set__input {
     box-shadow: none;
 }
 
-.mk-core-set .mk-core-set__module-form .wp-picker-container .wp-picker-input-wrap label {
+.core-set .core-set__module-form .wp-picker-container .wp-picker-input-wrap label {
     flex: 1;
     min-width: 0;
     margin: 0;
 }
 
-.mk-core-set .mk-core-set__module-form .wp-picker-container .wp-picker-input-wrap input[type="text"] {
+.core-set .core-set__module-form .wp-picker-container .wp-picker-input-wrap input[type="text"] {
     width: 100%;
     min-width: 0;
     height: 30px;
@@ -5129,7 +5129,7 @@ textarea.mk-core-set__input {
 }
 
 /* copy – before ✕; none while empty, with a mouse only on the row under it (as the other fields' icons) */
-.mk-core-set .mk-core-set__module-form .wp-picker-container .mk-core-set__pick-copy {
+.core-set .core-set__module-form .wp-picker-container .core-set__pick-copy {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -5146,35 +5146,35 @@ textarea.mk-core-set__input {
     transition: opacity .15s, color .15s;
 }
 
-.mk-core-set .mk-core-set__module-form .wp-picker-container .mk-core-set__pick-copy .dashicons {
+.core-set .core-set__module-form .wp-picker-container .core-set__pick-copy .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
 }
 
-.mk-core-set .mk-core-set__module-form .wp-picker-container .mk-core-set__pick-copy:hover,
-.mk-core-set .mk-core-set__module-form .wp-picker-container .mk-core-set__pick-copy:focus-visible {
+.core-set .core-set__module-form .wp-picker-container .core-set__pick-copy:hover,
+.core-set .core-set__module-form .wp-picker-container .core-set__pick-copy:focus-visible {
     color: #1d2327;
 }
 
-.mk-core-set .mk-core-set__module-form .wp-picker-container.is-empty .mk-core-set__pick-copy {
+.core-set .core-set__module-form .wp-picker-container.is-empty .core-set__pick-copy {
     visibility: hidden;
 }
 
 @media (hover: hover) {
-    .mk-core-set .mk-core-set__module-form .wp-picker-container .mk-core-set__pick-copy {
+    .core-set .core-set__module-form .wp-picker-container .core-set__pick-copy {
         opacity: 0;
     }
 
-    .mk-core-set .mk-core-set__module-form .mk-core-set__row:hover .mk-core-set__pick-copy,
-    .mk-core-set .mk-core-set__module-form .mk-core-set__row:focus-within .mk-core-set__pick-copy {
+    .core-set .core-set__module-form .core-set__row:hover .core-set__pick-copy,
+    .core-set .core-set__module-form .core-set__row:focus-within .core-set__pick-copy {
         opacity: 1;
     }
 }
 
 /* ✕ – empties it (WordPress's own „Wyczyść”) */
-.mk-core-set .mk-core-set__module-form .wp-picker-container .wp-picker-clear,
-.mk-core-set .mk-core-set__module-form .wp-picker-container .wp-picker-default {
+.core-set .core-set__module-form .wp-picker-container .wp-picker-clear,
+.core-set .core-set__module-form .wp-picker-container .wp-picker-default {
     flex: none;
     width: 30px;
     min-width: 0;
@@ -5190,31 +5190,31 @@ textarea.mk-core-set__input {
     cursor: pointer;
 }
 
-.mk-core-set .mk-core-set__module-form .wp-picker-container.is-empty .wp-picker-clear,
-.mk-core-set .mk-core-set__module-form .wp-picker-container.is-empty .wp-picker-default {
+.core-set .core-set__module-form .wp-picker-container.is-empty .wp-picker-clear,
+.core-set .core-set__module-form .wp-picker-container.is-empty .wp-picker-default {
     visibility: hidden;
 }
 
 /* the picker: under the box, 1px below, on graphite like the dropdowns */
-.mk-core-set .mk-core-set__module-form .wp-picker-container .wp-picker-holder {
+.core-set .core-set__module-form .wp-picker-container .wp-picker-holder {
     top: calc(100% + 1px);
     left: -1px;
 }
 
-.mk-core-set .mk-core-set__module-form .wp-picker-container .wp-picker-holder .iris-picker {
+.core-set .core-set__module-form .wp-picker-container .wp-picker-holder .iris-picker {
     border: 0;
     border-radius: 8px;
     background: #1d2327;
     box-shadow: 0 12px 30px rgba(0, 0, 0, .3);
 }
 
-.mk-core-set .mk-core-set__module-form .wp-picker-container .iris-palette {
+.core-set .core-set__module-form .wp-picker-container .iris-palette {
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15);
 }
 
 /* the hex stays in its box when the picker opens (the old look floated it over the picker) */
-.mk-core-set .mk-core-set__module-form .wp-picker-container .wp-picker-input-wrap,
-.mk-core-set .mk-core-set__module-form .wp-picker-container .wp-picker-input-wrap:not(.hidden) {
+.core-set .core-set__module-form .wp-picker-container .wp-picker-input-wrap,
+.core-set .core-set__module-form .wp-picker-container .wp-picker-input-wrap:not(.hidden) {
     position: static;
     z-index: auto;
     top: auto;

@@ -1,10 +1,10 @@
 <?php
 
-namespace MKCore\Modules\Update;
+namespace Core\Modules\Update;
 
-use MKCore\Contracts\Module;
-use MKCore\Modules\Report\SiteReport;
-use MKCore\Plugin;
+use Core\Contracts\Module;
+use Core\Modules\Report\SiteReport;
+use Core\Plugin;
 
 /**
  * Updates the site when the projects list asks (kwiatkowski.co), in the background, then sends a new report:
@@ -20,10 +20,10 @@ use MKCore\Plugin;
  *                                              startedAt, finishedAt, log }
  *
  * The same token as the report (SiteReport::authorized) – inert without it. The same as plugin_meden's Meden\Updater,
- * for the sites MK Core reports for (kwiatkowski.co).
+ * for the sites _Core reports for (kwiatkowski.co).
  *
  * Constants (optional): CORE_PHP_CLI – the PHP binary for Composer and WP-CLI, CORE_COMPOSER – Composer (a phar),
- * CORE_WP_CLI – WP-CLI (a phar). Filter `mk_core/update/author` – [name, email] of the commit.
+ * CORE_WP_CLI – WP-CLI (a phar). Filter `core/update/author` – [name, email] of the commit.
  *
  * Always on – no switch in the panel: whether a project may be updated (or is held) is decided in the projects list.
  */
@@ -167,7 +167,7 @@ final class SiteUpdate implements Module
     /** where the run keeps its script, log and exit code – outside the web root */
     private static function dir(): string
     {
-        return rtrim(sys_get_temp_dir(), '/') . '/mk-core-update-' . substr(md5(ABSPATH), 0, 12);
+        return rtrim(sys_get_temp_dir(), '/') . '/core-update-' . substr(md5(ABSPATH), 0, 12);
     }
 
     /** the user's home – Composer's cache and the git SSH key; PHP-FPM may run without $HOME */
@@ -221,7 +221,7 @@ final class SiteUpdate implements Module
         $reason = self::unavailable();
 
         if ($reason !== null) {
-            return new \WP_Error('mk_core_update_unavailable', $reason, ['status' => 409]);
+            return new \WP_Error('core_update_unavailable', $reason, ['status' => 409]);
         }
 
         if (self::state()['state'] === 'running') {
@@ -255,7 +255,7 @@ final class SiteUpdate implements Module
         );
 
         if (!is_resource($process)) {
-            return new \WP_Error('mk_core_update_failed', 'Nie udało się uruchomić aktualizacji.', ['status' => 500]);
+            return new \WP_Error('core_update_failed', 'Nie udało się uruchomić aktualizacji.', ['status' => 500]);
         }
 
         proc_close($process);
@@ -274,7 +274,7 @@ final class SiteUpdate implements Module
         $php = escapeshellarg((string) self::php()) . ' -d memory_limit=512M';
         $composer = $php . ' ' . escapeshellarg((string) self::composer($root));
         $wp = self::wpCli();
-        [$name, $email] = (array) apply_filters('mk_core/update/author', ['Lista projektów', 'projekty@kwiatkowski.co']);
+        [$name, $email] = (array) apply_filters('core/update/author', ['Lista projektów', 'projekty@kwiatkowski.co']);
         $translationsOnly = $scope === 'translations';
         $message = ($translationsOnly ? 'Tłumaczenia ' : 'Aktualizacja ') . wp_date('Y.m.d') . ' (z listy projektów)';
         $composerStep = $translationsOnly

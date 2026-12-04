@@ -1,27 +1,27 @@
 <?php
 
-namespace MKCore\Support;
+namespace Core\Support;
 
 /**
- * Add-ons shipped with MK Core – `addons/{id}/addon.php`, each with a header:
+ * Add-ons shipped with _Core – `addons/{id}/addon.php`, each with a header:
  *
  *     Addon Name: Logowanie
  *     Description: …
  *     Icon: lock                   (optional: a dashicon, without "dashicons-", for its tab)
- *     Auto: mk_core/login/slug     (optional: on while nothing was chosen, when this hook has a callback)
+ *     Auto: core/login/slug     (optional: on while nothing was chosen, when this hook has a callback)
  *
- * Only the switched-on ones are loaded (their addon.php registers the module on `mk_core/register`); the others' code
- * doesn't even run. Which ones: CORE_ADDONS in .env (comma separated – locks the choice), else Settings → MK Core
- * → Przegląd → Dodatki (option `mk_core_addons`), else – until anything was chosen – those whose `Auto` hook is used.
+ * Only the switched-on ones are loaded (their addon.php registers the module on `core/register`); the others' code
+ * doesn't even run. Which ones: CORE_ADDONS in .env (comma separated – locks the choice), else Settings → _Core
+ * → Przegląd → Dodatki (option `core_addons`), else – until anything was chosen – those whose `Auto` hook is used.
  *
- * Classes MKCore\Addons\{Name}\… load from addons/{name}/src/… (src/autoload.php).
+ * Classes Core\Addons\{Name}\… load from addons/{name}/src/… (src/autoload.php).
  */
 final class Addons
 {
-    public const OPTION = 'mk_core_addons';
+    public const OPTION = 'core_addons';
 
     /** the core modules switched off in the panel (all are on until then) */
-    public const OFF_OPTION = 'mk_core_off';
+    public const OFF_OPTION = 'core_off';
 
     /** modules that can't be switched off – the settings page */
     public const REQUIRED = ['settings'];

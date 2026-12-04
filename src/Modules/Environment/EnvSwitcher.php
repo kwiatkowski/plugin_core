@@ -1,8 +1,8 @@
 <?php
 
-namespace MKCore\Modules\Environment;
+namespace Core\Modules\Environment;
 
-use MKCore\Contracts\Module;
+use Core\Contracts\Module;
 
 /**
  * Environment switcher in the admin bar: a coloured badge (PRODUCTION red, STAGING orange, DEVELOPMENT green – the same
@@ -27,9 +27,9 @@ use MKCore\Contracts\Module;
  *     ENV_SWITCHER_USERS='login1,login2'
  *
  * Filters:
- *  - `mk_core/env/urls` (array env => base URL) – change the list
- *  - `mk_core/env/current` (string) – the environment of this site (found from the address, else from WP_ENV)
- *  - `mk_core/env/users` (string[] logins) – change who sees the switcher
+ *  - `core/env/urls` (array env => base URL) – change the list
+ *  - `core/env/current` (string) – the environment of this site (found from the address, else from WP_ENV)
+ *  - `core/env/users` (string[] logins) – change who sees the switcher
  */
 final class EnvSwitcher implements Module
 {
@@ -161,7 +161,7 @@ final class EnvSwitcher implements Module
             }
         }
 
-        $parsed = (array) apply_filters('mk_core/env/urls', $parsed);
+        $parsed = (array) apply_filters('core/env/urls', $parsed);
 
         // fixed order, whatever the order in .env
         return array_intersect_key(array_merge(array_fill_keys(array_keys(self::ENVIRONMENTS), null), $parsed), $parsed);
@@ -184,7 +184,7 @@ final class EnvSwitcher implements Module
             $current = isset(self::ENVIRONMENTS[WP_ENV]) ? WP_ENV : '';
         }
 
-        return (string) apply_filters('mk_core/env/current', $current);
+        return (string) apply_filters('core/env/current', $current);
     }
 
     /** a developer: an administrator whose login is in ENV_SWITCHER_USERS (nobody when the list is empty) */
@@ -202,7 +202,7 @@ final class EnvSwitcher implements Module
         }
 
         $raw = defined('ENV_SWITCHER_USERS') ? (string) ENV_SWITCHER_USERS : (string) ($_ENV['ENV_SWITCHER_USERS'] ?? $_SERVER['ENV_SWITCHER_USERS'] ?? getenv('ENV_SWITCHER_USERS') ?: '');
-        $logins = (array) apply_filters('mk_core/env/users', array_values(array_filter(array_map('trim', explode(',', $raw)))));
+        $logins = (array) apply_filters('core/env/users', array_values(array_filter(array_map('trim', explode(',', $raw)))));
 
         return $this->allowed[$user->ID] = in_array($user->user_login, $logins, true);
     }
@@ -242,19 +242,19 @@ final class EnvSwitcher implements Module
             $post = ($screen && $screen->base === 'post') ? get_post() : null;
 
             if ($post && $post->post_status === 'publish' && is_post_type_viewable($post->post_type)) {
-                return ['title' => __('Strona: zobacz tę stronę', 'mk-core'), 'href' => get_permalink($post)];
+                return ['title' => __('Strona: zobacz tę stronę', 'core'), 'href' => get_permalink($post)];
             }
 
-            return ['title' => __('Strona: strona główna', 'mk-core'), 'href' => home_url('/')];
+            return ['title' => __('Strona: strona główna', 'core'), 'href' => home_url('/')];
         }
 
         $object = get_queried_object();
 
         if ($object instanceof \WP_Post && ($edit = get_edit_post_link($object->ID, 'raw'))) {
-            return ['title' => __('Panel: edytuj tę stronę', 'mk-core'), 'href' => $edit];
+            return ['title' => __('Panel: edytuj tę stronę', 'core'), 'href' => $edit];
         }
 
-        return current_user_can('read') ? ['title' => __('Panel: kokpit', 'mk-core'), 'href' => admin_url()] : null;
+        return current_user_can('read') ? ['title' => __('Panel: kokpit', 'core'), 'href' => admin_url()] : null;
     }
 
     public function menu(\WP_Admin_Bar $bar): void
@@ -266,14 +266,14 @@ final class EnvSwitcher implements Module
         $env = self::ENVIRONMENTS[$this->current] ?? null;
 
         $bar->add_node([
-            'id'    => 'mk-env',
+            'id'    => 'core-env',
             'parent' => 'top-secondary',
             'title' => sprintf(
-                '<span class="mk-env__badge"><span class="mk-env__dot"></span><span class="mk-env__label">%s</span><svg class="mk-env__caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></span>',
+                '<span class="core-env__badge"><span class="core-env__dot"></span><span class="core-env__label">%s</span><svg class="core-env__caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></span>',
                 esc_html($env['label'] ?? '?')
             ),
             'href'  => false,
-            'meta'  => ['class' => 'mk-env', 'title' => __('Środowisko – przełącz', 'mk-core')],
+            'meta'  => ['class' => 'core-env', 'title' => __('Środowisko – przełącz', 'core')],
         ]);
 
         $path = $this->path();
@@ -285,37 +285,37 @@ final class EnvSwitcher implements Module
             $host = (string) wp_parse_url($base, PHP_URL_HOST);
 
             $bar->add_node([
-                'parent' => 'mk-env',
-                'id'     => 'mk-env-' . $name,
+                'parent' => 'core-env',
+                'id'     => 'core-env-' . $name,
                 'title'  => sprintf(
-                    '<span class="mk-env__item"><span class="mk-env__dot" style="background:%s"></span><b>%s</b><span class="mk-env__host">%s%s</span><span class="mk-env__aside">%s</span></span>',
+                    '<span class="core-env__item"><span class="core-env__dot" style="background:%s"></span><b>%s</b><span class="core-env__host">%s%s</span><span class="core-env__aside">%s</span></span>',
                     esc_attr($info['color']),
                     esc_html($info['label']),
                     esc_html($host),
                     // a span, not a button – the whole row is a link (no button inside <a>); the script makes it one
                     sprintf(
-                        '<span class="mk-env__copy" role="button" tabindex="0" data-copy="%1$s" title="%2$s" aria-label="%2$s"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 5.5h5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 12V7A1.5 1.5 0 0 1 7 5.5z"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5"/></svg></span>',
+                        '<span class="core-env__copy" role="button" tabindex="0" data-copy="%1$s" title="%2$s" aria-label="%2$s"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 5.5h5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 12V7A1.5 1.5 0 0 1 7 5.5z"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5"/></svg></span>',
                         esc_attr($base),
-                        esc_attr(sprintf(__('Kopiuj adres %s', 'mk-core'), $base))
+                        esc_attr(sprintf(__('Kopiuj adres %s', 'core'), $base))
                     ),
                     $here
-                        ? '<svg class="mk-env__check" viewBox="0 0 16 16" role="img" aria-label="' . esc_attr__('tu jesteś', 'mk-core') . '"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>'
+                        ? '<svg class="core-env__check" viewBox="0 0 16 16" role="img" aria-label="' . esc_attr__('tu jesteś', 'core') . '"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>'
                         : '<kbd>Alt+' . esc_html($info['key']) . '</kbd>'
                 ),
                 // from the panel: through the other environment's login – logged out there, the panel itself would be
                 // hidden (Logowanie: 404); logged in, WordPress sends straight on to the same panel page
                 'href'   => $here ? false : ($login !== '' ? $base . $login . '?redirect_to=' . rawurlencode($base . $path) : $base . $path),
-                'meta'   => ['class' => 'mk-env-key-' . $info['key'] . ($here ? ' mk-env__current' : '')],
+                'meta'   => ['class' => 'core-env-key-' . $info['key'] . ($here ? ' core-env__current' : '')],
             ]);
         }
 
         if ($toggle = $this->toggle()) {
             $bar->add_node([
-                'parent' => 'mk-env',
-                'id'     => 'mk-env-toggle',
-                'title'  => sprintf('<span class="mk-env__item"><span class="mk-env__swap">⇄</span><span class="mk-env__host">%s</span><span class="mk-env__aside"><kbd>Alt+0</kbd></span></span>', esc_html($toggle['title'])),
+                'parent' => 'core-env',
+                'id'     => 'core-env-toggle',
+                'title'  => sprintf('<span class="core-env__item"><span class="core-env__swap">⇄</span><span class="core-env__host">%s</span><span class="core-env__aside"><kbd>Alt+0</kbd></span></span>', esc_html($toggle['title'])),
                 'href'   => $toggle['href'],
-                'meta'   => ['class' => 'mk-env__toggle'],
+                'meta'   => ['class' => 'core-env__toggle'],
             ]);
         }
     }
@@ -341,7 +341,7 @@ final class EnvSwitcher implements Module
 
         $color = self::ENVIRONMENTS[$this->current]['color'];
         ?>
-<style id="mk-env-css">
+<style id="core-env-css">
 /* the colour line along the top – over the items (a hovered item's background can't cut it), clicks go through */
 #wpadminbar::after { content: ""; position: absolute; z-index: 100000; top: 0; right: 0; left: 0; height: 3px; background: <?php echo esc_attr($color); ?>; pointer-events: none; }
 /* every top item centred in the part under the 3px colour line – the badge with the same space above and below, the
@@ -349,71 +349,71 @@ final class EnvSwitcher implements Module
 @media screen and (min-width: 783px) {
     #wpadminbar .quicklinks > ul > li > .ab-item, #wpadminbar .quicklinks > ul > li > .ab-empty-item { box-sizing: border-box; height: 32px; padding-top: 3px; line-height: 29px; }
     /* stronger than the badge's own padding below */
-    #wpadminbar li#wp-admin-bar-mk-env > .ab-item { padding-top: 3px !important; }
+    #wpadminbar li#wp-admin-bar-core-env > .ab-item { padding-top: 3px !important; }
 }
 /* 3px at the sides too – the same as above and below the badge */
-#wpadminbar .mk-env > .ab-item { display: flex !important; align-items: center; height: 32px !important; padding: 0 3px !important; box-sizing: border-box; }
+#wpadminbar .core-env > .ab-item { display: flex !important; align-items: center; height: 32px !important; padding: 0 3px !important; box-sizing: border-box; }
 @media screen and (max-width: 782px) {
     /* WordPress hides the bar's items on phones except its own – keep the badge, in the taller (46px) bar */
-    #wpadminbar li#wp-admin-bar-mk-env { display: block; }
-    #wpadminbar .mk-env > .ab-item { height: 46px !important; }
-    #wpadminbar .mk-env__badge { height: 26px; font-size: 12px; }
-    #wpadminbar .mk-env .ab-sub-wrapper { min-width: min(400px, calc(100vw - 20px)) !important; }
-    #wpadminbar .mk-env .ab-submenu .ab-item { padding: 12px !important; }
+    #wpadminbar li#wp-admin-bar-core-env { display: block; }
+    #wpadminbar .core-env > .ab-item { height: 46px !important; }
+    #wpadminbar .core-env__badge { height: 26px; font-size: 12px; }
+    #wpadminbar .core-env .ab-sub-wrapper { min-width: min(400px, calc(100vw - 20px)) !important; }
+    #wpadminbar .core-env .ab-submenu .ab-item { padding: 12px !important; }
 }
 /* 23px: the 29px under the colour line minus 23 = 3px above and below – whole pixels, no rounding at 125/150% scaling */
-#wpadminbar .mk-env__badge { display: inline-flex; align-items: center; gap: 7px; height: 23px; padding: 0 9px 0 10px; border-radius: 4px; background: <?php echo esc_attr($color); ?>; color: #fff; font-weight: 700; font-size: 11px; line-height: 1; letter-spacing: .07em; }
+#wpadminbar .core-env__badge { display: inline-flex; align-items: center; gap: 7px; height: 23px; padding: 0 9px 0 10px; border-radius: 4px; background: <?php echo esc_attr($color); ?>; color: #fff; font-weight: 700; font-size: 11px; line-height: 1; letter-spacing: .07em; }
 /* capitals only: the box is as tall as the letters, so the flex centre puts them level with the dot */
 /* set on the label itself – the admin bar gives every element inside it 13px (#wpadminbar *) */
-#wpadminbar .mk-env__label { display: block; height: .72em; overflow: visible; color: #fff; font-size: 11px; font-weight: 700; line-height: .72em; letter-spacing: .07em; }
-#wpadminbar .mk-env__caret { display: block; width: 9px; height: 6px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
-#wpadminbar .mk-env__badge .mk-env__dot { background: #fff; }
-#wpadminbar .mk-env__dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; }
-#wpadminbar .mk-env .ab-sub-wrapper { min-width: 400px; }
-#wpadminbar .mk-env .ab-submenu .ab-item { height: auto !important; padding: 7px 12px !important; }
-#wpadminbar .mk-env__item { display: flex; align-items: center; gap: 10px; line-height: 1.4; }
-#wpadminbar .mk-env__item b { flex: none; width: 96px; font-size: 12px; letter-spacing: .06em; }
-#wpadminbar .mk-env__host { flex: 1; color: #c3c4c7; }
-#wpadminbar .mk-env__aside { display: flex; align-items: center; margin-left: 12px; color: #72aee6; font-size: 11px; }
-#wpadminbar .mk-env__check { display: block; width: 16px; height: 16px; fill: none; stroke: #3c8b3c; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-#wpadminbar .mk-env__aside kbd { padding: 0 5px; border: 1px solid #50575e; border-radius: 3px; background: none; color: #a7aaad; font: 11px/16px Consolas, monospace; }
+#wpadminbar .core-env__label { display: block; height: .72em; overflow: visible; color: #fff; font-size: 11px; font-weight: 700; line-height: .72em; letter-spacing: .07em; }
+#wpadminbar .core-env__caret { display: block; width: 9px; height: 6px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+#wpadminbar .core-env__badge .core-env__dot { background: #fff; }
+#wpadminbar .core-env__dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; }
+#wpadminbar .core-env .ab-sub-wrapper { min-width: 400px; }
+#wpadminbar .core-env .ab-submenu .ab-item { height: auto !important; padding: 7px 12px !important; }
+#wpadminbar .core-env__item { display: flex; align-items: center; gap: 10px; line-height: 1.4; }
+#wpadminbar .core-env__item b { flex: none; width: 96px; font-size: 12px; letter-spacing: .06em; }
+#wpadminbar .core-env__host { flex: 1; color: #c3c4c7; }
+#wpadminbar .core-env__aside { display: flex; align-items: center; margin-left: 12px; color: #72aee6; font-size: 11px; }
+#wpadminbar .core-env__check { display: block; width: 16px; height: 16px; fill: none; stroke: #3c8b3c; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#wpadminbar .core-env__aside kbd { padding: 0 5px; border: 1px solid #50575e; border-radius: 3px; background: none; color: #a7aaad; font: 11px/16px Consolas, monospace; }
 /* hover/focus = the same dark background as the current environment, white text instead of WordPress' blue */
-#wpadminbar .mk-env .ab-submenu > li > .ab-item:hover,
-#wpadminbar .mk-env .ab-submenu > li > .ab-item:focus,
-#wpadminbar .mk-env__current > .ab-item { background: #1d2327 !important; }
-#wpadminbar .mk-env .ab-submenu > li > .ab-item:hover *,
-#wpadminbar .mk-env .ab-submenu > li > .ab-item:focus *,
-#wpadminbar .mk-env__current .mk-env__item b,
-#wpadminbar .mk-env__current .mk-env__host { color: #fff !important; }
-#wpadminbar .mk-env__current > .ab-item { cursor: default; }
-#wpadminbar .mk-env__toggle { border-top: 1px solid #3c434a; }
-#wpadminbar .mk-env__toggle .mk-env__host { color: #f0f0f1; }
-#wpadminbar .mk-env__swap { width: 8px; text-align: center; }
+#wpadminbar .core-env .ab-submenu > li > .ab-item:hover,
+#wpadminbar .core-env .ab-submenu > li > .ab-item:focus,
+#wpadminbar .core-env__current > .ab-item { background: #1d2327 !important; }
+#wpadminbar .core-env .ab-submenu > li > .ab-item:hover *,
+#wpadminbar .core-env .ab-submenu > li > .ab-item:focus *,
+#wpadminbar .core-env__current .core-env__item b,
+#wpadminbar .core-env__current .core-env__host { color: #fff !important; }
+#wpadminbar .core-env__current > .ab-item { cursor: default; }
+#wpadminbar .core-env__toggle { border-top: 1px solid #3c434a; }
+#wpadminbar .core-env__toggle .core-env__host { color: #f0f0f1; }
+#wpadminbar .core-env__swap { width: 8px; text-align: center; }
 /* copy the environment's address – right after it */
-#wpadminbar .mk-env__copy { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin: -3px 0 -3px 6px; border-radius: 3px; vertical-align: middle; color: #a7aaad !important; cursor: pointer; }
-#wpadminbar .mk-env__copy svg { display: block; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-#wpadminbar .mk-env .ab-submenu .mk-env__copy:hover,
-#wpadminbar .mk-env .ab-submenu .mk-env__copy:focus-visible { background: #3c434a; color: #fff !important; outline: none; }
+#wpadminbar .core-env__copy { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin: -3px 0 -3px 6px; border-radius: 3px; vertical-align: middle; color: #a7aaad !important; cursor: pointer; }
+#wpadminbar .core-env__copy svg { display: block; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+#wpadminbar .core-env .ab-submenu .core-env__copy:hover,
+#wpadminbar .core-env .ab-submenu .core-env__copy:focus-visible { background: #3c434a; color: #fff !important; outline: none; }
 /* paths only – the bar's reset (#wpadminbar * { width/height: auto }) would flatten a <rect> */
-#wpadminbar .mk-env .ab-submenu > li > .ab-item .mk-env__copy.is-copied,
-#wpadminbar .mk-env .ab-submenu > li > .ab-item .mk-env__copy.is-copied * { color: #68de7c !important; }
+#wpadminbar .core-env .ab-submenu > li > .ab-item .core-env__copy.is-copied,
+#wpadminbar .core-env .ab-submenu > li > .ab-item .core-env__copy.is-copied * { color: #68de7c !important; }
 /* the jump to another environment: the whole window greyed, a card with a spinner in the target's colour */
-#mk-env-go { position: fixed; inset: 0; z-index: 999999; display: flex; align-items: center; justify-content: center; background: rgba(29, 35, 39, 0); backdrop-filter: blur(0); transition: background-color .2s, backdrop-filter .2s; }
-#mk-env-go.is-on { background: rgba(29, 35, 39, .45); backdrop-filter: blur(2px) grayscale(.6); }
-#mk-env-go .mk-env-go__card { display: flex; align-items: center; gap: 14px; padding: 18px 22px; border: 1px solid #e6e9dc; border-radius: 12px; background: #fff; box-shadow: 0 18px 50px rgba(0, 0, 0, .25); font: 600 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1d2327; opacity: 0; transform: translateY(6px) scale(.98); transition: opacity .2s, transform .2s; }
-#mk-env-go.is-on .mk-env-go__card { opacity: 1; transform: none; }
-#mk-env-go .mk-env-go__icon { flex: none; width: 22px; height: 22px; border: 3px solid #e6e9dc; border-top-color: var(--mk-env-go, #3c8b3c); border-radius: 50%; animation: mk-env-spin .7s linear infinite; }
-#mk-env-go.is-info .mk-env-go__icon { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 0; background: var(--mk-env-go, #3c8b3c); color: #fff; font-weight: 700; font-size: 15px; line-height: 1; animation: none; }
-#mk-env-go.is-info { cursor: pointer; }
-#mk-env-go:not(.is-on) { pointer-events: none; }
-#mk-env-go .mk-env-go__body { display: flex; flex-direction: column; gap: 3px; }
-#mk-env-go .mk-env-go__note { font-weight: 400; font-size: 12px; color: #646970; }
-#mk-env-go .mk-env-go__note:empty { display: none; }
-#mk-env-go .mk-env-go__badge { display: inline-block; margin-left: 4px; padding: 3px 8px; border-radius: 4px; background: var(--mk-env-go, #3c8b3c); color: #fff; font-size: 11px; letter-spacing: .07em; }
-@keyframes mk-env-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { #mk-env-go .mk-env-go__icon { animation-duration: 2s; } #mk-env-go, #mk-env-go .mk-env-go__card { transition: none; } }
+#core-env-go { position: fixed; inset: 0; z-index: 999999; display: flex; align-items: center; justify-content: center; background: rgba(29, 35, 39, 0); backdrop-filter: blur(0); transition: background-color .2s, backdrop-filter .2s; }
+#core-env-go.is-on { background: rgba(29, 35, 39, .45); backdrop-filter: blur(2px) grayscale(.6); }
+#core-env-go .core-env-go__card { display: flex; align-items: center; gap: 14px; padding: 18px 22px; border: 1px solid #e6e9dc; border-radius: 12px; background: #fff; box-shadow: 0 18px 50px rgba(0, 0, 0, .25); font: 600 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1d2327; opacity: 0; transform: translateY(6px) scale(.98); transition: opacity .2s, transform .2s; }
+#core-env-go.is-on .core-env-go__card { opacity: 1; transform: none; }
+#core-env-go .core-env-go__icon { flex: none; width: 22px; height: 22px; border: 3px solid #e6e9dc; border-top-color: var(--core-env-go, #3c8b3c); border-radius: 50%; animation: core-env-spin .7s linear infinite; }
+#core-env-go.is-info .core-env-go__icon { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 0; background: var(--core-env-go, #3c8b3c); color: #fff; font-weight: 700; font-size: 15px; line-height: 1; animation: none; }
+#core-env-go.is-info { cursor: pointer; }
+#core-env-go:not(.is-on) { pointer-events: none; }
+#core-env-go .core-env-go__body { display: flex; flex-direction: column; gap: 3px; }
+#core-env-go .core-env-go__note { font-weight: 400; font-size: 12px; color: #646970; }
+#core-env-go .core-env-go__note:empty { display: none; }
+#core-env-go .core-env-go__badge { display: inline-block; margin-left: 4px; padding: 3px 8px; border-radius: 4px; background: var(--core-env-go, #3c8b3c); color: #fff; font-size: 11px; letter-spacing: .07em; }
+@keyframes core-env-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #core-env-go .core-env-go__icon { animation-duration: 2s; } #core-env-go, #core-env-go .core-env-go__card { transition: none; } }
 </style>
-<script id="mk-env-js">
+<script id="core-env-js">
 (function () {
     // the environments by their shortcut – the jump's card, the messages
     var envs = <?php echo wp_json_encode($this->shortcuts()); ?>;
@@ -445,12 +445,12 @@ final class EnvSwitcher implements Module
     var hideTimer;
 
     function cover(kind, before, badge, note, color) {
-        var box = document.getElementById('mk-env-go');
+        var box = document.getElementById('core-env-go');
 
         if (!box) {
             box = document.createElement('div');
-            box.id = 'mk-env-go';
-            box.innerHTML = '<div class="mk-env-go__card" role="status" aria-live="assertive"><span class="mk-env-go__icon" aria-hidden="true"></span><span class="mk-env-go__body"><span class="mk-env-go__text"></span><span class="mk-env-go__note"></span></span></div>';
+            box.id = 'core-env-go';
+            box.innerHTML = '<div class="core-env-go__card" role="status" aria-live="assertive"><span class="core-env-go__icon" aria-hidden="true"></span><span class="core-env-go__body"><span class="core-env-go__text"></span><span class="core-env-go__note"></span></span></div>';
             document.body.appendChild(box);
             // a message goes on a click anywhere
             box.addEventListener('click', function () {
@@ -460,30 +460,30 @@ final class EnvSwitcher implements Module
             });
         }
 
-        var text = box.querySelector('.mk-env-go__text');
+        var text = box.querySelector('.core-env-go__text');
 
         clearTimeout(hideTimer);
         box.classList.toggle('is-info', kind === 'info');
-        box.style.setProperty('--mk-env-go', color || '#3c8b3c');
-        box.querySelector('.mk-env-go__icon').textContent = kind === 'info' ? '!' : '';
+        box.style.setProperty('--core-env-go', color || '#3c8b3c');
+        box.querySelector('.core-env-go__icon').textContent = kind === 'info' ? '!' : '';
         text.textContent = before;
 
         if (badge) {
             var tag = document.createElement('span');
 
-            tag.className = 'mk-env-go__badge';
+            tag.className = 'core-env-go__badge';
             tag.textContent = badge;
             text.appendChild(tag);
         }
 
-        box.querySelector('.mk-env-go__note').textContent = note || '';
+        box.querySelector('.core-env-go__note').textContent = note || '';
         requestAnimationFrame(function () { box.classList.add('is-on'); });
 
         return box;
     }
 
     function uncover() {
-        var box = document.getElementById('mk-env-go');
+        var box = document.getElementById('core-env-go');
 
         clearTimeout(hideTimer);
 
@@ -506,7 +506,7 @@ final class EnvSwitcher implements Module
 
     // Back after a jump: the page from the cache still has the cover – off with it
     window.addEventListener('pageshow', function (event) {
-        var cover = document.getElementById('mk-env-go');
+        var cover = document.getElementById('core-env-go');
 
         if (event.persisted && cover) {
             cover.remove();
@@ -515,14 +515,14 @@ final class EnvSwitcher implements Module
 
     // a click on an environment or on page ↔ panel in the menu (not with Ctrl / the middle button – a new tab as before)
     function clicks(event) {
-        var link = event.target.closest && event.target.closest('#wp-admin-bar-mk-env .ab-submenu a.ab-item');
+        var link = event.target.closest && event.target.closest('#wp-admin-bar-core-env .ab-submenu a.ab-item');
 
-        if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.target.closest('.mk-env__copy')) {
+        if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.target.closest('.core-env__copy')) {
             return;
         }
 
         var item = link.parentNode;
-        var key = (/mk-env-key-(\d)/.exec(item.className) || [])[1];
+        var key = (/core-env-key-(\d)/.exec(item.className) || [])[1];
 
         event.preventDefault();
         go(key && envs[key] ? now(link.href) : link.href, key && envs[key] ? { badge: envs[key].label } : { text: link.textContent.replace(/Alt\+\d/, '').replace('⇄', '').trim() + '…' }, key && envs[key] ? envs[key].color : null);
@@ -559,7 +559,7 @@ final class EnvSwitcher implements Module
 
     // Alt+1/2/3 – production/staging/development, Alt+0 – page ↔ panel (not while typing in a field)
     function keys(event) {
-        if (event.key === 'Escape' && document.querySelector('#mk-env-go.is-info.is-on')) {
+        if (event.key === 'Escape' && document.querySelector('#core-env-go.is-info.is-on')) {
             uncover();
             return;
         }
@@ -580,7 +580,7 @@ final class EnvSwitcher implements Module
         event.preventDefault();
 
         if (event.key === '0') {
-            var toggle = document.querySelector('#wp-admin-bar-mk-env-toggle > a');
+            var toggle = document.querySelector('#wp-admin-bar-core-env-toggle > a');
 
             if (toggle && toggle.href) {
                 go(toggle.href, { text: toggle.textContent.replace(/Alt\+0/, '').replace('⇄', '').trim() + '…' }, null);
@@ -590,7 +590,7 @@ final class EnvSwitcher implements Module
         }
 
         var env = envs[event.key];
-        var item = document.querySelector('#wpadminbar .mk-env-key-' + event.key);
+        var item = document.querySelector('#wpadminbar .core-env-key-' + event.key);
         var link = item ? item.querySelector('a.ab-item') : null;
 
         if (link && link.href) {
@@ -604,7 +604,7 @@ final class EnvSwitcher implements Module
 
     // the copy button inside a link: copies the address instead of opening it
     function copy(event) {
-        var button = event.target.closest && event.target.closest('#wpadminbar .mk-env__copy');
+        var button = event.target.closest && event.target.closest('#wpadminbar .core-env__copy');
 
         if (!button || (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ')) {
             return;

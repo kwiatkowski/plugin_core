@@ -1,9 +1,9 @@
 <?php
 
-namespace MKCore\Addons\Login;
+namespace Core\Addons\Login;
 
-use MKCore\Modules\Settings\SettingsPage;
-use MKCore\Support\Settings;
+use Core\Modules\Settings\SettingsPage;
+use Core\Support\Settings;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -21,14 +21,14 @@ if (!defined('ABSPATH')) {
  *    address of X-Forwarded-For. A header alone is never believed – anybody can send one;
  *  - kept in two options, not autoloaded: per IP its failures and lockouts (self::OPTION), per day the failures
  *    (self::STATS, 8 days) – the dashboard widget „Próby logowania” reads them;
- *  - a lockout: action `mk_core/login/locked` (ip, entry, long) – Użytkownicy → Powiadomienia sends it;
+ *  - a lockout: action `core/login/locked` (ip, entry, long) – Użytkownicy → Powiadomienia sends it;
  *  - unlocking: the widget (administrators) or `wp login-unlock <ip>` / `--all` / `--list`.
  */
 final class Limit
 {
-    public const OPTION = 'mk_core_login_limit';
+    public const OPTION = 'core_login_limit';
 
-    public const STATS = 'mk_core_login_stats';
+    public const STATS = 'core_login_stats';
 
     /** failures count this long */
     private const VALID = 12 * HOUR_IN_SECONDS;
@@ -55,7 +55,7 @@ final class Limit
         add_filter('login_errors', [$this, 'message'], PHP_INT_MAX);
         add_filter('shake_error_codes', static fn (array $codes): array => [...$codes, 'core_locked']);
 
-        add_action('admin_post_mk_core_login_unlock', [$this, 'unlockAction']);
+        add_action('admin_post_core_login_unlock', [$this, 'unlockAction']);
 
         if (defined('WP_CLI') && WP_CLI) {
             \WP_CLI::add_command('login-unlock', [$this, 'cli']);
@@ -113,7 +113,7 @@ final class Limit
             $ip = $outside[0] ?? $valid[0] ?? $remote;
         }
 
-        return (string) apply_filters('mk_core/login/ip', $ip !== '' ? $ip : '0.0.0.0');
+        return (string) apply_filters('core/login/ip', $ip !== '' ? $ip : '0.0.0.0');
     }
 
     public function isTrusted(string $ip): bool
@@ -220,8 +220,8 @@ final class Limit
 
         $stats['seeded'] = time();
 
-        if (class_exists(\MKCore\Addons\History\Log::class)) {
-            $table = \MKCore\Addons\History\Log::table();
+        if (class_exists(\Core\Addons\History\Log::class)) {
+            $table = \Core\Addons\History\Log::table();
 
             if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) === $table) {
                 $rows = $wpdb->get_results($wpdb->prepare('SELECT login, ip, time FROM ' . $table . " WHERE type = 'login' AND action = 'login' AND time >= %d ORDER BY time DESC", time() - 8 * DAY_IN_SECONDS)) ?: [];
@@ -327,7 +327,7 @@ final class Limit
     {
         $codes = $error ? $error->get_error_codes() : [];
 
-        if (array_intersect($codes, ['core_locked', 'mk_core_inactive', 'mk_core_expired'])) {
+        if (array_intersect($codes, ['core_locked', 'core_inactive', 'core_expired'])) {
             return;
         }
 
@@ -379,7 +379,7 @@ final class Limit
             $data[$ip] = $entry;
             self::save($data);
 
-            do_action('mk_core/login/locked', $ip, $entry, (bool) $entry['long']);
+            do_action('core/login/locked', $ip, $entry, (bool) $entry['long']);
 
             return;
         }
@@ -411,7 +411,7 @@ final class Limit
         $until = $errors instanceof \WP_Error && in_array('core_locked', $errors->get_error_codes(), true) ? self::lockedUntil(self::ip()) : 0;
 
         if ($this->left === -1 || $until) {
-            return '<strong>' . esc_html__('Za dużo nieudanych prób.', 'mk-core') . '</strong> ' . esc_html(self::lockedText($until ?: self::lockedUntil(self::ip()), false));
+            return '<strong>' . esc_html__('Za dużo nieudanych prób.', 'core') . '</strong> ' . esc_html(self::lockedText($until ?: self::lockedUntil(self::ip()), false));
         }
 
         if ($this->left !== null && $this->left > 0 && Settings::get($this->login, 'limit_left') && trim(wp_strip_all_tags($html)) !== '') {
@@ -423,10 +423,10 @@ final class Limit
 
     private static function lockedText(int $until, bool $lead = true): string
     {
-        $wait = $until > time() ? human_time_diff(time(), $until) : __('chwilę', 'mk-core');
+        $wait = $until > time() ? human_time_diff(time(), $until) : __('chwilę', 'core');
 
         /* translators: %s: how long – „20 minut” */
-        return ($lead ? __('Za dużo nieudanych prób.', 'mk-core') . ' ' : '') . sprintf(__('Spróbuj ponownie za %s.', 'mk-core'), $wait);
+        return ($lead ? __('Za dużo nieudanych prób.', 'core') . ' ' : '') . sprintf(__('Spróbuj ponownie za %s.', 'core'), $wait);
     }
 
     /** „Została 1 próba.”, „Zostały 2 próby.”, „Zostało 5 prób.” */
@@ -435,9 +435,9 @@ final class Limit
         $tens = $left % 100;
 
         return match (true) {
-            $left === 1 => __('Została 1 próba.', 'mk-core'),
-            $left % 10 >= 2 && $left % 10 <= 4 && ($tens < 12 || $tens > 14) => sprintf(__('Zostały %d próby.', 'mk-core'), $left),
-            default => sprintf(__('Zostało %d prób.', 'mk-core'), $left),
+            $left === 1 => __('Została 1 próba.', 'core'),
+            $left % 10 >= 2 && $left % 10 <= 4 && ($tens < 12 || $tens > 14) => sprintf(__('Zostały %d próby.', 'core'), $left),
+            default => sprintf(__('Zostało %d prób.', 'core'), $left),
         };
     }
 
@@ -461,10 +461,10 @@ final class Limit
     public function unlockAction(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('Brak uprawnień.', 'mk-core'), 403);
+            wp_die(esc_html__('Brak uprawnień.', 'core'), 403);
         }
 
-        check_admin_referer('mk_core_login_unlock');
+        check_admin_referer('core_login_unlock');
         self::unlock(sanitize_text_field(wp_unslash((string) ($_POST['ip'] ?? ''))));
 
         wp_safe_redirect(admin_url('index.php#core_login_attempts'));
@@ -504,7 +504,7 @@ final class Limit
 
         if (!empty($assoc['all'])) {
             update_option(self::OPTION, [], false);
-            \WP_CLI::success(__('Odblokowano wszystkie adresy.', 'mk-core'));
+            \WP_CLI::success(__('Odblokowano wszystkie adresy.', 'core'));
 
             return;
         }
@@ -512,12 +512,12 @@ final class Limit
         $ip = (string) ($args[0] ?? '');
 
         if ($ip === '') {
-            \WP_CLI::error(__('Podaj adres IP, --all albo --list.', 'mk-core'));
+            \WP_CLI::error(__('Podaj adres IP, --all albo --list.', 'core'));
         }
 
         self::unlock($ip)
-            ? \WP_CLI::success(sprintf(__('Odblokowano %s.', 'mk-core'), $ip))
-            : \WP_CLI::warning(sprintf(__('%s nie był na liście.', 'mk-core'), $ip));
+            ? \WP_CLI::success(sprintf(__('Odblokowano %s.', 'core'), $ip))
+            : \WP_CLI::warning(sprintf(__('%s nie był na liście.', 'core'), $ip));
     }
 
     // --- the dashboard widget „Próby logowania” ---------------------------------------------------------------
@@ -540,7 +540,7 @@ final class Limit
             $key = wp_date('Y-m-d', $time);
             $day = self::day($stats, $key);
             $numbers = [$day[3], $day[0], $day[2]];
-            $days[] = ['label' => $i === 0 ? __('dziś', 'mk-core') : wp_date('D', $time), 'ok' => $day[3], 'count' => $day[0]];
+            $days[] = ['label' => $i === 0 ? __('dziś', 'core') : wp_date('D', $time), 'ok' => $day[3], 'count' => $day[0]];
 
             foreach ($numbers as $n => $value) {
                 $periods['week'][$n] += $value;
@@ -560,6 +560,6 @@ final class Limit
         $limit = $this;
         $settings = $admin ? SettingsPage::url('login') . '#limit' : '';
 
-        include \MKCore\Plugin::instance()->path('views/dashboard-logins.php');
+        include \Core\Plugin::instance()->path('views/dashboard-logins.php');
     }
 }

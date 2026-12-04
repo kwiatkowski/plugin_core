@@ -1,24 +1,24 @@
-/* MK Core – Settings → MK Core → „Synchronizacja” (views/settings-transfer.php): copy the settings as a code, paste a code
+/* _Core – Settings → _Core → „Synchronizacja” (views/settings-transfer.php): copy the settings as a code, paste a code
    from another environment or project, send the settings to other environments, take them from one. A paste or a pull
    changes this page's values – it reloads with a toast; a copy or a send – only a toast. The scope is chosen up top:
    Całość, or the tab shown when it has settings (the default there – assets/js/tabs.js tells which tab). */
 (function () {
-    var menu = document.querySelector('.mk-core-transfer');
+    var menu = document.querySelector('.core-transfer');
 
-    if (!menu || !window.mkCoreTransfer) {
+    if (!menu || !window.coreTransfer) {
         return;
     }
 
-    var config = window.mkCoreTransfer;
-    var paste = menu.querySelector('.mk-core-transfer__paste');
+    var config = window.coreTransfer;
+    var paste = menu.querySelector('.core-transfer__paste');
     // the paste field by its id – the exported code's field has the same class (and comes first)
-    var code = document.getElementById('mk-core-transfer-code');
+    var code = document.getElementById('core-transfer-code');
     var pasteToggle = menu.querySelector('[data-op="paste"]');
-    var copied = menu.querySelector('.mk-core-transfer__copied');
+    var copied = menu.querySelector('.core-transfer__copied');
     var copiedCode = copied.querySelector('textarea');
     var copyToggle = menu.querySelector('[data-op="export"]');
-    var copyIcon = menu.querySelector('.mk-core-transfer__copy .dashicons');
-    var done = copied.querySelector('.mk-core-transfer__done');
+    var copyIcon = menu.querySelector('.core-transfer__copy .dashicons');
+    var done = copied.querySelector('.core-transfer__done');
 
     // the copied code under „Kopiuj kod” – one field open at a time
     function showCopied(text) {
@@ -57,7 +57,7 @@
     // the scope: Całość or the tab's – its line under the options says what it moves
     var tabOption = menu.querySelector('[data-tab-scope]');
     var tabRadio = tabOption.querySelector('input');
-    var allRadio = menu.querySelector('input[name="mk-core-transfer-scope"][value="all"]');
+    var allRadio = menu.querySelector('input[name="core-transfer-scope"][value="all"]');
     var tabName = '';
 
     function setScope(scope) {
@@ -65,20 +65,20 @@
 
         (all ? allRadio : tabRadio).checked = true;
         menu.setAttribute('data-scope', scope);
-        menu.querySelector('.mk-core-transfer__scope').textContent = all ? menu.getAttribute('data-all-name') : tabName;
+        menu.querySelector('.core-transfer__scope').textContent = all ? menu.getAttribute('data-all-name') : tabName;
         showCopied(null);
     }
 
-    tabName = menu.querySelector('.mk-core-transfer__scope').textContent;
+    tabName = menu.querySelector('.core-transfer__scope').textContent;
 
     menu.addEventListener('change', function (event) {
-        if (event.target.name === 'mk-core-transfer-scope') {
+        if (event.target.name === 'core-transfer-scope') {
             setScope(event.target.value);
         }
     });
 
     // another tab: its scope offered (and chosen), or only Całość – Przegląd, a tab without settings
-    document.addEventListener('mk-core:tab', function (event) {
+    document.addEventListener('core:tab', function (event) {
         var scope = event.detail.scope;
         var own = scope !== '' && scope !== 'all';
 
@@ -87,7 +87,7 @@
 
         if (own) {
             tabRadio.value = scope;
-            tabOption.querySelector('.mk-core-transfer__scope-label').textContent = event.detail.scopeLabel;
+            tabOption.querySelector('.core-transfer__scope-label').textContent = event.detail.scopeLabel;
             tabName = event.detail.scopeName;
         }
 
@@ -118,14 +118,14 @@
     }
 
     function fail(error) {
-        window.mkCoreNotice((error && error.message) || config.error, true);
+        window.coreNotice((error && error.message) || config.error, true);
     }
 
     // the page again, with the message the server shows as a toast
     function reload() {
         var url = new URL(window.location.href);
 
-        url.searchParams.set('mk-notice', 'imported');
+        url.searchParams.set('core-notice', 'imported');
         url.hash = '';
         window.location.href = url.toString();
     }
@@ -195,7 +195,7 @@
                 return;
             }
 
-            post({ action: 'mk_core_code' })
+            post({ action: 'core_code' })
                 .then(function (data) { showCopied(data.code); })
                 .catch(fail);
             return;
@@ -207,15 +207,15 @@
                 return;
             }
 
-            window.mkCoreConfirm(config.confirmImport, { ok: config.okImport }).then(function (yes) {
+            window.coreConfirm(config.confirmImport, { ok: config.okImport }).then(function (yes) {
                 if (yes) {
-                    post({ action: 'mk_core_import', payload: code.value.trim() }).then(reload).catch(fail);
+                    post({ action: 'core_import', payload: code.value.trim() }).then(reload).catch(fail);
                 }
             });
             return;
         }
 
-        window.mkCoreConfirm((op === 'push' ? config.confirmPush : config.confirmPull).replace('%s', names), { ok: op === 'push' ? config.okPush : config.okPull }).then(function (yes) {
+        window.coreConfirm((op === 'push' ? config.confirmPush : config.confirmPull).replace('%s', names), { ok: op === 'push' ? config.okPush : config.okPull }).then(function (yes) {
             if (!yes) {
                 return;
             }
@@ -223,11 +223,11 @@
             close();
 
             if (op === 'push') {
-                post({ action: 'mk_core_push', envs: env })
-                    .then(function (data) { window.mkCoreNotice(data.message, !data.ok); })
+                post({ action: 'core_push', envs: env })
+                    .then(function (data) { window.coreNotice(data.message, !data.ok); })
                     .catch(fail);
             } else {
-                post({ action: 'mk_core_pull', env: env }).then(reload).catch(fail);
+                post({ action: 'core_pull', env: env }).then(reload).catch(fail);
             }
         });
     });

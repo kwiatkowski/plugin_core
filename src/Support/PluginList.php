@@ -1,13 +1,13 @@
 <?php
 
-namespace MKCore\Support;
+namespace Core\Support;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
 /**
- * Wtyczki in the panel: MK Core's row gets „Ustawienia”; Yoast SEO's row loses its ads (Get Premium, FAQ, Finish your
+ * Wtyczki in the panel: _Core's row gets „Ustawienia”; Yoast SEO's row loses its ads (Get Premium, FAQ, Finish your
  * first-time configuration) – its own „Ustawienia” stays. Off production Yoast doesn't warn that search engines are
  * blocked – there they are on purpose.
  */
@@ -34,7 +34,7 @@ final class PluginList
     public static function links(array $links, string $file): array
     {
         if ($file === plugin_basename(CORE_FILE) && current_user_can('manage_options')) {
-            return ['settings' => '<a href="' . esc_url(admin_url('options-general.php?page=mk-core')) . '">' . esc_html__('Ustawienia', 'mk-core') . '</a>'] + $links;
+            return ['settings' => '<a href="' . esc_url(admin_url('options-general.php?page=core')) . '">' . esc_html__('Ustawienia', 'core') . '</a>'] + $links;
         }
 
         if (str_starts_with($file, 'wordpress-seo/')) {

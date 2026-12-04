@@ -1,6 +1,6 @@
 <?php
 
-namespace MKCore\Addons\History;
+namespace Core\Addons\History;
 
 /**
  * Historia: Simple History's events moved over, once (wp history-import, or ▶ in the tab) – the last days that
@@ -105,21 +105,21 @@ final class Import
             case 'SimplePostLogger:post_restored':
             case 'SimplePostLogger:post_deleted':
                 $type = get_post_type_object((string) ($c['post_type'] ?? ''));
-                $rows = $diff([__('Tytuł', 'mk-core') => ['post_prev_post_title', 'post_new_post_title'], __('Status', 'mk-core') => ['post_prev_status', 'post_new_status'], __('Adres (slug)', 'mk-core') => ['post_prev_post_name', 'post_new_post_name']]);
+                $rows = $diff([__('Tytuł', 'core') => ['post_prev_post_title', 'post_new_post_title'], __('Status', 'core') => ['post_prev_status', 'post_new_status'], __('Adres (slug)', 'core') => ['post_prev_post_name', 'post_new_post_name']]);
 
                 if (!empty($c['post_content_diff']) || !empty($c['post_new_post_content'])) {
-                    $rows[] = [__('Treść', 'mk-core'), '', __('zmieniona', 'mk-core')];
+                    $rows[] = [__('Treść', 'core'), '', __('zmieniona', 'core')];
                 }
 
                 return [
                     'type' => 'content',
                     'action' => ['post_created' => 'post_created', 'post_updated' => 'post_updated', 'post_trashed' => 'post_trashed', 'post_restored' => 'post_restored', 'post_deleted' => 'post_deleted'][$key],
                     'message' => [
-                        'post_created' => __('Utworzono {object}', 'mk-core'),
-                        'post_updated' => __('Zaktualizowano {object}', 'mk-core'),
-                        'post_trashed' => __('Przeniesiono do kosza {object}', 'mk-core'),
-                        'post_restored' => __('Przywrócono z kosza {object}', 'mk-core'),
-                        'post_deleted' => __('Usunięto na stałe {object}', 'mk-core'),
+                        'post_created' => __('Utworzono {object}', 'core'),
+                        'post_updated' => __('Zaktualizowano {object}', 'core'),
+                        'post_trashed' => __('Przeniesiono do kosza {object}', 'core'),
+                        'post_restored' => __('Przywrócono z kosza {object}', 'core'),
+                        'post_deleted' => __('Usunięto na stałe {object}', 'core'),
                     ][$key],
                     'level' => in_array($key, ['post_trashed', 'post_deleted'], true) ? 'warning' : 'info',
                     'object' => (string) ($c['post_title'] ?? ''),
@@ -135,7 +135,7 @@ final class Import
                 return [
                     'type' => 'media',
                     'action' => ['attachment_created' => 'media_added', 'attachment_updated' => 'media_updated', 'attachment_deleted' => 'media_deleted'][$key],
-                    'message' => ['attachment_created' => __('Dodano plik {object}', 'mk-core'), 'attachment_updated' => __('Zmieniono plik {object}', 'mk-core'), 'attachment_deleted' => __('Usunięto plik {object}', 'mk-core')][$key],
+                    'message' => ['attachment_created' => __('Dodano plik {object}', 'core'), 'attachment_updated' => __('Zmieniono plik {object}', 'core'), 'attachment_deleted' => __('Usunięto plik {object}', 'core')][$key],
                     'level' => $key === 'attachment_deleted' ? 'warning' : 'info',
                     'object' => (string) ($c['attachment_filename'] ?? $c['attachment_title'] ?? ''),
                     'object_id' => (int) ($c['attachment_id'] ?? 0),
@@ -143,73 +143,73 @@ final class Import
                 ];
 
             case 'SimpleUserLogger:user_logged_in':
-                return ['type' => 'login', 'action' => 'login', 'message' => __('Zalogowano', 'mk-core'), 'data' => $data];
+                return ['type' => 'login', 'action' => 'login', 'message' => __('Zalogowano', 'core'), 'data' => $data];
 
             case 'SimpleUserLogger:user_logged_out':
-                return ['type' => 'login', 'action' => 'logout', 'message' => __('Wylogowano', 'mk-core'), 'data' => $data];
+                return ['type' => 'login', 'action' => 'logout', 'message' => __('Wylogowano', 'core'), 'data' => $data];
 
             case 'SimpleUserLogger:user_login_failed':
             case 'SimpleUserLogger:user_unknown_login_failed':
                 return [
                     'type' => 'login',
                     'action' => 'login_failed',
-                    'message' => __('Nieudane logowanie na {object}', 'mk-core'),
+                    'message' => __('Nieudane logowanie na {object}', 'core'),
                     'level' => 'warning',
                     'object' => (string) ($c['login'] ?? $c['failed_username'] ?? '—'),
-                    'data' => $data + ['note' => $key === 'user_login_failed' ? __('złe hasło', 'mk-core') : __('nie ma takiego konta', 'mk-core')],
+                    'data' => $data + ['note' => $key === 'user_login_failed' ? __('złe hasło', 'core') : __('nie ma takiego konta', 'core')],
                 ];
 
             case 'SimpleUserLogger:user_created':
-                return ['type' => 'users', 'action' => 'user_created', 'message' => __('Utworzono konto {object}', 'mk-core'), 'object' => (string) ($c['created_user_login'] ?? ''), 'object_id' => (int) ($c['created_user_id'] ?? 0), 'data' => $data];
+                return ['type' => 'users', 'action' => 'user_created', 'message' => __('Utworzono konto {object}', 'core'), 'object' => (string) ($c['created_user_login'] ?? ''), 'object_id' => (int) ($c['created_user_id'] ?? 0), 'data' => $data];
 
             case 'SimpleUserLogger:user_deleted':
-                return ['type' => 'users', 'action' => 'user_deleted', 'message' => __('Usunięto konto {object}', 'mk-core'), 'level' => 'warning', 'object' => (string) ($c['deleted_user_login'] ?? ''), 'object_id' => (int) ($c['deleted_user_id'] ?? 0), 'data' => $data];
+                return ['type' => 'users', 'action' => 'user_deleted', 'message' => __('Usunięto konto {object}', 'core'), 'level' => 'warning', 'object' => (string) ($c['deleted_user_login'] ?? ''), 'object_id' => (int) ($c['deleted_user_id'] ?? 0), 'data' => $data];
 
             case 'SimpleUserLogger:user_updated_profile':
-                $rows = $diff([__('E-mail', 'mk-core') => ['user_prev_user_email', 'user_new_user_email'], __('Wyświetlana nazwa', 'mk-core') => ['user_prev_display_name', 'user_new_display_name']]);
+                $rows = $diff([__('E-mail', 'core') => ['user_prev_user_email', 'user_new_user_email'], __('Wyświetlana nazwa', 'core') => ['user_prev_display_name', 'user_new_display_name']]);
 
                 if (!empty($c['edited_user_password_changed'])) {
-                    $rows[] = [__('Hasło', 'mk-core'), '', __('zmienione', 'mk-core')];
+                    $rows[] = [__('Hasło', 'core'), '', __('zmienione', 'core')];
                 }
 
-                return ['type' => 'users', 'action' => 'user_updated', 'message' => __('Zmieniono konto {object}', 'mk-core'), 'object' => (string) ($c['edited_user_login'] ?? ''), 'object_id' => (int) ($c['edited_user_id'] ?? 0), 'data' => $data + array_filter(['diff' => $rows])];
+                return ['type' => 'users', 'action' => 'user_updated', 'message' => __('Zmieniono konto {object}', 'core'), 'object' => (string) ($c['edited_user_login'] ?? ''), 'object_id' => (int) ($c['edited_user_id'] ?? 0), 'data' => $data + array_filter(['diff' => $rows])];
 
             case 'SimpleUserLogger:user_role_updated':
-                return ['type' => 'users', 'action' => 'user_role', 'message' => __('Zmieniono rolę konta {object}', 'mk-core'), 'object' => (string) ($c['edited_user_login'] ?? ''), 'object_id' => (int) ($c['edited_user_id'] ?? 0), 'data' => $data + array_filter(['diff' => $diff([__('Rola', 'mk-core') => ['old_role', 'new_role']])])];
+                return ['type' => 'users', 'action' => 'user_role', 'message' => __('Zmieniono rolę konta {object}', 'core'), 'object' => (string) ($c['edited_user_login'] ?? ''), 'object_id' => (int) ($c['edited_user_id'] ?? 0), 'data' => $data + array_filter(['diff' => $diff([__('Rola', 'core') => ['old_role', 'new_role']])])];
 
             case 'SimpleUserLogger:user_requested_password_reset_link':
-                return ['type' => 'users', 'action' => 'password_reset_asked', 'message' => __('Poproszono o reset hasła {object}', 'mk-core'), 'object' => (string) ($c['user_login'] ?? ''), 'data' => $data];
+                return ['type' => 'users', 'action' => 'password_reset_asked', 'message' => __('Poproszono o reset hasła {object}', 'core'), 'object' => (string) ($c['user_login'] ?? ''), 'data' => $data];
 
             case 'SimpleUserLogger:user_password_reseted':
-                return ['type' => 'users', 'action' => 'password_reset', 'message' => __('Ustawiono nowe hasło {object}', 'mk-core'), 'object' => (string) ($c['user_login'] ?? $c['_user_login'] ?? ''), 'data' => $data];
+                return ['type' => 'users', 'action' => 'password_reset', 'message' => __('Ustawiono nowe hasło {object}', 'core'), 'object' => (string) ($c['user_login'] ?? $c['_user_login'] ?? ''), 'data' => $data];
 
             case 'SimplePluginLogger:plugin_activated':
-                return ['type' => 'plugins', 'action' => 'plugin_on', 'message' => __('Włączono wtyczkę {object}', 'mk-core'), 'object' => (string) ($c['plugin_name'] ?? ''), 'data' => $data];
+                return ['type' => 'plugins', 'action' => 'plugin_on', 'message' => __('Włączono wtyczkę {object}', 'core'), 'object' => (string) ($c['plugin_name'] ?? ''), 'data' => $data];
 
             case 'SimplePluginLogger:plugin_deactivated':
-                return ['type' => 'plugins', 'action' => 'plugin_off', 'message' => __('Wyłączono wtyczkę {object}', 'mk-core'), 'level' => 'warning', 'object' => (string) ($c['plugin_name'] ?? ''), 'data' => $data];
+                return ['type' => 'plugins', 'action' => 'plugin_off', 'message' => __('Wyłączono wtyczkę {object}', 'core'), 'level' => 'warning', 'object' => (string) ($c['plugin_name'] ?? ''), 'data' => $data];
 
             case 'SimplePluginLogger:plugin_installed':
-                return ['type' => 'plugins', 'action' => 'installed', 'message' => __('Zainstalowano {object}', 'mk-core'), 'object' => trim(($c['plugin_name'] ?? '') . ' ' . ($c['plugin_version'] ?? '')), 'data' => $data + ['note' => __('wtyczka', 'mk-core')]];
+                return ['type' => 'plugins', 'action' => 'installed', 'message' => __('Zainstalowano {object}', 'core'), 'object' => trim(($c['plugin_name'] ?? '') . ' ' . ($c['plugin_version'] ?? '')), 'data' => $data + ['note' => __('wtyczka', 'core')]];
 
             case 'SimplePluginLogger:plugin_deleted':
-                return ['type' => 'plugins', 'action' => 'removed', 'message' => __('Usunięto {object}', 'mk-core'), 'level' => 'warning', 'object' => (string) ($c['plugin_name'] ?? ''), 'data' => $data + ['note' => __('wtyczka', 'mk-core')]];
+                return ['type' => 'plugins', 'action' => 'removed', 'message' => __('Usunięto {object}', 'core'), 'level' => 'warning', 'object' => (string) ($c['plugin_name'] ?? ''), 'data' => $data + ['note' => __('wtyczka', 'core')]];
 
             case 'SimplePluginLogger:plugin_updated':
             case 'SimplePluginLogger:plugin_bulk_updated':
-                return ['type' => 'plugins', 'action' => 'updated', 'message' => __('Zaktualizowano {object}', 'mk-core'), 'object' => (string) ($c['plugin_name'] ?? ''), 'data' => $data + array_filter(['note' => __('wtyczka', 'mk-core'), 'diff' => $diff([__('Wersja', 'mk-core') => ['plugin_prev_version', 'plugin_version']])])];
+                return ['type' => 'plugins', 'action' => 'updated', 'message' => __('Zaktualizowano {object}', 'core'), 'object' => (string) ($c['plugin_name'] ?? ''), 'data' => $data + array_filter(['note' => __('wtyczka', 'core'), 'diff' => $diff([__('Wersja', 'core') => ['plugin_prev_version', 'plugin_version']])])];
 
             case 'SimpleThemeLogger:theme_switched':
-                return ['type' => 'plugins', 'action' => 'theme_switched', 'message' => __('Zmieniono motyw na {object}', 'mk-core'), 'level' => 'warning', 'object' => (string) ($c['theme_name'] ?? ''), 'data' => $data];
+                return ['type' => 'plugins', 'action' => 'theme_switched', 'message' => __('Zmieniono motyw na {object}', 'core'), 'level' => 'warning', 'object' => (string) ($c['theme_name'] ?? ''), 'data' => $data];
 
             case 'SimpleCoreUpdatesLogger:core_updated':
             case 'SimpleCoreUpdatesLogger:core_auto_updated':
-                return ['type' => 'plugins', 'action' => 'updated', 'message' => __('Zaktualizowano {object}', 'mk-core'), 'object' => 'WordPress', 'data' => $data + array_filter(['note' => 'WordPress', 'diff' => $diff([__('Wersja', 'mk-core') => ['prev_version', 'new_version']])])];
+                return ['type' => 'plugins', 'action' => 'updated', 'message' => __('Zaktualizowano {object}', 'core'), 'object' => 'WordPress', 'data' => $data + array_filter(['note' => 'WordPress', 'diff' => $diff([__('Wersja', 'core') => ['prev_version', 'new_version']])])];
 
             case 'SimpleOptionsLogger:option_updated':
                 $option = (string) ($c['option'] ?? '');
 
-                return ['type' => 'settings', 'action' => 'settings', 'message' => __('Zmieniono ustawienia {object}', 'mk-core'), 'object' => 'WordPress', 'data' => $data + ['diff' => [[$option, (string) ($c['old_value'] ?? ''), (string) ($c['new_value'] ?? '')]]]];
+                return ['type' => 'settings', 'action' => 'settings', 'message' => __('Zmieniono ustawienia {object}', 'core'), 'object' => 'WordPress', 'data' => $data + ['diff' => [[$option, (string) ($c['old_value'] ?? ''), (string) ($c['new_value'] ?? '')]]]];
         }
 
         return null;

@@ -1,32 +1,32 @@
 <?php
 
-namespace MKCore\Support;
+namespace Core\Support;
 
-use MKCore\Contracts\Configurable;
-use MKCore\Modules\Environment\EnvSwitcher;
-use MKCore\Plugin;
+use Core\Contracts\Configurable;
+use Core\Modules\Environment\EnvSwitcher;
+use Core\Plugin;
 
 /**
- * Settings → MK Core: export / import of what the panel saved – the whole plugin (the add-ons switched on and every
+ * Settings → _Core: export / import of what the panel saved – the whole plugin (the add-ons switched on and every
  * module's fields) or one module (e.g. "login") – as a code to copy and paste (another environment, another project),
  * or straight to / from another environment.
  *
- * The code: "MKCORE1-" + base64url(gzdeflate(JSON)); the JSON:
- *     {"format": "mk-core-settings", "version": 1, "mk_core": "2026.11.26.13", "site": "https://…", "env": "production",
+ * The code: "CORE1-" + base64url(gzdeflate(JSON)); the JSON:
+ *     {"format": "core-settings", "version": 1, "core": "2026.11.26.13", "site": "https://…", "env": "production",
  *      "scope": "all", "exported": "2026-11-26T10:00:00+00:00", "addons": ["login"], "modules": {"login": {…}}}
  * Only what the panel saved travels – a value set in .env stays a matter of that server.
  *
  * Between environments (ENV_URLS of the switcher): this site calls the other one's admin-ajax.php (action
- * mk_core_sync – admin-ajax, because a stage behind Basic Auth lets it through), signed with HMAC-SHA256 of the shared
+ * core_sync – admin-ajax, because a stage behind Basic Auth lets it through), signed with HMAC-SHA256 of the shared
  * CORE_SYNC_KEY (.env, the same on every environment of the project) and a timestamp – valid 5 minutes.
  */
 final class Transfer
 {
-    public const FORMAT = 'mk-core-settings';
+    public const FORMAT = 'core-settings';
 
     private const WINDOW = 300;
 
-    private const CODE_PREFIX = 'MKCORE1-';
+    private const CODE_PREFIX = 'CORE1-';
 
     /** the scope's settings as one line to copy */
     public static function encode(array $data): string
@@ -49,7 +49,7 @@ final class Transfer
         $data = json_decode($code, true);
 
         if (!is_array($data) || ($data['format'] ?? '') !== self::FORMAT) {
-            throw new \RuntimeException(__('To nie jest kod ustawień – skopiuj go jeszcze raz w całości.', 'mk-core'));
+            throw new \RuntimeException(__('To nie jest kod ustawień – skopiuj go jeszcze raz w całości.', 'core'));
         }
 
         return $data;
@@ -85,7 +85,7 @@ final class Transfer
         $data = [
             'format' => self::FORMAT,
             'version' => 1,
-            'mk_core' => CORE_VERSION,
+            'core' => CORE_VERSION,
             'site' => home_url(),
             'env' => self::current(),
             'scope' => $scope,
@@ -118,7 +118,7 @@ final class Transfer
     public static function import(array $data, string $scope): array
     {
         if (($data['format'] ?? '') !== self::FORMAT || !is_array($data['modules'] ?? null)) {
-            throw new \RuntimeException(__('To nie jest plik ustawień.', 'mk-core'));
+            throw new \RuntimeException(__('To nie jest plik ustawień.', 'core'));
         }
 
         $done = [];
@@ -127,7 +127,7 @@ final class Transfer
         // the add-ons only with the whole plugin – and not when .env decides
         if ($scope === 'all' && isset($data['addons']) && is_array($data['addons']) && Addons::fromEnv() === null) {
             Addons::save(array_map('sanitize_key', $data['addons']));
-            $done[] = __('moduły', 'mk-core');
+            $done[] = __('moduły', 'core');
         }
 
         if ($scope === 'all' && isset($data['off']) && is_array($data['off'])) {
@@ -200,11 +200,11 @@ final class Transfer
         $base = self::targets()[$env] ?? null;
 
         if ($base === null) {
-            throw new \RuntimeException(__('Nieznane środowisko.', 'mk-core'));
+            throw new \RuntimeException(__('Nieznane środowisko.', 'core'));
         }
 
         if (self::key() === '') {
-            throw new \RuntimeException(__('Brak CORE_SYNC_KEY w .env – ten sam klucz na każdym środowisku.', 'mk-core'));
+            throw new \RuntimeException(__('Brak CORE_SYNC_KEY w .env – ten sam klucz na każdym środowisku.', 'core'));
         }
 
         // the same path as here (Bedrock: /wp/wp-admin/admin-ajax.php)
@@ -215,7 +215,7 @@ final class Transfer
         $response = wp_remote_post($base . $path, [
             'timeout' => 20,
             'body' => [
-                'action' => 'mk_core_sync',
+                'action' => 'core_sync',
                 'op' => $op,
                 'scope' => $scope,
                 't' => $time,
@@ -232,7 +232,7 @@ final class Transfer
 
         if (!is_array($json) || empty($json['success'])) {
             /* translators: 1: environment, 2: HTTP code */
-            $fallback = sprintf(__('%1$s odpowiada kodem %2$d.', 'mk-core'), $env, (int) wp_remote_retrieve_response_code($response));
+            $fallback = sprintf(__('%1$s odpowiada kodem %2$d.', 'core'), $env, (int) wp_remote_retrieve_response_code($response));
 
             throw new \RuntimeException(is_array($json) && isset($json['data']['message']) ? (string) $json['data']['message'] : $fallback);
         }
@@ -240,7 +240,7 @@ final class Transfer
         return (array) ($json['data'] ?? []);
     }
 
-    /** admin-ajax mk_core_sync – another environment asks; no cookies, only the signature counts */
+    /** admin-ajax core_sync – another environment asks; no cookies, only the signature counts */
     public static function serve(): void
     {
         $op = sanitize_key((string) ($_POST['op'] ?? ''));
@@ -250,20 +250,20 @@ final class Transfer
         $sig = (string) ($_POST['sig'] ?? '');
 
         if (self::key() === '' || abs(time() - $time) > self::WINDOW || !hash_equals(self::signature($op, $scope, $time, $payload), $sig)) {
-            wp_send_json_error(['message' => __('Zły podpis – sprawdź CORE_SYNC_KEY i zegar serwerów.', 'mk-core')], 403);
+            wp_send_json_error(['message' => __('Zły podpis – sprawdź CORE_SYNC_KEY i zegar serwerów.', 'core')], 403);
         }
 
         // a signature works once – a caught request can't be sent again within its window
-        $used = 'mk_core_sync_' . substr(hash('sha256', $sig), 0, 32);
+        $used = 'core_sync_' . substr(hash('sha256', $sig), 0, 32);
 
         if (get_transient($used)) {
-            wp_send_json_error(['message' => __('Ten podpis został już użyty.', 'mk-core')], 403);
+            wp_send_json_error(['message' => __('Ten podpis został już użyty.', 'core')], 403);
         }
 
         set_transient($used, 1, self::WINDOW * 2);
 
         if (!self::valid($scope)) {
-            wp_send_json_error(['message' => __('Nieznany zakres.', 'mk-core')], 400);
+            wp_send_json_error(['message' => __('Nieznany zakres.', 'core')], 400);
         }
 
         try {
@@ -278,6 +278,6 @@ final class Transfer
             wp_send_json_error(['message' => $e->getMessage()], 400);
         }
 
-        wp_send_json_error(['message' => __('Nieznana operacja.', 'mk-core')], 400);
+        wp_send_json_error(['message' => __('Nieznana operacja.', 'core')], 400);
     }
 }

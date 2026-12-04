@@ -1,6 +1,6 @@
 <?php
 
-namespace MKCore\Modules\Report;
+namespace Core\Modules\Report;
 
 if (!defined('ABSPATH')) exit;
 
@@ -19,16 +19,16 @@ if (!defined('ABSPATH')) exit;
  *     – the same token as the report; answers { resolved: [{ id, site }], forms: <the forms' report> }
  */
 final class Forms {
-    private const OPTION = 'mk_core_forms_stats';
+    private const OPTION = 'core_forms_stats';
     private const DAYS = 30;
     /** the addresses each form was shown on or sent from: form id => [url => last seen, unix time] */
-    private const SEEN = 'mk_core_forms_seen';
+    private const SEEN = 'core_forms_seen';
     /** an address not seen for this many days drops out */
     private const SEEN_DAYS = 90;
     /** at most this many addresses a form */
     private const SEEN_MAX = 20;
     /** the places found with the forms, kept for half an hour */
-    private const PLACES = 'mk_core_forms_places';
+    private const PLACES = 'core_forms_places';
     /** other form plugins – named only, when active */
     private const OTHERS = [
         'wpforms-lite/wpforms.php' => 'WPForms',
@@ -124,7 +124,7 @@ final class Forms {
                 $sites = array_values(array_filter($sites, static fn ($blog): bool => untrailingslashit(get_home_url((int) $blog)) === untrailingslashit($site)));
 
                 if (!$sites) {
-                    return new \WP_Error('mk_core_forms_site', 'Nie ma takiej strony w sieci.', ['status' => 404]);
+                    return new \WP_Error('core_forms_site', 'Nie ma takiej strony w sieci.', ['status' => 404]);
                 }
             }
         }
@@ -635,7 +635,7 @@ final class Forms {
             $roots[WPMU_PLUGIN_DIR] = 'mu';
         }
 
-        $own = ['mk-core', 'plugin_meden', 'advanced-custom-fields-pro'];
+        $own = ['core', 'plugin_meden', 'advanced-custom-fields-pro'];
         $count = 0;
 
         foreach ($roots as $root => $kind) {

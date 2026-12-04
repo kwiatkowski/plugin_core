@@ -1,18 +1,18 @@
-/* MK Core – Settings → MK Core: a message as a toast on the right, over the page (nothing below it moves).
-   window.mkCoreNotice(text, isError) – the add-ons' switches and the modules' forms use it. */
+/* _Core – Settings → _Core: a message as a toast on the right, over the page (nothing below it moves).
+   window.coreNotice(text, isError) – the add-ons' switches and the modules' forms use it. */
 (function () {
-    window.mkCoreNotice = function (text, isError) {
-        var toast = document.querySelector('.mk-core-toast');
+    window.coreNotice = function (text, isError) {
+        var toast = document.querySelector('.core-toast');
 
         if (!toast) {
             toast = document.createElement('div');
-            toast.className = 'mk-core-toast';
+            toast.className = 'core-toast';
             toast.setAttribute('role', 'status');
             document.body.appendChild(toast);
         }
 
         toast.textContent = text;
-        toast.classList.toggle('mk-core-toast--error', !!isError);
+        toast.classList.toggle('core-toast--error', !!isError);
 
         // the animation again from the start
         toast.classList.remove('is-shown');
@@ -21,39 +21,39 @@
     };
 })();
 
-/* MK Core – a question in the plugin's own dialog instead of the browser's confirm():
-   window.mkCoreConfirm(text, {ok: 'Wczytaj', danger: false}) → Promise<boolean>. Esc / Anuluj / a click beside it – no,
+/* _Core – a question in the plugin's own dialog instead of the browser's confirm():
+   window.coreConfirm(text, {ok: 'Wczytaj', danger: false}) → Promise<boolean>. Esc / Anuluj / a click beside it – no,
    Enter / the button – yes. A submit button with data-confirm="…" asks before its form is sent. */
 (function () {
     var dialog;
 
     function build() {
         dialog = document.createElement('div');
-        dialog.className = 'mk-core-dialog';
+        dialog.className = 'core-dialog';
         dialog.hidden = true;
-        dialog.innerHTML = '<div class="mk-core-dialog__box" role="alertdialog" aria-modal="true" aria-labelledby="mk-core-dialog-text">'
-            + '<p class="mk-core-dialog__text" id="mk-core-dialog-text"></p>'
-            + '<div class="mk-core-dialog__actions">'
-            + '<button type="button" class="mk-core-dialog__cancel">Anuluj</button>'
-            + '<button type="button" class="mk-core-dialog__ok"></button>'
+        dialog.innerHTML = '<div class="core-dialog__box" role="alertdialog" aria-modal="true" aria-labelledby="core-dialog-text">'
+            + '<p class="core-dialog__text" id="core-dialog-text"></p>'
+            + '<div class="core-dialog__actions">'
+            + '<button type="button" class="core-dialog__cancel">Anuluj</button>'
+            + '<button type="button" class="core-dialog__ok"></button>'
             + '</div></div>';
         document.body.appendChild(dialog);
     }
 
-    window.mkCoreConfirm = function (text, options) {
+    window.coreConfirm = function (text, options) {
         options = options || {};
 
         if (!dialog) {
             build();
         }
 
-        var ok = dialog.querySelector('.mk-core-dialog__ok');
-        var cancel = dialog.querySelector('.mk-core-dialog__cancel');
+        var ok = dialog.querySelector('.core-dialog__ok');
+        var cancel = dialog.querySelector('.core-dialog__cancel');
         var back = document.activeElement;
 
-        dialog.querySelector('.mk-core-dialog__text').textContent = text;
+        dialog.querySelector('.core-dialog__text').textContent = text;
         ok.textContent = options.ok || 'OK';
-        ok.classList.toggle('mk-core-dialog__ok--danger', !!options.danger);
+        ok.classList.toggle('core-dialog__ok--danger', !!options.danger);
         dialog.hidden = false;
         // the next frame – the fade in starts from hidden
         requestAnimationFrame(function () { dialog.classList.add('is-open'); });
@@ -107,7 +107,7 @@
 
         event.preventDefault();
 
-        window.mkCoreConfirm(button.getAttribute('data-confirm'), {
+        window.coreConfirm(button.getAttribute('data-confirm'), {
             ok: button.getAttribute('data-confirm-ok') || '',
             danger: button.hasAttribute('data-confirm-danger'),
         }).then(function (yes) {

@@ -1,6 +1,6 @@
 <?php
 
-namespace MKCore\Addons\History;
+namespace Core\Addons\History;
 
 /**
  * Historia: the events' table ({prefix}core_history) – writing an event, the list with its filters, the numbers for
@@ -16,7 +16,7 @@ final class Log
     /** the table's shape – a new number, dbDelta() brings the table up to it */
     private const VERSION = 1;
 
-    private const VERSION_OPTION = 'mk_core_history_db';
+    private const VERSION_OPTION = 'core_history_db';
 
     /** the types a non-administrator sees (the widget, the tab if they could open it) */
     public const PUBLIC_TYPES = ['content', 'media'];
@@ -124,7 +124,7 @@ final class Log
                 $tried = array_values(array_unique(array_merge((array) ($old['tried'] ?? [$last->object]), [$row['object']])));
                 $old['tried'] = array_slice($tried, -20);
                 /* translators: %d: how many different logins */
-                $old['note'] = count($tried) > 1 ? sprintf(__('różne loginy: %d', 'mk-core'), count($tried)) : ($data['note'] ?? ($old['note'] ?? ''));
+                $old['note'] = count($tried) > 1 ? sprintf(__('różne loginy: %d', 'core'), count($tried)) : ($data['note'] ?? ($old['note'] ?? ''));
 
                 $wpdb->update(self::table(), [
                     'time' => $time,
@@ -149,8 +149,8 @@ final class Log
             return '';
         }
 
-        if (class_exists(\MKCore\Addons\Login\Limit::class)) {
-            return \MKCore\Addons\Login\Limit::ip();
+        if (class_exists(\Core\Addons\Login\Limit::class)) {
+            return \Core\Addons\Login\Limit::ip();
         }
 
         $public = FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE;
@@ -486,8 +486,8 @@ final class Log
         $day = wp_date('Y-m-d', $time);
         $today = wp_date('Y-m-d');
         $yesterday = (new \DateTimeImmutable('yesterday', $zone))->format('Y-m-d');
-        $label = $day === $today ? __('Dziś', 'mk-core') : ($day === $yesterday ? __('Wczoraj', 'mk-core') : wp_date('l', $time));
-        $ago = time() - $time < 60 ? __('przed chwilą', 'mk-core') : sprintf(__('%s temu', 'mk-core'), human_time_diff($time));
+        $label = $day === $today ? __('Dziś', 'core') : ($day === $yesterday ? __('Wczoraj', 'core') : wp_date('l', $time));
+        $ago = time() - $time < 60 ? __('przed chwilą', 'core') : sprintf(__('%s temu', 'core'), human_time_diff($time));
         [$sentence, $note] = self::wording($row, $data);
         $message = str_replace(
             ['{object}', '{count}'],
@@ -525,7 +525,7 @@ final class Log
             $item['details'] = array_values(array_filter((array) ($data['details'] ?? []), 'is_array'));
 
             if (!empty($data['tried']) && count((array) $data['tried']) > 1) {
-                $item['details'][] = [__('Loginy', 'mk-core'), implode(', ', (array) $data['tried'])];
+                $item['details'][] = [__('Loginy', 'core'), implode(', ', (array) $data['tried'])];
             }
         }
 
@@ -570,7 +570,7 @@ final class Log
         };
     }
 
-    /** „MK” – the first letters of two words */
+    /** „JK” – the first letters of two words */
     private static function initials(string $name): string
     {
         $words = array_values(array_filter(preg_split('/[\s._\-@]+/u', trim($name)) ?: []));

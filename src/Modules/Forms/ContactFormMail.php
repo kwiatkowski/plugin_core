@@ -1,9 +1,9 @@
 <?php
 
-namespace MKCore\Modules\Forms;
+namespace Core\Modules\Forms;
 
-use MKCore\Contracts\Module;
-use MKCore\Support\Project;
+use Core\Contracts\Module;
+use Core\Support\Project;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
  * Tables and inline styles – what mail clients (Gmail, Outlook) render reliably. The logo: the project plugin's
  * assets/mail/logo.png (a PNG at twice its shown size – sharp on dense screens), else none.
  *
- * Filter `mk_core/forms/mail` (array|false) – the look, false: CF7's own mails. Keys (all optional):
+ * Filter `core/forms/mail` (array|false) – the look, false: CF7's own mails. Keys (all optional):
  *   logo (URL), logo_width (px), logo_alt, copyright (HTML), accent (the line under the logo, the button), link,
  *   quote (the quote's left line), quote_bg, line (between the fields), label, text, muted (the note), background,
  *   radius (the card), button_radius, shadow.
@@ -69,7 +69,7 @@ final class ContactFormMail implements Module
             'shadow' => 'rgba(0,0,0,.06)',
         ];
 
-        $style = apply_filters('mk_core/forms/mail', $defaults);
+        $style = apply_filters('core/forms/mail', $defaults);
         self::$style = is_array($style) ? array_merge($defaults, $style) : [];
 
         return self::$style ?: null;
@@ -140,8 +140,8 @@ final class ContactFormMail implements Module
         $home = esc_url(home_url('/'));
         $host = esc_html((string) wp_parse_url(home_url(), PHP_URL_HOST));
         $note = is_object($mail) && method_exists($mail, 'name') && $mail->name() === 'mail_2'
-            ? __('To automatyczne potwierdzenie formularza kontaktowego wysłanego na stronie', 'mk-core')
-            : __('Wiadomość wysłana z formularza kontaktowego na stronie', 'mk-core');
+            ? __('To automatyczne potwierdzenie formularza kontaktowego wysłanego na stronie', 'core')
+            : __('Wiadomość wysłana z formularza kontaktowego na stronie', 'core');
 
         return '
 

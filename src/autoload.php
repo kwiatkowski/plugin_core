@@ -1,6 +1,6 @@
 <?php
 /**
- * PSR-4 autoloader for the MKCore\ namespace (src/) – keeps the plugin self-contained, no Composer needed.
+ * PSR-4 autoloader for the Core\ namespace (src/) – keeps the plugin self-contained, no Composer needed.
  */
 
 if (!defined('ABSPATH')) {
@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
 }
 
 spl_autoload_register(static function (string $class): void {
-    $prefix = 'MKCore\\';
+    $prefix = 'Core\\';
 
     if (strncmp($class, $prefix, strlen($prefix)) !== 0) {
         return;
@@ -16,7 +16,7 @@ spl_autoload_register(static function (string $class): void {
 
     $parts = explode('\\', substr($class, strlen($prefix)));
 
-    // MKCore\Addons\{Name}\… → addons/{name}/src/… (LoginGuard → login-guard)
+    // Core\Addons\{Name}\… → addons/{name}/src/… (LoginGuard → login-guard)
     if ($parts[0] === 'Addons' && count($parts) > 2) {
         $dir = strtolower((string) preg_replace('/(?<!^)[A-Z]/', '-$0', $parts[1]));
         $file = dirname(__DIR__) . '/addons/' . $dir . '/src/' . implode('/', array_slice($parts, 2)) . '.php';

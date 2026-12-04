@@ -1,16 +1,16 @@
 <?php
 
-namespace MKCore\Addons\History;
+namespace Core\Addons\History;
 
-use MKCore\Contracts\Configurable;
-use MKCore\Contracts\Describes;
-use MKCore\Modules\Settings\SettingsPage;
-use MKCore\Plugin;
-use MKCore\Support\Settings;
+use Core\Contracts\Configurable;
+use Core\Contracts\Describes;
+use Core\Modules\Settings\SettingsPage;
+use Core\Plugin;
+use Core\Support\Settings;
 
 /**
  * Add-on "Historia" (addons/history) – who changed what and when: Events writes it (Log), the tab lists it with its
- * filters, the dashboard widget shows the latest – both drawn by assets/history.js over AJAX (mk_core_history),
+ * filters, the dashboard widget shows the latest – both drawn by assets/history.js over AJAX (core_history),
  * new events coming in by themselves every 30 s. Administrators see everything; the others – only content and media,
  * without addresses. In place of Simple History – Import brings its events over once.
  *
@@ -19,9 +19,9 @@ use MKCore\Support\Settings;
 final class History implements Describes, Configurable
 {
     /** once a day: the old events out, the versions compared */
-    public const CRON = 'mk_core/history/daily';
+    public const CRON = 'core/history/daily';
 
-    public const NONCE = 'mk_core_history';
+    public const NONCE = 'core_history';
 
     /** the widget's events per page; the tab's */
     public const WIDGET_PER = 10;
@@ -35,14 +35,14 @@ final class History implements Describes, Configurable
 
     public function name(): string
     {
-        return __('Historia', 'mk-core');
+        return __('Historia', 'core');
     }
 
     public function about(): array
     {
         return [
-            __('Kto, co i kiedy zmienił na stronie: treści, media, logowania, konta, wtyczki i ustawienia – z adresem IP, przeglądarką i tym, co było przed zmianą.', 'mk-core'),
-            __('Lista z filtrami w tej zakładce i widget „Historia” w kokpicie; nowe zdarzenia pojawiają się same.', 'mk-core'),
+            __('Kto, co i kiedy zmienił na stronie: treści, media, logowania, konta, wtyczki i ustawienia – z adresem IP, przeglądarką i tym, co było przed zmianą.', 'core'),
+            __('Lista z filtrami w tej zakładce i widget „Historia” w kokpicie; nowe zdarzenia pojawiają się same.', 'core'),
         ];
     }
 
@@ -50,20 +50,20 @@ final class History implements Describes, Configurable
     {
         $week = Log::stats(true)['week']['events'];
 
-        return ['on', $week . ' ' . Log::plural($week, [__('zdarzenie w 7 dni', 'mk-core'), __('zdarzenia w 7 dni', 'mk-core'), __('zdarzeń w 7 dni', 'mk-core')])];
+        return ['on', $week . ' ' . Log::plural($week, [__('zdarzenie w 7 dni', 'core'), __('zdarzenia w 7 dni', 'core'), __('zdarzeń w 7 dni', 'core')])];
     }
 
     /** @return array<string, string> the types – the chips, Zapisuj */
     public static function types(): array
     {
         return [
-            'content' => __('Treści', 'mk-core'),
-            'media' => __('Media', 'mk-core'),
-            'login' => __('Logowanie', 'mk-core'),
-            'users' => __('Użytkownicy', 'mk-core'),
-            'plugins' => __('Wtyczki i aktualizacje', 'mk-core'),
-            'settings' => __('Ustawienia', 'mk-core'),
-            'forms' => __('Formularze', 'mk-core'),
+            'content' => __('Treści', 'core'),
+            'media' => __('Media', 'core'),
+            'login' => __('Logowanie', 'core'),
+            'users' => __('Użytkownicy', 'core'),
+            'plugins' => __('Wtyczki i aktualizacje', 'core'),
+            'settings' => __('Ustawienia', 'core'),
+            'forms' => __('Formularze', 'core'),
         ];
     }
 
@@ -71,12 +71,12 @@ final class History implements Describes, Configurable
     public static function sources(): array
     {
         return [
-            'admin' => __('Panel', 'mk-core'),
-            'front' => __('Strona', 'mk-core'),
+            'admin' => __('Panel', 'core'),
+            'front' => __('Strona', 'core'),
             'cli' => 'WP-CLI',
             'cron' => 'Cron',
             'rest' => 'REST',
-            'server' => __('Serwer (composer)', 'mk-core'),
+            'server' => __('Serwer (composer)', 'core'),
             'import' => 'Simple History',
         ];
     }
@@ -84,36 +84,36 @@ final class History implements Describes, Configurable
     public function sections(): array
     {
         return [
-            __('Ustawienia historii', 'mk-core') => __('Co zapisywać i jak długo. Starsze zdarzenia znikają same raz dziennie.', 'mk-core'),
+            __('Ustawienia historii', 'core') => __('Co zapisywać i jak długo. Starsze zdarzenia znikają same raz dziennie.', 'core'),
         ];
     }
 
     public function fields(): array
     {
-        $section = __('Ustawienia historii', 'mk-core');
+        $section = __('Ustawienia historii', 'core');
         $types = self::types();
-        $types['forms'] = __('Formularze (bez treści wiadomości)', 'mk-core');
+        $types['forms'] = __('Formularze (bez treści wiadomości)', 'core');
 
         $fields = [
             [
                 'key' => 'retention',
-                'label' => __('Przechowuj', 'mk-core'),
+                'label' => __('Przechowuj', 'core'),
                 'type' => 'number',
                 'default' => 60,
                 'min' => 7,
                 'max' => 365,
                 'slider' => true,
-                'unit' => [__('dzień', 'mk-core'), __('dni', 'mk-core'), __('dni', 'mk-core')],
-                'hint' => __('starsze zdarzenia znikają same raz dziennie', 'mk-core'),
+                'unit' => [__('dzień', 'core'), __('dni', 'core'), __('dni', 'core')],
+                'hint' => __('starsze zdarzenia znikają same raz dziennie', 'core'),
                 'section' => $section,
             ],
             [
                 'key' => 'types',
-                'label' => __('Zapisuj', 'mk-core'),
+                'label' => __('Zapisuj', 'core'),
                 'type' => 'choices',
                 'default' => array_values(array_diff(array_keys($types), ['forms'])),
                 'options' => $types,
-                'hint' => __('formularze: tylko że wysłano, który i skąd – nigdy treść', 'mk-core'),
+                'hint' => __('formularze: tylko że wysłano, który i skąd – nigdy treść', 'core'),
                 'section' => $section,
             ],
         ];
@@ -123,10 +123,10 @@ final class History implements Describes, Configurable
             $days = max(7, (int) (Settings::stored($this->id())['retention'] ?? 60));
             $fields[] = [
                 'key' => 'import',
-                'label' => __('Z Simple History', 'mk-core'),
+                'label' => __('Z Simple History', 'core'),
                 'type' => 'action',
                 /* translators: %d: days */
-                'hint' => sprintf(__('przenosi zdarzenia z ostatnich %d dni (ponowne uruchomienie je podmienia); potem wtyczkę można usunąć', 'mk-core'), $days),
+                'hint' => sprintf(__('przenosi zdarzenia z ostatnich %d dni (ponowne uruchomienie je podmienia); potem wtyczkę można usunąć', 'core'), $days),
                 'cli' => 'wp history-import',
                 'run' => 'history-import',
                 'section' => $section,
@@ -164,9 +164,9 @@ final class History implements Describes, Configurable
         });
         add_action(self::CRON, fn () => Log::purge($this->retention()));
 
-        add_action('wp_ajax_mk_core_history', [$this, 'ajaxList']);
-        add_action('wp_ajax_mk_core_history_csv', [$this, 'csv']);
-        add_action('mk_core/run', [$this, 'run']);
+        add_action('wp_ajax_core_history', [$this, 'ajaxList']);
+        add_action('wp_ajax_core_history_csv', [$this, 'csv']);
+        add_action('core/run', [$this, 'run']);
         add_action('admin_enqueue_scripts', [$this, 'assets']);
 
         if (defined('WP_CLI') && WP_CLI) {
@@ -214,11 +214,20 @@ final class History implements Describes, Configurable
     public function ajaxList(): void
     {
         if (!current_user_can('read') || !check_ajax_referer(self::NONCE, '_wpnonce', false)) {
-            wp_send_json_error(['message' => __('Brak uprawnień.', 'mk-core')], 403);
+            wp_send_json_error(['message' => __('Brak uprawnień.', 'core')], 403);
         }
 
-        $admin = self::admin();
-        $input = wp_unslash($_POST);
+        wp_send_json_success(self::listData(wp_unslash($_POST), self::admin()));
+    }
+
+    /**
+     * A page of the list as the script draws it – asked over AJAX (ajaxList), or the widget's first page sent with the
+     * dashboard (renderWidget), so it doesn't start with the loader.
+     *
+     * @param array<string, mixed> $input
+     */
+    private static function listData(array $input, bool $admin): array
+    {
         $filters = self::filters($input, $admin);
 
         // the widget's „ostrzeżenia” clicked
@@ -237,7 +246,7 @@ final class History implements Describes, Configurable
         $page = max(1, (int) ($input['page'] ?? 1));
         $result = Log::query($filters, $page, $per, $admin);
 
-        wp_send_json_success([
+        return [
             'rows' => array_map(static fn (object $row): array => Log::present($row, $admin), $result['rows']),
             'total' => $result['total'],
             'counts' => $result['counts'],
@@ -247,14 +256,14 @@ final class History implements Describes, Configurable
             'last' => Log::lastId(),
             'page' => $page,
             'pages' => max(1, (int) ceil($result['total'] / $per)),
-        ]);
+        ];
     }
 
     /** CSV: what the filters show – every page; administrators only */
     public function csv(): void
     {
         if (!self::admin() || !check_ajax_referer(self::NONCE, '_wpnonce', false)) {
-            wp_die(esc_html__('Brak uprawnień.', 'mk-core'), 403);
+            wp_die(esc_html__('Brak uprawnień.', 'core'), 403);
         }
 
         $filters = self::filters(wp_unslash($_GET), true);
@@ -305,44 +314,45 @@ final class History implements Describes, Configurable
 
         $core = Plugin::instance();
 
-        wp_enqueue_style('mk-core-history', $core->url('addons/history/assets/history.css'), [], $core->assetVersion('addons/history/assets/history.css'));
-        wp_enqueue_script('mk-core-history', $core->url('addons/history/assets/history.js'), [], $core->assetVersion('addons/history/assets/history.js'), true);
-        wp_localize_script('mk-core-history', 'mkCoreHistory', [
+        wp_enqueue_style('core-history', $core->url('addons/history/assets/history.css'), [], $core->assetVersion('addons/history/assets/history.css'));
+        // in the head: the widget draws its first page right after its markup (views/widget.php), not after the page
+        wp_enqueue_script('core-history', $core->url('addons/history/assets/history.js'), [], $core->assetVersion('addons/history/assets/history.js'), false);
+        wp_localize_script('core-history', 'coreHistory', [
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce(self::NONCE),
             'admin' => self::admin(),
             'types' => self::types(),
-            'short' => ['plugins' => __('Wtyczki', 'mk-core'), 'users' => __('Konta', 'mk-core')],
+            'short' => ['plugins' => __('Wtyczki', 'core'), 'users' => __('Konta', 'core')],
             'sources' => self::sources(),
             'tabPer' => self::TAB_PER,
             'widgetPer' => self::WIDGET_PER,
             'poll' => 30,
             'words' => [
-                'all' => __('Wszystko', 'mk-core'),
-                'everybody' => __('Wszyscy', 'mk-core'),
-                'problemsOnly' => __('Tylko ostrzeżenia', 'mk-core'),
-                'problemsOff' => __('Pokaż wszystkie zdarzenia', 'mk-core'),
-                'new' => __('nowe', 'mk-core'),
-                'nothing' => __('Brak zdarzeń spełniających warunki.', 'mk-core'),
-                'loading' => __('Wczytuję…', 'mk-core'),
-                'error' => __('Nie udało się wczytać historii.', 'mk-core'),
-                'details' => __('Szczegóły', 'mk-core'),
-                'changes' => __('co zmieniono', 'mk-core'),
-                'edit' => __('otwórz', 'mk-core'),
-                'field' => __('Pole', 'mk-core'),
-                'before' => __('Było', 'mk-core'),
-                'after' => __('Jest', 'mk-core'),
-                'of' => __('z', 'mk-core'),
-                'prev' => __('Poprzednia strona', 'mk-core'),
-                'next' => __('Następna strona', 'mk-core'),
+                'all' => __('Wszystko', 'core'),
+                'everybody' => __('Wszyscy', 'core'),
+                'problemsOnly' => __('Tylko ostrzeżenia', 'core'),
+                'problemsOff' => __('Pokaż wszystkie zdarzenia', 'core'),
+                'new' => __('nowe', 'core'),
+                'nothing' => __('Brak zdarzeń spełniających warunki.', 'core'),
+                'loading' => __('Wczytuję…', 'core'),
+                'error' => __('Nie udało się wczytać historii.', 'core'),
+                'details' => __('Szczegóły', 'core'),
+                'changes' => __('co zmieniono', 'core'),
+                'edit' => __('otwórz', 'core'),
+                'field' => __('Pole', 'core'),
+                'before' => __('Było', 'core'),
+                'after' => __('Jest', 'core'),
+                'of' => __('z', 'core'),
+                'prev' => __('Poprzednia strona', 'core'),
+                'next' => __('Następna strona', 'core'),
                 /* translators: %d: how many */
-                'newOnes' => __('Nowe zdarzenia: %d – pokaż', 'mk-core'),
-                'attempts' => [__('próba', 'mk-core'), __('próby', 'mk-core'), __('prób', 'mk-core')],
-                'eventsWord' => [__('zdarzenie', 'mk-core'), __('zdarzenia', 'mk-core'), __('zdarzeń', 'mk-core')],
-                'contentWord' => [__('zmiana w treści', 'mk-core'), __('zmiany w treści', 'mk-core'), __('zmian w treści', 'mk-core')],
-                'peopleWord' => [__('osoba', 'mk-core'), __('osoby', 'mk-core'), __('osób', 'mk-core')],
-                'warningsWord' => [__('ostrzeżenie', 'mk-core'), __('ostrzeżenia', 'mk-core'), __('ostrzeżeń', 'mk-core')],
-                'you' => __('Ty', 'mk-core'),
+                'newOnes' => __('Nowe zdarzenia: %d – pokaż', 'core'),
+                'attempts' => [__('próba', 'core'), __('próby', 'core'), __('prób', 'core')],
+                'eventsWord' => [__('zdarzenie', 'core'), __('zdarzenia', 'core'), __('zdarzeń', 'core')],
+                'contentWord' => [__('zmiana w treści', 'core'), __('zmiany w treści', 'core'), __('zmian w treści', 'core')],
+                'peopleWord' => [__('osoba', 'core'), __('osoby', 'core'), __('osób', 'core')],
+                'warningsWord' => [__('ostrzeżenie', 'core'), __('ostrzeżenia', 'core'), __('ostrzeżeń', 'core')],
+                'you' => __('Ty', 'core'),
             ],
         ]);
     }
@@ -356,7 +366,7 @@ final class History implements Describes, Configurable
         $logins = Log::logins();
         $types = self::types();
         $sources = self::sources();
-        $csv = add_query_arg(['action' => 'mk_core_history_csv', '_wpnonce' => wp_create_nonce(self::NONCE)], admin_url('admin-ajax.php'));
+        $csv = add_query_arg(['action' => 'core_history_csv', '_wpnonce' => wp_create_nonce(self::NONCE)], admin_url('admin-ajax.php'));
 
         include __DIR__ . '/../views/tab.php';
     }
@@ -367,6 +377,8 @@ final class History implements Describes, Configurable
         $admin = self::admin();
         $stats = Log::stats($admin);
         $all = $admin && Plugin::instance()->module('settings') !== null ? SettingsPage::url($this->id()) : '';
+        // the first page with the dashboard – drawn at once, the next ones asked
+        $initial = self::listData(['widget' => 1, 'days' => 7, 'page' => 1, 'per' => self::WIDGET_PER, 'stats' => 1], $admin);
 
         include __DIR__ . '/../views/widget.php';
     }
@@ -381,12 +393,12 @@ final class History implements Describes, Configurable
         }
 
         if (!Import::available()) {
-            wp_send_json_error(['message' => __('Nie ma tabel Simple History.', 'mk-core')], 404);
+            wp_send_json_error(['message' => __('Nie ma tabel Simple History.', 'core')], 404);
         }
 
         $count = Import::run($this->retention());
 
-        wp_send_json_success(['message' => sprintf(__('Przeniesiono z Simple History: %d.', 'mk-core'), $count)]);
+        wp_send_json_success(['message' => sprintf(__('Przeniesiono z Simple History: %d.', 'core'), $count)]);
     }
 
     /**

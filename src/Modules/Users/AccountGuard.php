@@ -1,9 +1,9 @@
 <?php
 
-namespace MKCore\Modules\Users;
+namespace Core\Modules\Users;
 
-use MKCore\Contracts\Module;
-use MKCore\Modules\Slack\Notifier;
+use Core\Contracts\Module;
+use Core\Modules\Slack\Notifier;
 
 /**
  * Who may get which account:
@@ -110,7 +110,7 @@ final class AccountGuard implements Module
         $who = $by->exists() ? $by->user_login : 'bez logowania';
         $message = sprintf('Zablokowano nadanie roli administratora kontu „%s” (zostaje: %s) – próba: %s, %s. Nowego administratora tylko z serwera (WP-CLI) albo z CORE_ADMIN_LOCK=false w .env.', $user->user_login, $role, $who, $_SERVER['REMOTE_ADDR'] ?? 'CLI');
 
-        error_log('[mk-core] ' . $message);
+        error_log('[core] ' . $message);
         Notifier::fromConfig()?->notify('failed', $message, admin_url('users.php'));
     }
 

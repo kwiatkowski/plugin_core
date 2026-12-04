@@ -1,11 +1,11 @@
 <?php
 
-namespace MKCore\Modules\Report;
+namespace Core\Modules\Report;
 
-use MKCore\Contracts\Module;
-use MKCore\Modules\Settings\SettingsPage;
-use MKCore\Modules\Users\UserActivity;
-use MKCore\Plugin;
+use Core\Contracts\Module;
+use Core\Modules\Settings\SettingsPage;
+use Core\Modules\Users\UserActivity;
+use Core\Plugin;
 use WP_Error;
 
 /**
@@ -18,18 +18,18 @@ use WP_Error;
  * Configuration – constant or .env / environment:
  *   PROJECTS_REPORT_TOKEN  token of this site's project (the projects app → project → Raport)
  *   PROJECTS_REPORT_URL    optional: where to send it – a path (/wp-json/projects/v1/report, the default) on the list's
- *                          site (filter `mk_core/report/base`, https://kwiatkowski.co), or a whole address
+ *                          site (filter `core/report/base`, https://kwiatkowski.co), or a whole address
  * Inert until the token is set. Only production (WP_ENV, without it wp_get_environment_type()) reports.
  * A copy holding the list itself (kwiatkowski.local) runs `wp projects-report` as production would: production's report
  * and token (wp-cli alias @production) go into this site's list – no HTTP, nothing on production changes.
  *
  * Filters:
- *  - `mk_core/report/enabled` (bool) – whether this site sends the report, default: production
- *  - `mk_core/report/base` (string) – the list's site a path in PROJECTS_REPORT_URL goes to, default https://kwiatkowski.co
+ *  - `core/report/enabled` (bool) – whether this site sends the report, default: production
+ *  - `core/report/base` (string) – the list's site a path in PROJECTS_REPORT_URL goes to, default https://kwiatkowski.co
  */
 final class SiteReport implements Module
 {
-    public const HOOK = 'mk_core/report/send';
+    public const HOOK = 'core/report/send';
 
     /** the token the report went with – production's on a copy (fromProduction); the list skips it when fetching */
     private string $ownToken = '';
@@ -57,8 +57,8 @@ final class SiteReport implements Module
 
         add_action('rest_api_init', [$this, 'routes']);
 
-        // Settings → MK Core → Raport: „Wyślij teraz”
-        add_action('wp_ajax_mk_core_report_send', [$this, 'sendNow']);
+        // Settings → _Core → Raport: „Wyślij teraz”
+        add_action('wp_ajax_core_report_send', [$this, 'sendNow']);
 
         if (defined('WP_CLI') && WP_CLI) {
             \WP_CLI::add_command('projects-report', [$this, 'cli']);
@@ -133,7 +133,7 @@ final class SiteReport implements Module
             return $url;
         }
 
-        return rtrim((string) apply_filters('mk_core/report/base', 'https://kwiatkowski.co'), '/') . '/' . ltrim($url, '/');
+        return rtrim((string) apply_filters('core/report/base', 'https://kwiatkowski.co'), '/') . '/' . ltrim($url, '/');
     }
 
     /** Bedrock's WP_ENV first – older Bedrock configs don't set WP_ENVIRONMENT_TYPE, which then says "production" everywhere. */
@@ -147,10 +147,10 @@ final class SiteReport implements Module
         return $this->configured() && $this->production();
     }
 
-    /** the environment that sends – production (filter mk_core/report/enabled); elsewhere the module shows as off, locked */
+    /** the environment that sends – production (filter core/report/enabled); elsewhere the module shows as off, locked */
     public function production(): bool
     {
-        return (bool) apply_filters('mk_core/report/enabled', $this->environment() === 'production');
+        return (bool) apply_filters('core/report/enabled', $this->environment() === 'production');
     }
 
     public function schedule(): void
@@ -180,7 +180,7 @@ final class SiteReport implements Module
     public function send(): array|WP_Error
     {
         if (!$this->configured()) {
-            return new WP_Error('mk_core_report_not_configured', 'Brak PROJECTS_REPORT_TOKEN.');
+            return new WP_Error('core_report_not_configured', 'Brak PROJECTS_REPORT_TOKEN.');
         }
 
         $token = self::config('PROJECTS_REPORT_TOKEN');
@@ -203,22 +203,22 @@ final class SiteReport implements Module
         $body = json_decode(wp_remote_retrieve_body($response), true);
 
         if ($code !== 200) {
-            return new WP_Error('mk_core_report_failed', sprintf('HTTP %d: %s', $code, $body['message'] ?? wp_remote_retrieve_response_message($response)));
+            return new WP_Error('core_report_failed', sprintf('HTTP %d: %s', $code, $body['message'] ?? wp_remote_retrieve_response_message($response)));
         }
 
-        update_option('mk_core_report_sent', gmdate(DATE_ATOM), false);
+        update_option('core_report_sent', gmdate(DATE_ATOM), false);
         // a project suspended on the list – its site starts no Wordfence scans (WordfenceScan)
-        update_option('mk_core_project_suspended', !empty($body['suspended']), false);
+        update_option('core_project_suspended', !empty($body['suspended']), false);
 
         return is_array($body) ? $body : [];
     }
 
-    /** Settings → MK Core → Raport: the sending's state and the report – without asking the home page */
+    /** Settings → _Core → Raport: the sending's state and the report – without asking the home page */
     public function renderTab(): void
     {
         $report = $this->report(false);
         $url = $this->url();
-        $sent = (string) get_option('mk_core_report_sent', '');
+        $sent = (string) get_option('core_report_sent', '');
         $next = wp_next_scheduled(self::HOOK);
         $configured = $this->configured();
         $enabled = $this->enabled();
@@ -230,12 +230,12 @@ final class SiteReport implements Module
     /** „Wyślij teraz” – only where the site reports (production): elsewhere it would overwrite the project's data */
     public function sendNow(): void
     {
-        if (!current_user_can(SettingsPage::capability()) || !check_ajax_referer('mk_core_report', '_wpnonce', false)) {
-            wp_send_json_error(['message' => __('Brak uprawnień.', 'mk-core')], 403);
+        if (!current_user_can(SettingsPage::capability()) || !check_ajax_referer('core_report', '_wpnonce', false)) {
+            wp_send_json_error(['message' => __('Brak uprawnień.', 'core')], 403);
         }
 
         if (!$this->enabled()) {
-            wp_send_json_error(['message' => __('Ta strona nie raportuje – tylko produkcja z PROJECTS_REPORT_TOKEN.', 'mk-core')], 400);
+            wp_send_json_error(['message' => __('Ta strona nie raportuje – tylko produkcja z PROJECTS_REPORT_TOKEN.', 'core')], 400);
         }
 
         $answer = $this->send();
@@ -245,9 +245,9 @@ final class SiteReport implements Module
         }
 
         wp_send_json_success([
-            'message' => __('Wysłano raport do listy projektów.', 'mk-core'),
+            'message' => __('Wysłano raport do listy projektów.', 'core'),
             /* translators: %s: date and time */
-            'sent' => sprintf(__('%s (przed chwilą)', 'mk-core'), wp_date('d.m.Y H:i')),
+            'sent' => sprintf(__('%s (przed chwilą)', 'core'), wp_date('d.m.Y H:i')),
         ]);
     }
 
@@ -300,7 +300,7 @@ final class SiteReport implements Module
             'recaptcha' => $this->recaptcha(),
             // the hardening the list's "Security" column checks (as plugin_meden 1.25.0)
             'hardening' => $this->hardening(),
-            'reporter' => 'mk-core ' . CORE_VERSION,
+            'reporter' => '_Core ' . CORE_VERSION,
         ];
     }
 
@@ -409,14 +409,14 @@ final class SiteReport implements Module
     }
 
     /**
-     * The login address the Login module really uses – saved in its panel (the old filter `mk_core/login/slug` is only
+     * The login address the Login module really uses – saved in its panel (the old filter `core/login/slug` is only
      * the field's default); null while the module is off or has no address (wp-login.php).
      */
     private function loginSlug(): ?string
     {
         $login = Plugin::instance()->module('login');
 
-        return $login instanceof \MKCore\Addons\Login\Login && $login->slug() !== '' ? $login->slug() : null;
+        return $login instanceof \Core\Addons\Login\Login && $login->slug() !== '' ? $login->slug() : null;
     }
 
     /** the Login module's limit of attempts on (Limit prób) – false while the module or the limit is off */
@@ -424,7 +424,7 @@ final class SiteReport implements Module
     {
         $login = Plugin::instance()->module('login');
 
-        return $login instanceof \MKCore\Addons\Login\Login && $login->limit() !== null;
+        return $login instanceof \Core\Addons\Login\Login && $login->limit() !== null;
     }
 
     /**
@@ -494,7 +494,7 @@ final class SiteReport implements Module
             'fileEdit' => !((defined('DISALLOW_FILE_EDIT') && DISALLOW_FILE_EDIT) || (defined('DISALLOW_FILE_MODS') && DISALLOW_FILE_MODS)),
             'adminUser' => $admin,
             // the lowest role for new accounts, no new administrators from the panel (Users\AccountGuard)
-            ...\MKCore\Modules\Users\AccountGuard::state(),
+            ...\Core\Modules\Users\AccountGuard::state(),
             // the scan's findings, errors shown, PHP in uploads, the password file's place, pingbacks
             ...$state,
             'loginSlug' => $this->loginSlug(),
@@ -792,9 +792,9 @@ final class SiteReport implements Module
     /**
      * Sends the report now and prints the list of projects as a table – ✓ the one updated, ✗ the others – the system
      * cron runs this every few minutes (with --quiet). On the list's site it then fetches every other site's report
-     * (wp-plugin-projects, filter `mk_core/report/pull`): ✓ the sites whose report came, ✗ with why not.
-     * There the cron does it every 15 minutes (filter `mk_core/report/full_due`); the runs in between only check whether
-     * the sites answer (filter `mk_core/report/check`) – nothing sent, no report asked for.
+     * (wp-plugin-projects, filter `core/report/pull`): ✓ the sites whose report came, ✗ with why not.
+     * There the cron does it every 15 minutes (filter `core/report/full_due`); the runs in between only check whether
+     * the sites answer (filter `core/report/check`) – nothing sent, no report asked for.
      *
      * [--dry-run]
      * : Only print the report (JSON).
@@ -841,7 +841,7 @@ final class SiteReport implements Module
         }
 
         // the list's site between the hourly full runs: whether the sites answer, nothing more
-        if ($this->listHere() && empty($assoc['full']) && (!empty($assoc['status']) || !apply_filters('mk_core/report/full_due', true))) {
+        if ($this->listHere() && empty($assoc['full']) && (!empty($assoc['status']) || !apply_filters('core/report/full_due', true))) {
             $this->cliStatus();
 
             return;
@@ -862,7 +862,7 @@ final class SiteReport implements Module
             \WP_CLI::error($result->get_error_message());
         }
 
-        $pulled = $this->listHere() ? apply_filters('mk_core/report/pull', null, $this->ownToken ?: self::config('PROJECTS_REPORT_TOKEN')) : null;
+        $pulled = $this->listHere() ? apply_filters('core/report/pull', null, $this->ownToken ?: self::config('PROJECTS_REPORT_TOKEN')) : null;
         $rows = $this->rows($result, is_array($pulled) ? $pulled : null);
 
         if ($rows) {
@@ -880,7 +880,7 @@ final class SiteReport implements Module
     /** The status check on the list's site: each site answers or not, what that changed (online / offline). */
     private function cliStatus(): void
     {
-        $checked = apply_filters('mk_core/report/check', null);
+        $checked = apply_filters('core/report/check', null);
 
         if (!is_array($checked)) {
             \WP_CLI::error('Lista nie sprawdza stron (wp-plugin-projects).');
@@ -917,7 +917,7 @@ final class SiteReport implements Module
     {
         $marker = 'CORE_REPORT:';
         $code = sprintf(
-            'echo %s . wp_json_encode(["token" => \\MKCore\\Modules\\Report\\SiteReport::config("PROJECTS_REPORT_TOKEN"), "report" => \\MKCore\\Plugin::instance()->module("report")->report()]);',
+            'echo %s . wp_json_encode(["token" => \\Core\\Modules\\Report\\SiteReport::config("PROJECTS_REPORT_TOKEN"), "report" => \\Core\\Plugin::instance()->module("report")->report()]);',
             var_export($marker, true)
         );
         $run = \WP_CLI::runcommand('@production eval ' . escapeshellarg($code), ['return' => 'all', 'launch' => true, 'exit_error' => false]);
@@ -925,9 +925,9 @@ final class SiteReport implements Module
         $data = $at === false ? null : json_decode(substr((string) $run->stdout, $at + strlen($marker)), true);
 
         if (!is_array($data) || empty($data['token']) || !is_array($data['report'] ?? null)) {
-            $why = trim((string) $run->stderr) ?: 'brak PROJECTS_REPORT_TOKEN w .env produkcji albo MK Core bez modułu report';
+            $why = trim((string) $run->stderr) ?: 'brak PROJECTS_REPORT_TOKEN w .env produkcji albo _Core bez modułu report';
 
-            return new WP_Error('mk_core_report_production', 'Nie udało się pobrać raportu z @production: ' . $why);
+            return new WP_Error('core_report_production', 'Nie udało się pobrać raportu z @production: ' . $why);
         }
 
         $this->ownToken = (string) $data['token'];

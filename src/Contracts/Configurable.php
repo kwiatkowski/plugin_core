@@ -1,11 +1,11 @@
 <?php
 
-namespace MKCore\Contracts;
+namespace Core\Contracts;
 
 /**
- * A module with settings edited in the panel (Settings → MK Core → its tab). It only describes its fields; MK Core
- * draws them, checks and saves them (option `mk_core_{id}`) and gives the values back through
- * \MKCore\Support\Settings::get($module, 'key').
+ * A module with settings edited in the panel (Settings → _Core → its tab). It only describes its fields; _Core
+ * draws them, checks and saves them (option `core_{id}`) and gives the values back through
+ * \Core\Support\Settings::get($module, 'key').
  *
  * A field: [
  *     'key'     => 'slug',                 // required

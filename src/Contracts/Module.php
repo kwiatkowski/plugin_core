@@ -1,17 +1,17 @@
 <?php
 
-namespace MKCore\Contracts;
+namespace Core\Contracts;
 
 /**
- * A feature of MK Core or of an add-on. Register it on the `mk_core/register` action:
+ * A feature of _Core or of an add-on. Register it on the `core/register` action:
  *
- *     add_action('mk_core/register', function (\MKCore\Plugin $core) {
+ *     add_action('core/register', function (\Core\Plugin $core) {
  *         $core->register(new \MyAddon\SomeModule());
  *     });
  */
 interface Module
 {
-    /** Unique id, e.g. "dashboard" or "my-addon/forms" – used by the `mk_core/modules` filter. */
+    /** Unique id, e.g. "dashboard" or "my-addon/forms" – used by the `core/modules` filter. */
     public function id(): string;
 
     /** Hook into WordPress. Called once, on `plugins_loaded`. */

@@ -1,6 +1,6 @@
 <?php
 
-namespace MKCore\Support;
+namespace Core\Support;
 
 /**
  * Name, version and author of a theme or plugin, read from its file header.

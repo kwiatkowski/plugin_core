@@ -1,6 +1,6 @@
 <?php
 
-namespace MKCore\Modules\Report;
+namespace Core\Modules\Report;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -15,17 +15,17 @@ if (!defined('ABSPATH')) {
  *              fixed (a plugin with a hole, updated); problems with nothing changed are left – the same scan would find
  *              them again
  * At most one a day, never while one runs, only on production, never for a project suspended on the list (the list says so
- * in its answer to the report – option mk_core_project_suspended). Wordfence starts a scan by asking the site itself and
- * waiting for it, so the report only puts it into WP-Cron (mk_core/wordfence/scan) – the scan runs right after, apart.
+ * in its answer to the report – option core_project_suspended). Wordfence starts a scan by asking the site itself and
+ * waiting for it, so the report only puts it into WP-Cron (core/wordfence/scan) – the scan runs right after, apart.
  */
 final class WordfenceScan {
-    public const HOOK = 'mk_core/wordfence/scan';
+    public const HOOK = 'core/wordfence/scan';
 
     /** when the report last asked for a scan */
-    private const STARTED = 'mk_core_wordfence_scan_started';
+    private const STARTED = 'core_wordfence_scan_started';
 
     /** the versions of WordPress, the plugins and the themes at the last report, and since when they are so */
-    private const CHANGED = 'mk_core_site_versions';
+    private const CHANGED = 'core_site_versions';
 
     private const STALE = 3 * DAY_IN_SECONDS;
 
@@ -102,7 +102,7 @@ final class WordfenceScan {
         }
 
         // suspended on the list – left alone
-        if (get_option('mk_core_project_suspended')) {
+        if (get_option('core_project_suspended')) {
             return null;
         }
 

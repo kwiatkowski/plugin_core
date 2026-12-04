@@ -1,12 +1,12 @@
 <?php
 
-namespace MKCore\Support;
+namespace Core\Support;
 
 /**
  * Locally (WP_ENV=development) PHP "Deprecated" notices are not shown – they come from the code of plugins we can't
  * fix, and on PHP 8.5 they cover whole pages. Errors and warnings stay visible; production is untouched.
  *
- * Called straight from mk-core.php, not as a module: WordPress sets E_ALL for WP_DEBUG before the mu-plugins load,
+ * Called straight from core.php, not as a module: WordPress sets E_ALL for WP_DEBUG before the mu-plugins load,
  * and the deprecations are raised while PHP compiles the regular plugins – modules boot only after that.
  *
  * To see them anyway: define('CORE_SHOW_DEPRECATED', true) (e.g. in config/environments/development.php).

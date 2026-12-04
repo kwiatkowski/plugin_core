@@ -9,6 +9,6 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-add_action('mk_core/register', static function (\MKCore\Plugin $core): void {
-    $core->register(new \MKCore\Addons\History\History());
+add_action('core/register', static function (\Core\Plugin $core): void {
+    $core->register(new \Core\Addons\History\History());
 });

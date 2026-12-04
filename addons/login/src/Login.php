@@ -1,10 +1,10 @@
 <?php
 
-namespace MKCore\Addons\Login;
+namespace Core\Addons\Login;
 
-use MKCore\Contracts\Configurable;
-use MKCore\Contracts\Describes;
-use MKCore\Support\Settings;
+use Core\Contracts\Configurable;
+use Core\Contracts\Describes;
+use Core\Support\Settings;
 
 /**
  * Add-on "Logowanie" (addons/login):
@@ -18,8 +18,8 @@ use MKCore\Support\Settings;
  *  - the session: how many days with and without „Zapamiętaj mnie”, and whether every page load (logged in) pushes the
  *    end of the session forward – once a minute at most, not on AJAX (the admin's heartbeat would keep it alive)
  *
- * Settings → MK Core → Logowanie – only there (not in .env: one place to look). Until it's saved in the panel the address
- * comes from the older filter `mk_core/login/slug` (the project plugin).
+ * Settings → _Core → Logowanie – only there (not in .env: one place to look). Until it's saved in the panel the address
+ * comes from the older filter `core/login/slug` (the project plugin).
  */
 final class Login implements Configurable, Describes
 {
@@ -47,16 +47,16 @@ final class Login implements Configurable, Describes
 
     public function name(): string
     {
-        return __('Logowanie', 'mk-core');
+        return __('Logowanie', 'core');
     }
 
     public function about(): array
     {
         return [
-            __('Logowanie pod własnym adresem (np. /panel/) zamiast wp-login.php; wp-login.php i wp-admin dla niezalogowanych dają stronę 404, linki WordPressa (wylogowanie, reset hasła, maile) prowadzą na nowy adres.', 'mk-core'),
-            __('Wygląd strony logowania: logo, kolor tła strony i formularza, kolor przycisku, nowoczesny wygląd formularza zamiast WordPressa, dodatkowe style.', 'mk-core'),
-            __('Elementy pod formularzem do ukrycia: przypominanie hasła, link powrotu do strony, link do polityki prywatności, wybór języka.', 'mk-core'),
-            __('Długość sesji z „Zapamiętaj mnie” i bez, przedłużanie sesji przy każdym odświeżeniu.', 'mk-core'),
+            __('Logowanie pod własnym adresem (np. /panel/) zamiast wp-login.php; wp-login.php i wp-admin dla niezalogowanych dają stronę 404, linki WordPressa (wylogowanie, reset hasła, maile) prowadzą na nowy adres.', 'core'),
+            __('Wygląd strony logowania: logo, kolor tła strony i formularza, kolor przycisku, nowoczesny wygląd formularza zamiast WordPressa, dodatkowe style.', 'core'),
+            __('Elementy pod formularzem do ukrycia: przypominanie hasła, link powrotu do strony, link do polityki prywatności, wybór języka.', 'core'),
+            __('Długość sesji z „Zapamiętaj mnie” i bez, przedłużanie sesji przy każdym odświeżeniu.', 'core'),
         ];
     }
 
@@ -64,65 +64,65 @@ final class Login implements Configurable, Describes
     public function sections(): array
     {
         return [
-            __('Ochrona logowania', 'mk-core') => __('Formularz logowania pod własnym adresem zamiast wp-login.php – niezalogowani dostają 404 pod wp-login.php i wp-admin, linki WordPressa prowadzą na nowy adres. Jeden wspólny komunikat błędu nie zdradza, czy login istnieje.', 'mk-core'),
-            __('Limit prób', 'mk-core') => __('Po kilku złych hasłach z jednego adresu IP logowanie z niego czeka – formularz, XML-RPC i hasła aplikacji (REST). Zablokowany adres nie wejdzie nawet z dobrym hasłem. Próby i blokady – widget „Próby logowania” w kokpicie, odblokowanie tam albo wp login-unlock.', 'mk-core'),
-            __('Pod formularzem', 'mk-core') => __('Co widać pod formularzem logowania. Ukrycie przypominania hasła chowa tylko link „Nie pamiętasz hasła?” – reset hasła nadal działa.', 'mk-core'),
-            __('Wygląd strony logowania', 'mk-core') => __('Logo, kolory i formularz strony logowania – puste pole zostawia wygląd WordPressa.', 'mk-core'),
-            __('Sesja', 'mk-core') => __('Jak długo trwa sesja po zalogowaniu i dla kogo przedłuża się przy aktywności. Przechwycone ciasteczko omija hasło i 2FA – przy przedłużaniu warto ustawić maksymalny czas. Zmiana działa od następnego logowania albo od najbliższego odświeżenia. Wylogowanie wszystkich – zakładka Użytkownicy.', 'mk-core'),
+            __('Ochrona logowania', 'core') => __('Formularz logowania pod własnym adresem zamiast wp-login.php – niezalogowani dostają 404 pod wp-login.php i wp-admin, linki WordPressa prowadzą na nowy adres. Jeden wspólny komunikat błędu nie zdradza, czy login istnieje.', 'core'),
+            __('Limit prób', 'core') => __('Po kilku złych hasłach z jednego adresu IP logowanie z niego czeka – formularz, XML-RPC i hasła aplikacji (REST). Zablokowany adres nie wejdzie nawet z dobrym hasłem. Próby i blokady – widget „Próby logowania” w kokpicie, odblokowanie tam albo wp login-unlock.', 'core'),
+            __('Pod formularzem', 'core') => __('Co widać pod formularzem logowania. Ukrycie przypominania hasła chowa tylko link „Nie pamiętasz hasła?” – reset hasła nadal działa.', 'core'),
+            __('Wygląd strony logowania', 'core') => __('Logo, kolory i formularz strony logowania – puste pole zostawia wygląd WordPressa.', 'core'),
+            __('Sesja', 'core') => __('Jak długo trwa sesja po zalogowaniu i dla kogo przedłuża się przy aktywności. Przechwycone ciasteczko omija hasło i 2FA – przy przedłużaniu warto ustawić maksymalny czas. Zmiana działa od następnego logowania albo od najbliższego odświeżenia. Wylogowanie wszystkich – zakładka Użytkownicy.', 'core'),
         ];
     }
 
     public function state(): array
     {
         return $this->slug !== ''
-            ? ['on', sprintf(__('działa – /%s/', 'mk-core'), $this->slug)]
-            : ['idle', __('adres logowania niezmieniony (wp-login.php)', 'mk-core')];
+            ? ['on', sprintf(__('działa – /%s/', 'core'), $this->slug)]
+            : ['idle', __('adres logowania niezmieniony (wp-login.php)', 'core')];
     }
 
     public function fields(): array
     {
-        $look = __('Wygląd strony logowania', 'mk-core');
-        $below = __('Pod formularzem', 'mk-core');
-        $show = __('pokazuj', 'mk-core');
-        $session = __('Sesja', 'mk-core');
+        $look = __('Wygląd strony logowania', 'core');
+        $below = __('Pod formularzem', 'core');
+        $show = __('pokazuj', 'core');
+        $session = __('Sesja', 'core');
 
         return [
             [
                 'key' => 'slug',
-                'label' => __('Adres', 'mk-core'),
+                'label' => __('Adres', 'core'),
                 'type' => 'slug',
                 // the older way – the project plugin's filter – until the panel saves its own
-                'default' => trim(sanitize_title((string) apply_filters('mk_core/login/slug', '')), '/'),
+                'default' => trim(sanitize_title((string) apply_filters('core/login/slug', '')), '/'),
                 'prefix' => home_url('/'),
                 // the icon copies the whole address – https://…/panel/
                 'copy' => true,
-                'section' => __('Ochrona logowania', 'mk-core'),
+                'section' => __('Ochrona logowania', 'core'),
             ],
-            ['key' => 'generic_errors', 'label' => __('Błędy logowania', 'mk-core'), 'type' => 'checkbox', 'default' => true, 'caption' => __('jeden wspólny komunikat', 'mk-core'), 'hint' => __('„nieprawidłowy login lub hasło” – bez zdradzania, czy konto istnieje; ile prób zostało i blokada – z Limitu prób', 'mk-core'), 'section' => __('Ochrona logowania', 'mk-core')],
-            ['key' => 'limit', 'label' => __('Limit prób', 'mk-core'), 'type' => 'checkbox', 'default' => true, 'caption' => __('włączony', 'mk-core'), 'hint' => __('wyłączony – dowolnie wiele prób', 'mk-core'), 'section' => __('Limit prób', 'mk-core')],
-            ['key' => 'limit_retries', 'label' => __('Próby przed blokadą', 'mk-core'), 'type' => 'number', 'default' => 3, 'min' => 1, 'max' => 50, 'needs' => 'limit', 'hint' => __('złe hasła z jednego adresu IP; licznik zeruje się po 12 h i po udanym logowaniu', 'mk-core'), 'section' => __('Limit prób', 'mk-core')],
-            ['key' => 'limit_minutes', 'label' => __('Blokada', 'mk-core'), 'type' => 'number', 'default' => 60, 'min' => 1, 'max' => 1440, 'needs' => 'limit', 'hint' => __('min', 'mk-core'), 'section' => __('Limit prób', 'mk-core')],
-            ['key' => 'limit_lockouts', 'label' => __('Dłuższa blokada po', 'mk-core'), 'type' => 'number', 'default' => 2, 'min' => 1, 'max' => 50, 'needs' => 'limit', 'hint' => __('blokadach w ciągu 24 h', 'mk-core'), 'section' => __('Limit prób', 'mk-core')],
-            ['key' => 'limit_hours', 'label' => __('Dłuższa blokada', 'mk-core'), 'type' => 'number', 'default' => 24, 'min' => 1, 'max' => 720, 'needs' => 'limit', 'hint' => __('h', 'mk-core'), 'section' => __('Limit prób', 'mk-core')],
-            ['key' => 'limit_left', 'label' => __('Zostało prób', 'mk-core'), 'type' => 'checkbox', 'default' => true, 'caption' => __('pokazuj', 'mk-core'), 'caption_off' => __('nie pokazuj', 'mk-core'), 'needs' => 'limit', 'hint' => __('„Zostały 2 próby.” pod błędem logowania', 'mk-core'), 'section' => __('Limit prób', 'mk-core')],
-            ['key' => 'limit_trusted', 'label' => __('Zaufane adresy IP', 'mk-core'), 'type' => 'tags', 'default' => '', 'needs' => 'limit', 'placeholder' => '192.168.1.0/24', 'hint' => __('nigdy nie blokowane', 'mk-core'), 'section' => __('Limit prób', 'mk-core')],
-            ['key' => 'remember_days', 'label' => __('Z „Zapamiętaj mnie”', 'mk-core'), 'type' => 'number', 'default' => 14, 'max' => 99, 'hint' => __('dni – WordPress: 14; zostaje po zamknięciu przeglądarki', 'mk-core'), 'section' => $session, 'row' => __('„Zapamiętaj mnie”', 'mk-core'), 'column' => __('zaznaczone', 'mk-core')],
-            ['key' => 'session_days', 'label' => __('Bez „Zapamiętaj mnie”', 'mk-core'), 'type' => 'number', 'default' => 2, 'max' => 99, 'hint' => __('dni – WordPress: 2; znika po zamknięciu przeglądarki (0,5 = 12 h)', 'mk-core'), 'section' => $session, 'row' => __('„Zapamiętaj mnie”', 'mk-core'), 'column' => __('niezaznaczone', 'mk-core')],
-            ['key' => 'sliding', 'label' => __('Przedłużanie sesji', 'mk-core'), 'type' => 'checkbox', 'default' => false, 'caption' => __('każde odświeżenie strony przedłuża sesję', 'mk-core'), 'hint' => __('o tyle dni co przy logowaniu – z „Zapamiętaj mnie” albo bez (to się pamięta)', 'mk-core'), 'section' => $session],
-            ['key' => 'sliding_roles', 'label' => __('Dla ról', 'mk-core'), 'type' => 'roles', 'default' => ['administrator'], 'needs' => 'sliding', 'section' => $session],
-            ['key' => 'max_days', 'label' => __('Maksymalny czas', 'mk-core'), 'type' => 'number', 'max' => 365, 'placeholder' => __('bez limitu', 'mk-core'), 'needs' => 'sliding', 'hint' => __('dni od zalogowania – potem logowanie od nowa, nawet przy aktywności', 'mk-core'), 'section' => $session],
-            ['key' => 'show_lost_password', 'label' => __('Przypominanie hasła', 'mk-core'), 'type' => 'checkbox', 'default' => true, 'caption' => $show, 'section' => $below],
-            ['key' => 'show_back_to_site', 'label' => __('Link powrotu do strony', 'mk-core'), 'type' => 'checkbox', 'default' => true, 'caption' => $show, 'section' => $below],
-            ['key' => 'show_privacy', 'label' => __('Link do polityki prywatności', 'mk-core'), 'type' => 'checkbox', 'default' => true, 'caption' => $show, 'hint' => __('WordPress pokazuje go, gdy w Ustawieniach → Prywatność jest strona polityki', 'mk-core'), 'section' => $below],
+            ['key' => 'generic_errors', 'label' => __('Błędy logowania', 'core'), 'type' => 'checkbox', 'default' => true, 'caption' => __('jeden wspólny komunikat', 'core'), 'hint' => __('„nieprawidłowy login lub hasło” – bez zdradzania, czy konto istnieje; ile prób zostało i blokada – z Limitu prób', 'core'), 'section' => __('Ochrona logowania', 'core')],
+            ['key' => 'limit', 'label' => __('Limit prób', 'core'), 'type' => 'checkbox', 'default' => true, 'caption' => __('włączony', 'core'), 'hint' => __('wyłączony – dowolnie wiele prób', 'core'), 'section' => __('Limit prób', 'core')],
+            ['key' => 'limit_retries', 'label' => __('Próby przed blokadą', 'core'), 'type' => 'number', 'default' => 3, 'min' => 1, 'max' => 50, 'needs' => 'limit', 'hint' => __('złe hasła z jednego adresu IP; licznik zeruje się po 12 h i po udanym logowaniu', 'core'), 'section' => __('Limit prób', 'core')],
+            ['key' => 'limit_minutes', 'label' => __('Blokada', 'core'), 'type' => 'number', 'default' => 60, 'min' => 1, 'max' => 1440, 'needs' => 'limit', 'hint' => __('min', 'core'), 'section' => __('Limit prób', 'core')],
+            ['key' => 'limit_lockouts', 'label' => __('Dłuższa blokada po', 'core'), 'type' => 'number', 'default' => 2, 'min' => 1, 'max' => 50, 'needs' => 'limit', 'hint' => __('blokadach w ciągu 24 h', 'core'), 'section' => __('Limit prób', 'core')],
+            ['key' => 'limit_hours', 'label' => __('Dłuższa blokada', 'core'), 'type' => 'number', 'default' => 24, 'min' => 1, 'max' => 720, 'needs' => 'limit', 'hint' => __('h', 'core'), 'section' => __('Limit prób', 'core')],
+            ['key' => 'limit_left', 'label' => __('Zostało prób', 'core'), 'type' => 'checkbox', 'default' => true, 'caption' => __('pokazuj', 'core'), 'caption_off' => __('nie pokazuj', 'core'), 'needs' => 'limit', 'hint' => __('„Zostały 2 próby.” pod błędem logowania', 'core'), 'section' => __('Limit prób', 'core')],
+            ['key' => 'limit_trusted', 'label' => __('Zaufane adresy IP', 'core'), 'type' => 'tags', 'default' => '', 'needs' => 'limit', 'placeholder' => '192.168.1.0/24', 'hint' => __('nigdy nie blokowane', 'core'), 'section' => __('Limit prób', 'core')],
+            ['key' => 'remember_days', 'label' => __('Z „Zapamiętaj mnie”', 'core'), 'type' => 'number', 'default' => 14, 'max' => 99, 'hint' => __('dni – WordPress: 14; zostaje po zamknięciu przeglądarki', 'core'), 'section' => $session, 'row' => __('„Zapamiętaj mnie”', 'core'), 'column' => __('zaznaczone', 'core')],
+            ['key' => 'session_days', 'label' => __('Bez „Zapamiętaj mnie”', 'core'), 'type' => 'number', 'default' => 2, 'max' => 99, 'hint' => __('dni – WordPress: 2; znika po zamknięciu przeglądarki (0,5 = 12 h)', 'core'), 'section' => $session, 'row' => __('„Zapamiętaj mnie”', 'core'), 'column' => __('niezaznaczone', 'core')],
+            ['key' => 'sliding', 'label' => __('Przedłużanie sesji', 'core'), 'type' => 'checkbox', 'default' => false, 'caption' => __('każde odświeżenie strony przedłuża sesję', 'core'), 'hint' => __('o tyle dni co przy logowaniu – z „Zapamiętaj mnie” albo bez (to się pamięta)', 'core'), 'section' => $session],
+            ['key' => 'sliding_roles', 'label' => __('Dla ról', 'core'), 'type' => 'roles', 'default' => ['administrator'], 'needs' => 'sliding', 'section' => $session],
+            ['key' => 'max_days', 'label' => __('Maksymalny czas', 'core'), 'type' => 'number', 'max' => 365, 'placeholder' => __('bez limitu', 'core'), 'needs' => 'sliding', 'hint' => __('dni od zalogowania – potem logowanie od nowa, nawet przy aktywności', 'core'), 'section' => $session],
+            ['key' => 'show_lost_password', 'label' => __('Przypominanie hasła', 'core'), 'type' => 'checkbox', 'default' => true, 'caption' => $show, 'section' => $below],
+            ['key' => 'show_back_to_site', 'label' => __('Link powrotu do strony', 'core'), 'type' => 'checkbox', 'default' => true, 'caption' => $show, 'section' => $below],
+            ['key' => 'show_privacy', 'label' => __('Link do polityki prywatności', 'core'), 'type' => 'checkbox', 'default' => true, 'caption' => $show, 'hint' => __('WordPress pokazuje go, gdy w Ustawieniach → Prywatność jest strona polityki', 'core'), 'section' => $below],
             // the list hidden – the browser's language (of the installed ones), else the site's
-            ['key' => 'show_language', 'label' => __('Wybór języka', 'mk-core'), 'type' => 'checkbox', 'default' => false, 'caption' => $show, 'hint' => __('lista języków pod formularzem (gdy zainstalowano więcej niż jeden); ukryta – język przeglądarki, a gdy go nie ma wśród zainstalowanych – język strony', 'mk-core'), 'section' => $below],
-            ['key' => 'logo', 'label' => __('Logo', 'mk-core'), 'type' => 'image', 'placeholder' => __('logo WordPressa', 'mk-core'), 'section' => $look, 'row' => __('Logo', 'mk-core'), 'column' => false],
-            ['key' => 'logo_width', 'label' => __('Maksymalna szerokość', 'mk-core'), 'type' => 'number', 'default' => 240, 'max' => 360, 'preview' => 'logo', 'hint' => __('px, najwyżej 360; wysokość z proporcji', 'mk-core'), 'section' => $look, 'row' => __('Logo', 'mk-core'), 'column' => __('Maksymalna szerokość', 'mk-core')],
-            ['key' => 'background', 'label' => __('Kolor tła strony', 'mk-core'), 'type' => 'color', 'section' => $look, 'parent' => __('Kolory', 'mk-core'), 'column' => __('Tło strony', 'mk-core')],
-            ['key' => 'form_background', 'label' => __('Kolor tła formularza', 'mk-core'), 'type' => 'color', 'section' => $look, 'parent' => __('Kolory', 'mk-core'), 'column' => __('Tło formularza', 'mk-core')],
-            ['key' => 'button', 'label' => __('Kolor przycisku', 'mk-core'), 'type' => 'color', 'section' => $look, 'parent' => __('Kolory', 'mk-core'), 'column' => __('Przycisk', 'mk-core')],
-            ['key' => 'mk_style', 'label' => __('Wygląd formularza', 'mk-core'), 'type' => 'checkbox', 'default' => false, 'caption' => __('nowoczesny', 'mk-core'), 'hint' => __('szare pola jak w panelu, przycisk na całą szerokość, karta z cieniem, komunikaty z ikoną – zamiast wyglądu WordPressa; kolory z tej karty mają pierwszeństwo', 'mk-core'), 'section' => $look],
-            ['key' => 'custom_css', 'label' => __('Dodatkowe style', 'mk-core'), 'type' => 'code', 'placeholder' => '#login h1 a { width: 200px; }', 'hint' => __('nadpisują wszystko powyżej', 'mk-core'), 'section' => $look],
+            ['key' => 'show_language', 'label' => __('Wybór języka', 'core'), 'type' => 'checkbox', 'default' => false, 'caption' => $show, 'hint' => __('lista języków pod formularzem (gdy zainstalowano więcej niż jeden); ukryta – język przeglądarki, a gdy go nie ma wśród zainstalowanych – język strony', 'core'), 'section' => $below],
+            ['key' => 'logo', 'label' => __('Logo', 'core'), 'type' => 'image', 'placeholder' => __('logo WordPressa', 'core'), 'section' => $look, 'row' => __('Logo', 'core'), 'column' => false],
+            ['key' => 'logo_width', 'label' => __('Maksymalna szerokość', 'core'), 'type' => 'number', 'default' => 240, 'max' => 360, 'preview' => 'logo', 'hint' => __('px, najwyżej 360; wysokość z proporcji', 'core'), 'section' => $look, 'row' => __('Logo', 'core'), 'column' => __('Maksymalna szerokość', 'core')],
+            ['key' => 'background', 'label' => __('Kolor tła strony', 'core'), 'type' => 'color', 'section' => $look, 'parent' => __('Kolory', 'core'), 'column' => __('Tło strony', 'core')],
+            ['key' => 'form_background', 'label' => __('Kolor tła formularza', 'core'), 'type' => 'color', 'section' => $look, 'parent' => __('Kolory', 'core'), 'column' => __('Tło formularza', 'core')],
+            ['key' => 'button', 'label' => __('Kolor przycisku', 'core'), 'type' => 'color', 'section' => $look, 'parent' => __('Kolory', 'core'), 'column' => __('Przycisk', 'core')],
+            ['key' => 'core_style', 'label' => __('Wygląd formularza', 'core'), 'type' => 'checkbox', 'default' => false, 'caption' => __('nowoczesny', 'core'), 'hint' => __('szare pola jak w panelu, przycisk na całą szerokość, karta z cieniem, komunikaty z ikoną – zamiast wyglądu WordPressa; kolory z tej karty mają pierwszeństwo', 'core'), 'section' => $look],
+            ['key' => 'custom_css', 'label' => __('Dodatkowe style', 'core'), 'type' => 'code', 'placeholder' => '#login h1 a { width: 200px; }', 'hint' => __('nadpisują wszystko powyżej', 'core'), 'section' => $look],
         ];
     }
 
@@ -137,7 +137,7 @@ final class Login implements Configurable, Describes
         // the logo as an image – its height from its proportions (a background would need a fixed one); after the
         // theme's own text (a theme filters it too)
         if (Settings::get($this, 'logo') !== '') {
-            add_filter('login_headertext', fn (): string => sprintf('<img class="mk-login-logo" src="%s" alt="%s">', esc_url((string) Settings::get($this, 'logo')), esc_attr(get_bloginfo('name'))), 99);
+            add_filter('login_headertext', fn (): string => sprintf('<img class="core-login-logo" src="%s" alt="%s">', esc_url((string) Settings::get($this, 'logo')), esc_attr(get_bloginfo('name'))), 99);
         }
 
         // one common error – last, after the other plugins (attempts left, lockouts) added theirs
@@ -238,7 +238,7 @@ final class Login implements Configurable, Describes
     public function tagSession(array $session): array
     {
         if ($this->remember !== null) {
-            $session['mk_remember'] = $this->remember;
+            $session['core_remember'] = $this->remember;
         }
 
         return $session;
@@ -272,7 +272,7 @@ final class Login implements Configurable, Describes
         }
 
         // sessions from before this add-on: longer than the short one – it was „Zapamiętaj mnie”
-        $remember = (bool) ($session['mk_remember'] ?? ((int) $session['expiration'] - (int) ($session['login'] ?? 0) > $this->length(false, 2 * DAY_IN_SECONDS) + HOUR_IN_SECONDS));
+        $remember = (bool) ($session['core_remember'] ?? ((int) $session['expiration'] - (int) ($session['login'] ?? 0) > $this->length(false, 2 * DAY_IN_SECONDS) + HOUR_IN_SECONDS));
         $expiration = time() + $this->length($remember, $remember ? 14 * DAY_IN_SECONDS : 2 * DAY_IN_SECONDS);
 
         // „Maksymalny czas”: not past that from the login, however active
@@ -365,17 +365,17 @@ final class Login implements Configurable, Describes
         $sliding = (bool) Settings::get($this, 'sliding') && array_intersect(wp_get_current_user()->roles, (array) Settings::get($this, 'sliding_roles'));
 
         $bar->add_node([
-            'id' => 'mk-session',
+            'id' => 'core-session',
             'parent' => 'top-secondary',
-            'title' => sprintf('<span class="ab-icon" aria-hidden="true"></span><span class="mk-session__left" data-ends="%d">%s</span>', $end, esc_html(self::timeLeft($end - time()))),
-            'href' => current_user_can('manage_options') ? \MKCore\Modules\Settings\SettingsPage::url($this->id()) : false,
+            'title' => sprintf('<span class="ab-icon" aria-hidden="true"></span><span class="core-session__left" data-ends="%d">%s</span>', $end, esc_html(self::timeLeft($end - time()))),
+            'href' => current_user_can('manage_options') ? \Core\Modules\Settings\SettingsPage::url($this->id()) : false,
             'meta' => [
-                'class' => 'mk-session' . ($end - time() < HOUR_IN_SECONDS ? ' is-ending' : ''),
+                'class' => 'core-session' . ($end - time() < HOUR_IN_SECONDS ? ' is-ending' : ''),
                 'title' => sprintf(
                     /* translators: %s: date and time */
-                    __('Sesja wygasa %s', 'mk-core'),
+                    __('Sesja wygasa %s', 'core'),
                     wp_date('d.m.Y H:i', $end)
-                ) . ($sliding ? ' – ' . __('przedłuża się przy aktywności', 'mk-core') : ''),
+                ) . ($sliding ? ' – ' . __('przedłuża się przy aktywności', 'core') : ''),
             ],
         ]);
     }
@@ -387,17 +387,17 @@ final class Login implements Configurable, Describes
             return;
         }
 
-        wp_add_inline_style('admin-bar', '#wpadminbar #wp-admin-bar-mk-session > .ab-item{display:flex;align-items:center;gap:2px}'
-            . '#wpadminbar #wp-admin-bar-mk-session .ab-icon:before{content:"\\f469";top:0;color:#a7aaad}'
-            . '#wpadminbar #wp-admin-bar-mk-session .mk-session__left{font-variant-numeric:tabular-nums}'
+        wp_add_inline_style('admin-bar', '#wpadminbar #wp-admin-bar-core-session > .ab-item{display:flex;align-items:center;gap:2px}'
+            . '#wpadminbar #wp-admin-bar-core-session .ab-icon:before{content:"\\f469";top:0;color:#a7aaad}'
+            . '#wpadminbar #wp-admin-bar-core-session .core-session__left{font-variant-numeric:tabular-nums}'
             // „Witaj, …”: the account's own box puts it 1px lower than the rest of the bar
             . '#wpadminbar #wp-admin-bar-my-account .display-name{position:relative;top:-1px}'
-            . '#wpadminbar #wp-admin-bar-mk-session.is-ending .ab-icon:before,#wpadminbar #wp-admin-bar-mk-session.is-ending .mk-session__left{color:#f0b849}');
+            . '#wpadminbar #wp-admin-bar-core-session.is-ending .ab-icon:before,#wpadminbar #wp-admin-bar-core-session.is-ending .core-session__left{color:#f0b849}');
 
-        wp_add_inline_script('admin-bar', '(function(){function tick(){var el=document.querySelector("#wp-admin-bar-mk-session .mk-session__left");if(!el){return;}'
+        wp_add_inline_script('admin-bar', '(function(){function tick(){var el=document.querySelector("#wp-admin-bar-core-session .core-session__left");if(!el){return;}'
             . 'var s=Math.max(0,parseInt(el.getAttribute("data-ends"),10)-Math.floor(Date.now()/1000)),d=Math.floor(s/86400),p=function(n){return (n<10?"0":"")+n;},c=p(Math.floor(s%86400/3600))+":"+p(Math.floor(s%3600/60))+":"+p(s%60);'
             . 'el.textContent=d>0?d+" d "+c:c;'
-            . 'document.getElementById("wp-admin-bar-mk-session").classList.toggle("is-ending",s<3600);}'
+            . 'document.getElementById("wp-admin-bar-core-session").classList.toggle("is-ending",s<3600);}'
             . 'document.addEventListener("DOMContentLoaded",tick);setInterval(tick,1000);})();');
     }
 
@@ -416,7 +416,7 @@ final class Login implements Configurable, Describes
         // inactive or expired – said only after a correct password (Accounts\Security), so it tells strangers nothing
         global $errors;
 
-        if ($errors instanceof \WP_Error && array_intersect($errors->get_error_codes(), ['mk_core_inactive', 'mk_core_expired', 'core_locked'])) {
+        if ($errors instanceof \WP_Error && array_intersect($errors->get_error_codes(), ['core_inactive', 'core_expired', 'core_locked'])) {
             return $html;
         }
 
@@ -426,10 +426,10 @@ final class Login implements Configurable, Describes
         }
 
         if (in_array($action, ['lostpassword', 'retrievepassword'], true)) {
-            return esc_html__('Jeśli takie konto istnieje, wysłaliśmy e-mail z linkiem do zmiany hasła.', 'mk-core');
+            return esc_html__('Jeśli takie konto istnieje, wysłaliśmy e-mail z linkiem do zmiany hasła.', 'core');
         }
 
-        return '<strong>' . esc_html__('Błąd:', 'mk-core') . '</strong> ' . esc_html__('nieprawidłowy login lub hasło.', 'mk-core');
+        return '<strong>' . esc_html__('Błąd:', 'core') . '</strong> ' . esc_html__('nieprawidłowy login lub hasło.', 'core');
     }
 
     /** which kind of request this is – decided early, from the URL alone */
@@ -524,8 +524,8 @@ final class Login implements Configurable, Describes
         $background = (string) Settings::get($this, 'background');
         $form = (string) Settings::get($this, 'form_background');
         $button = (string) Settings::get($this, 'button');
-        // the MK Core look first (the form's card: corners, border, shadow) – the colours below win over it (the same weight, later)
-        $css = Settings::get($this, 'mk_style') ? self::MODERN_STYLE : '';
+        // the _Core look first (the form's card: corners, border, shadow) – the colours below win over it (the same weight, later)
+        $css = Settings::get($this, 'core_style') ? self::MODERN_STYLE : '';
 
         if (!Settings::get($this, 'show_lost_password')) {
             $css .= '#login #nav{display:none;}';
