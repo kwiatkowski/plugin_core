@@ -1,0 +1,171 @@
+/* _Core – a dropdown on a list's bar: „Wszystkie dni ▾”, „Wszyscy ▾” – a pill, a graphite list under it.
+   One for the lists: Historia (widget), Próby logowania. A face in it: .core-dropdown__face. */
+
+.core-dropdown {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.core-dropdown[hidden] {
+    display: none;
+}
+
+.core-dropdown__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 200px;
+    height: 30px;
+    padding: 0 10px 0 8px;
+    border: 1px solid #dcdcde;
+    border-radius: 15px;
+    font: inherit;
+    font-size: 12px;
+    color: #3c434a;
+    background: #fff;
+    cursor: pointer;
+}
+
+.core-dropdown__toggle:hover,
+.core-dropdown.is-open .core-dropdown__toggle {
+    border-color: #8c8f94;
+}
+
+.core-dropdown.is-chosen .core-dropdown__toggle {
+    color: #fff;
+    background: #1d2327;
+    border-color: #1d2327;
+}
+
+.core-dropdown__toggle .dashicons {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+}
+
+.core-dropdown__name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* graphite, like _Core's dropdowns */
+.core-dropdown__list {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 30;
+    min-width: 230px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 6px;
+    border-radius: 8px;
+    background: #1d2327;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+}
+
+.core-dropdown__list[hidden] {
+    display: none;
+}
+
+.core-dropdown__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    color: #dcdcde;
+    background: transparent;
+    cursor: pointer;
+}
+
+.core-dropdown__item:hover,
+.core-dropdown__item:focus-visible {
+    color: #fff;
+    background: rgba(255, 255, 255, .08);
+    outline: 0;
+}
+
+.core-dropdown__item.is-on {
+    color: #fff;
+    background: rgba(148, 171, 76, .3);
+}
+
+.core-dropdown__item > .dashicons {
+    width: 20px;
+    height: 20px;
+    font-size: 18px;
+    line-height: 20px;
+    text-align: center;
+}
+
+.core-dropdown__item .core-dropdown__name {
+    flex: 1 1 auto;
+}
+
+.core-dropdown__item b {
+    font-size: 11px;
+    font-weight: 600;
+    color: #a7aaad;
+}
+
+.core-dropdown__face {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* the dropdowns of a bar together, on the right – in a narrow column under the chips, still on the right */
+.core-dropdowns {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    max-width: 100%;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* „Wyczyść filtry”: a round × after the dropdowns – only while a filter is set */
+.core-dropdowns__clear {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid #dcdcde;
+    border-radius: 50%;
+    color: #50575e;
+    background: #fff;
+    cursor: pointer;
+}
+
+.core-dropdowns__clear[hidden] {
+    display: none;
+}
+
+.core-dropdowns__clear:hover {
+    border-color: #8c8f94;
+    color: #1d2327;
+}
+
+.core-dropdowns__clear:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
+}
+
+.core-dropdowns__clear .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+}

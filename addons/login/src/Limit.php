@@ -204,6 +204,7 @@ final class Limit
             'seeded' => (int) ($stats['seeded'] ?? 0),
             'seededAll' => (int) ($stats['seededAll'] ?? 0),
             'seededAgents' => (int) ($stats['seededAgents'] ?? 0),
+            'seededCounts' => (int) ($stats['seededCounts'] ?? 0),
         ];
     }
 
@@ -307,7 +308,7 @@ final class Limit
         global $wpdb;
 
         if ($stats['seededAgents']) {
-            return $stats;
+            return self::seedCounts($stats);
         }
 
         $stats['seededAgents'] = time();
@@ -347,6 +348,49 @@ final class Limit
             }
         }
 
+        update_option(self::STATS, $stats, false);
+
+        return $stats;
+    }
+
+    /**
+     * The chart and the header count by the day; the list got attempts from Historia the count never saw – once, each
+     * of the last 8 days counts at least what the list has of it (successful, failed, lockouts), so both say the same.
+     */
+    private static function seedCounts(array $stats): array
+    {
+        if ($stats['seededCounts']) {
+            return $stats;
+        }
+
+        $stats['seededCounts'] = time();
+        $since = (new \DateTimeImmutable('today', wp_timezone()))->modify('-7 days')->getTimestamp();
+        $listed = [];
+
+        foreach ($stats['logins'] as $entry) {
+            if ((int) $entry['t'] < $since) {
+                continue;
+            }
+
+            $key = wp_date('Y-m-d', (int) $entry['t']);
+            // a day: [failures, of them on existing accounts, lockouts, successful logins]
+            $slot = ['fail' => 0, 'lock' => 2][$entry['k'] ?? 'ok'] ?? 3;
+            $listed[$key] ??= [0, 0, 0, 0];
+            $listed[$key][$slot]++;
+        }
+
+        foreach ($listed as $key => $numbers) {
+            $day = self::day($stats, $key);
+
+            foreach ([0, 2, 3] as $slot) {
+                $day[$slot] = max($day[$slot], $numbers[$slot]);
+            }
+
+            $stats['days'][$key] = $day;
+        }
+
+        ksort($stats['days']);
+        $stats['days'] = array_slice($stats['days'], -8, null, true);
         update_option(self::STATS, $stats, false);
 
         return $stats;
@@ -643,11 +687,15 @@ final class Limit
     /**
      * @param mixed $page the list's page – WordPress calls it with its own arguments (the dashboard: '', the box)
      * @param string $kind the list's filter: all, ok (logged in), fail (failed and the lockouts)
+     * @param string $day the day (Y-m-d), '' – all
+     * @param string $who the login, '' – everybody
      */
-    public function renderWidget($page = 1, $kind = 'all'): void
+    public function renderWidget($page = 1, $kind = 'all', $day = '', $who = ''): void
     {
         $page = is_int($page) ? $page : 1;
         $kind = in_array($kind, ['ok', 'fail'], true) ? $kind : 'all';
+        $wantDay = is_string($day) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) ? $day : '';
+        $wantWho = is_string($who) ? $who : '';
         $stats = self::seed(self::stats());
         $entries = self::entries();
         $now = time();
@@ -664,7 +712,7 @@ final class Limit
             $key = wp_date('Y-m-d', $time);
             $day = self::day($stats, $key);
             $numbers = [$day[3], $day[0], $day[2]];
-            $days[] = ['label' => $i === 0 ? __('dziś', 'core') : wp_date('D', $time), 'ok' => $day[3], 'count' => $day[0]];
+            $days[] = ['label' => $i === 0 ? __('dziś', 'core') : wp_date('D', $time), 'ok' => $day[3], 'count' => $day[0], 'day' => $key];
 
             foreach ($numbers as $n => $value) {
                 $periods['week'][$n] += $value;
@@ -678,10 +726,36 @@ final class Limit
         // the attempts – successful and failed in one list, a page of it (administrators)
         $all = $admin ? $stats['logins'] : [];
         $isOk = static fn (array $entry): bool => ($entry['k'] ?? 'ok') === 'ok';
-        $counts = ['all' => count($all), 'ok' => count(array_filter($all, $isOk))];
+        $byKind = static fn (array $entry): bool => $kind === 'all' || $isOk($entry) === ($kind === 'ok');
+        $byDay = static fn (array $entry): bool => $wantDay === '' || wp_date('Y-m-d', (int) $entry['t']) === $wantDay;
+        $byWho = static fn (array $entry): bool => $wantWho === '' || (string) $entry['l'] === $wantWho;
+
+        // each filter's choices: what the other two leave – only what is on the list
+        $chipped = array_filter($all, static fn (array $entry): bool => $byDay($entry) && $byWho($entry));
+        $counts = ['all' => count($chipped), 'ok' => count(array_filter($chipped, $isOk))];
         $counts['fail'] = $counts['all'] - $counts['ok'];
-        $all = $kind === 'all' ? $all : array_values(array_filter($all, static fn (array $entry): bool => $isOk($entry) === ($kind === 'ok')));
+        $dayList = [];
+        $people = [];
+
+        foreach ($all as $entry) {
+            if ($byKind($entry) && $byWho($entry)) {
+                $key = wp_date('Y-m-d', (int) $entry['t']);
+                $dayList[$key] ??= ['day' => $key, 'label' => \Core\Support\Dates::dayLabel((int) $entry['t']), 'count' => 0];
+                $dayList[$key]['count']++;
+            }
+
+            if ($byKind($entry) && $byDay($entry) && (string) $entry['l'] !== '') {
+                $login = (string) $entry['l'];
+                $people[$login] ??= ['login' => $login, 'count' => 0];
+                $people[$login]['count']++;
+            }
+        }
+
+        uasort($people, static fn (array $a, array $b): int => $b['count'] <=> $a['count']);
+        $all = array_values(array_filter($all, static fn (array $entry): bool => $byKind($entry) && $byDay($entry) && $byWho($entry)));
         $filter = $kind;
+        $pickedDay = $wantDay;
+        $pickedWho = $wantWho;
         $pages = max(1, (int) ceil(count($all) / self::PER_PAGE));
         $page = min(max(1, $page), $pages);
         $logins = array_slice($all, ($page - 1) * self::PER_PAGE, self::PER_PAGE);

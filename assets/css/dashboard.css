@@ -22,6 +22,25 @@
     box-shadow: 0 10px 30px rgba(29, 35, 39, .06);
 }
 
+/* an open dropdown („Wszystkie dni ▾”, „Wszyscy ▾”) may reach past the widget's bottom – not cut off; the corners
+   then kept by the header and the footer themselves */
+#core_login_attempts:has(.core-dropdown.is-open),
+#core_history:has(.core-dropdown.is-open) {
+    position: relative;
+    z-index: 20;
+    overflow: visible;
+}
+
+#core_login_attempts:has(.core-dropdown.is-open) .postbox-header,
+#core_history:has(.core-dropdown.is-open) .postbox-header {
+    border-radius: 11px 11px 0 0;
+}
+
+#core_login_attempts:has(.core-dropdown.is-open) .core-info__footer,
+#core_history:has(.core-dropdown.is-open) .core-info__footer {
+    border-radius: 0 0 11px 11px;
+}
+
 #core_dashboard .postbox-header,
 #core_login_attempts .postbox-header,
 #core_history .postbox-header {
@@ -621,6 +640,27 @@ p.core-logins__faint {
 .core-logins .core-logins__day--today .core-logins__bar--ok { background: #94ab4c; }
 .core-logins .core-logins__day--today .core-logins__bar--fail { background: #d63638; }
 
+/* a day clicked (the list of that day): it in full colour, the rest – today too – pale */
+.core-logins__day[data-core-chart-day] {
+    cursor: pointer;
+}
+
+.core-logins__day[data-core-chart-day]:focus-visible {
+    border-radius: 4px;
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
+}
+
+.core-logins .core-logins__chart.has-pick .core-logins__day--today .core-logins__bar--ok { background: #c5d39a; }
+.core-logins .core-logins__chart.has-pick .core-logins__day--today .core-logins__bar--fail { background: #f0b8b8; }
+.core-logins .core-logins__chart.has-pick .core-logins__day.is-picked .core-logins__bar--ok { background: #94ab4c; }
+.core-logins .core-logins__chart.has-pick .core-logins__day.is-picked .core-logins__bar--fail { background: #d63638; }
+
+.core-logins__chart.has-pick .core-logins__day.is-picked .core-logins__label {
+    font-weight: 600;
+    color: #1d2327;
+}
+
 .core-logins__item--attempt {
     grid-template-columns: 28px 1fr auto;
 }
@@ -782,13 +822,27 @@ p.core-logins__faint {
     position: relative;
 }
 
-/* Wszystkie / Udane / Nieudane – the chips themselves: assets/css/chips.css */
-.core-logins__chips {
+/* Wszystkie / Udane / Nieudane on the left, „Wszystkie dni ▾ | Wszyscy ▾” on the right – as „Historia”'s bar
+   (the chips: assets/css/chips.css, the dropdowns: assets/css/dropdown.css) */
+.core-logins__filters {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 8px;
+}
+
+.core-logins__chips {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
     gap: 8px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid #f0f0f1;
+}
+
+
+/* the last row of a day – the day's line under it is enough */
+.core-logins__item:has(+ .core-day) {
+    border-bottom: 0;
 }
 
 /* the rows as „Historia”'s in its widget: the same air between them */

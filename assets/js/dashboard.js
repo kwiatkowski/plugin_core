@@ -49,6 +49,9 @@
     // the page of „Próby logowania”'s list and its filter (Wszystkie / Udane / Nieudane) – the refresh keeps them
     var page = {};
     var kind = {};
+    // and the day and the person („Wszystkie dni ▾ | Wszyscy ▾”)
+    var day = {};
+    var who = {};
     // the list's loader (a click) stays at least this long – like „Historia”'s
     var LOADER_MIN = 400;
     // what lights up when something in it changed – the smallest whole thing, not a single number
@@ -139,7 +142,7 @@
     function refresh(key, part) {
         var inside = document.querySelector('#' + config.widgets[key] + ' .inside');
 
-        if (!inside || inside.closest('.closed')) {
+        if (!inside || inside.closest('.closed') || (!part && inside.querySelector('.core-dropdown.is-open'))) {
             return;
         }
 
@@ -150,6 +153,8 @@
         data.set('widget', key);
         data.set('page', String(page[key] || 1));
         data.set('kind', kind[key] || 'all');
+        data.set('day', day[key] || '');
+        data.set('who', who[key] || '');
 
         var started = Date.now();
 
@@ -228,9 +233,98 @@
         Object.keys(config.widgets).forEach(function (key) { refresh(key); });
     }
 
-    // the pager and the chips – asked at once, with the list's loader
+    // the dropdowns of these widgets („Historia” opens its own): one open at a time, a click elsewhere closes it
+    function openMenu(menu, on) {
+        var list = menu.querySelector('.core-dropdown__list');
+
+        list.hidden = !on;
+        menu.classList.toggle('is-open', on);
+        menu.querySelector('.core-dropdown__toggle').setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+
+    function ours(node) {
+        return Object.keys(config.widgets).some(function (key) { return node.closest('#' + config.widgets[key]); });
+    }
+
     document.addEventListener('click', function (event) {
-        var button = event.target.closest ? event.target.closest('[data-core-page], [data-core-kind]') : null;
+        var toggle = event.target.closest ? event.target.closest('.core-dropdown__toggle') : null;
+
+        Array.prototype.forEach.call(document.querySelectorAll('.core-dropdown.is-open'), function (menu) {
+            if (ours(menu) && (!toggle || !menu.contains(toggle))) {
+                openMenu(menu, false);
+            }
+        });
+
+        if (toggle && ours(toggle)) {
+            var menu = toggle.closest('.core-dropdown');
+
+            openMenu(menu, menu.querySelector('.core-dropdown__list').hidden);
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            Array.prototype.forEach.call(document.querySelectorAll('.core-dropdown.is-open'), function (menu) {
+                if (ours(menu)) {
+                    openMenu(menu, false);
+                }
+            });
+        }
+    });
+
+    // the chart: the chosen day in colour (the server draws it so too – the refresh sees no change)
+    function markChart(inside, value) {
+        var chart = inside.querySelector('.core-logins__chart');
+
+        if (!chart) {
+            return;
+        }
+
+        chart.classList.toggle('has-pick', !!value);
+        Array.prototype.forEach.call(chart.querySelectorAll('[data-core-chart-day]'), function (node) {
+            node.classList.toggle('is-picked', node.getAttribute('data-core-chart-day') === value);
+        });
+    }
+
+    // a day of the chart: the list of that day (again – all days); on a bar – also its kind
+    function chartPick(event) {
+        var target = event.target.closest ? event.target.closest('[data-core-chart-day]') : null;
+
+        if (!target || (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ')) {
+            return;
+        }
+
+        Object.keys(config.widgets).forEach(function (key) {
+            var inside = target.closest('#' + config.widgets[key] + ' .inside');
+
+            if (!inside) {
+                return;
+            }
+
+            event.preventDefault();
+
+            var value = target.getAttribute('data-core-chart-day');
+            var bar = event.target.closest('[data-core-chart-kind]');
+
+            if (bar) {
+                day[key] = value;
+                kind[key] = bar.getAttribute('data-core-chart-kind');
+            } else {
+                day[key] = day[key] === value ? '' : value;
+            }
+
+            page[key] = 1;
+            markChart(inside, day[key]);
+            refresh(key, 'attempts');
+        });
+    }
+
+    document.addEventListener('click', chartPick);
+    document.addEventListener('keydown', chartPick);
+
+    // the pager, the chips and the dropdowns' choices – asked at once, with the list's loader
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest ? event.target.closest('[data-core-page], [data-core-kind], [data-core-day], [data-core-who], [data-core-clear]') : null;
 
         if (!button || button.disabled) {
             return;
@@ -240,9 +334,22 @@
             if (button.closest('#' + config.widgets[key])) {
                 event.preventDefault();
 
-                // a chip: its list from the first page
-                if (button.hasAttribute('data-core-kind')) {
+                // „Wyczyść filtry”: all of them off; a chip or a choice: its list from the first page
+                if (button.hasAttribute('data-core-clear')) {
+                    kind[key] = 'all';
+                    day[key] = '';
+                    who[key] = '';
+                    page[key] = 1;
+                    markChart(button.closest('.inside'), '');
+                } else if (button.hasAttribute('data-core-kind')) {
                     kind[key] = button.getAttribute('data-core-kind');
+                    page[key] = 1;
+                } else if (button.hasAttribute('data-core-day')) {
+                    day[key] = button.getAttribute('data-core-day');
+                    page[key] = 1;
+                    markChart(button.closest('.inside'), day[key]);
+                } else if (button.hasAttribute('data-core-who')) {
+                    who[key] = button.getAttribute('data-core-who');
                     page[key] = 1;
                 } else {
                     page[key] = Math.max(1, parseInt(button.getAttribute('data-core-page'), 10) || 1);

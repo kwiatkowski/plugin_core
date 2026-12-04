@@ -118,7 +118,8 @@
         var per = parseInt(widget ? config.widgetPer : config.tabPer, 10) || 10;
         var list = box.querySelector('.core-history__list');
         var chips = box.querySelector('.core-history__chips');
-        var person = box.querySelector('.core-history__person');
+        var person = box.querySelector('.core-history__who') || box.querySelector('.core-dropdown');
+        var dateMenu = box.querySelector('.core-history__date');
         var pager = box.querySelector('.core-history__pager');
         var freshBar = box.querySelector('.core-history__fresh');
         var panel = box.querySelector('.core-history__panel');
@@ -293,9 +294,35 @@
 
         // ---- drawing
 
+        // „Wyczyść filtry” (the widget): there while a kind, a day, a person or the warnings are chosen
+        var clear = box.querySelector('.core-dropdowns__clear');
+
+        function drawClear() {
+            if (clear) {
+                clear.hidden = !(state.type || state.users.length || state.from || state.to || state.level === 'problems');
+            }
+        }
+
+        if (clear) {
+            clear.addEventListener('click', function () {
+                if (state.level === 'problems') {
+                    problems(false);
+                }
+
+                state.type = '';
+                state.users = [];
+                state.from = '';
+                state.to = '';
+                state.page = 1;
+                load();
+            });
+        }
+
         function draw(data) {
             drawChips(data.counts || {});
             drawPeople(data.people);
+            drawDays(data.dayList);
+            drawClear();
             drawStats(data.stats);
             drawList(data.rows);
             drawPager(data.total);
@@ -380,12 +407,87 @@
             return node;
         }
 
-        function openPeople(on) {
-            var button = person.querySelector('.core-history__person-toggle');
+        // the dropdowns on the right – the date and the person, one look
+        function openMenu(menu, on) {
+            if (!menu) {
+                return;
+            }
 
-            person.querySelector('.core-history__person-list').hidden = !on;
-            person.classList.toggle('is-open', on);
+            var button = menu.querySelector('.core-dropdown__toggle');
+
+            menu.querySelector('.core-dropdown__list').hidden = !on;
+            menu.classList.toggle('is-open', on);
             button.setAttribute('aria-expanded', on ? 'true' : 'false');
+        }
+
+        function openPeople(on) {
+            openMenu(person, on);
+        }
+
+        // „Wszystkie dni ▾”: the days on this list – one chosen, the list of that day
+        function drawDays(days) {
+            if (!dateMenu || !days) {
+                return;
+            }
+
+            var chosen = state.from && state.from === state.to ? state.from : '';
+            var button = dateMenu.querySelector('.core-dropdown__toggle');
+            var menu = dateMenu.querySelector('.core-dropdown__list');
+            var found = days.filter(function (day) { return day.day === chosen; })[0];
+
+            if (chosen && !found) {
+                found = { day: chosen, label: chosen, count: 0 };
+                days = [found].concat(days);
+            }
+
+            dateMenu.hidden = !days.length;
+            dateMenu.classList.toggle('is-chosen', !!chosen);
+            button.textContent = '';
+            button.appendChild(icon('calendar-alt'));
+            button.appendChild(el('span', 'core-dropdown__name', found ? found.label : W.allDays));
+            button.appendChild(icon('arrow-down-alt2'));
+            menu.textContent = '';
+
+            [null].concat(days).forEach(function (day) {
+                var value = day ? day.day : '';
+                var item = el('button', 'core-dropdown__item' + (value === chosen ? ' is-on' : ''));
+
+                item.type = 'button';
+                item.setAttribute('role', 'option');
+                item.setAttribute('aria-selected', value === chosen ? 'true' : 'false');
+                item.appendChild(icon(day ? 'calendar' : 'calendar-alt'));
+                item.appendChild(el('span', 'core-dropdown__name', day ? day.label : W.allDays));
+
+                if (day) {
+                    item.appendChild(el('b', '', number(day.count)));
+                }
+
+                item.addEventListener('click', function () {
+                    openMenu(dateMenu, false);
+                    state.from = value;
+                    state.to = value;
+                    state.page = 1;
+                    load();
+                });
+                menu.appendChild(item);
+            });
+        }
+
+        if (dateMenu) {
+            dateMenu.querySelector('.core-dropdown__toggle').addEventListener('click', function () {
+                openMenu(dateMenu, dateMenu.querySelector('.core-dropdown__list').hidden);
+            });
+            document.addEventListener('click', function (event) {
+                if (!dateMenu.contains(event.target)) {
+                    openMenu(dateMenu, false);
+                }
+            });
+            dateMenu.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    openMenu(dateMenu, false);
+                    dateMenu.querySelector('.core-dropdown__toggle').focus();
+                }
+            });
         }
 
         function drawPeople(people) {
@@ -394,8 +496,8 @@
             }
 
             var chosen = state.users[0] || '';
-            var button = person.querySelector('.core-history__person-toggle');
-            var menu = person.querySelector('.core-history__person-list');
+            var button = person.querySelector('.core-dropdown__toggle');
+            var menu = person.querySelector('.core-dropdown__list');
             var found = people.filter(function (who) { return who.login === chosen; })[0];
 
             // the chosen one stays a choice even when the rest of the filters leave nobody
@@ -409,25 +511,25 @@
             button.textContent = '';
 
             if (found) {
-                button.appendChild(face(found, 'core-history__person-face'));
+                button.appendChild(face(found, 'core-dropdown__face'));
             } else {
                 button.appendChild(icon('groups'));
             }
 
-            button.appendChild(el('span', 'core-history__person-name', found ? found.name : W.everybody));
+            button.appendChild(el('span', 'core-dropdown__name', found ? found.name : W.everybody));
             button.appendChild(icon('arrow-down-alt2'));
 
             menu.textContent = '';
 
             [null].concat(people).forEach(function (who) {
                 var login = who ? who.login : '';
-                var item = el('button', 'core-history__person-item' + (login === chosen ? ' is-on' : ''));
+                var item = el('button', 'core-dropdown__item' + (login === chosen ? ' is-on' : ''));
 
                 item.type = 'button';
                 item.setAttribute('role', 'option');
                 item.setAttribute('aria-selected', login === chosen ? 'true' : 'false');
-                item.appendChild(who ? face(who, 'core-history__person-face') : icon('groups'));
-                item.appendChild(el('span', 'core-history__person-name', who ? who.name : W.everybody));
+                item.appendChild(who ? face(who, 'core-dropdown__face') : icon('groups'));
+                item.appendChild(el('span', 'core-dropdown__name', who ? who.name : W.everybody));
 
                 if (who) {
                     item.title = who.login;
@@ -445,8 +547,8 @@
         }
 
         if (person) {
-            person.querySelector('.core-history__person-toggle').addEventListener('click', function () {
-                openPeople(person.querySelector('.core-history__person-list').hidden);
+            person.querySelector('.core-dropdown__toggle').addEventListener('click', function () {
+                openPeople(person.querySelector('.core-dropdown__list').hidden);
             });
             document.addEventListener('click', function (event) {
                 if (!person.contains(event.target)) {
@@ -456,7 +558,7 @@
             person.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape') {
                     openPeople(false);
-                    person.querySelector('.core-history__person-toggle').focus();
+                    person.querySelector('.core-dropdown__toggle').focus();
                 }
             });
         }
@@ -509,9 +611,10 @@
             }
 
             rows.forEach(function (row) {
-                if (!widget && row.day !== day) {
+                // where the next day starts – its name on a line (assets/css/day.css), the widget too
+                if (row.day !== day) {
                     day = row.day;
-                    list.appendChild(el('div', 'core-history__day', row.dayLabel));
+                    list.appendChild(el('div', 'core-day core-history__day', row.dayLabel));
                 }
 
                 list.appendChild(event(row));

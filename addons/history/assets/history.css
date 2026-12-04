@@ -390,13 +390,7 @@
     color: var(--ch-hint);
 }
 
-.core-history__day {
-    margin: 18px 0 2px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: .06em;
-    color: var(--ch-muted);
-}
+/* a day: assets/css/day.css (core-day) */
 
 .core-history__event {
     display: grid;
@@ -889,130 +883,22 @@
 
 .core-history__bar .core-history__chips {
     flex: 1 1 auto;
-    min-width: 0;
 }
 
-.core-history__person {
-    position: relative;
-    flex: 0 0 auto;
+/* a narrow column: the dropdowns (together, assets/css/dropdown.css) go under the chips, not over them */
+.core-history__bar {
+    flex-wrap: wrap;
 }
 
-.core-history__person[hidden] {
-    display: none;
-}
-
-.core-history__person-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    max-width: 200px;
-    height: 30px;
-    padding: 0 10px 0 8px;
-    border: 1px solid #dcdcde;
-    border-radius: 15px;
-    font: inherit;
-    font-size: 12px;
-    color: #3c434a;
-    background: #fff;
-    cursor: pointer;
-}
-
-.core-history__person-toggle:hover,
-.core-history__person.is-open .core-history__person-toggle {
-    border-color: #8c8f94;
-}
-
-.core-history__person.is-chosen .core-history__person-toggle {
-    color: #fff;
-    background: #1d2327;
-    border-color: #1d2327;
-}
-
-.core-history__person-toggle .dashicons {
-    width: 14px;
-    height: 14px;
-    font-size: 14px;
-}
-
-.core-history__person-name {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.core-history .core-history__person-face {
+/* the dropdowns (Wszystkie dni, Wszyscy): assets/css/dropdown.css (core-dropdown) */
+.core-history .core-dropdown__face {
     flex: 0 0 auto;
     width: 20px;
     height: 20px;
 }
 
-.core-history .core-history__person-face .core-history__initials {
+.core-history .core-dropdown__face .core-history__initials {
     font-size: 8px;
-}
-
-/* graphite, like _Core's dropdowns */
-.core-history__person-list {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    z-index: 30;
-    min-width: 230px;
-    max-height: 320px;
-    overflow-y: auto;
-    padding: 6px;
-    border-radius: 8px;
-    background: #1d2327;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
-}
-
-.core-history__person-list[hidden] {
-    display: none;
-}
-
-.core-history__person-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding: 6px 8px;
-    border: 0;
-    border-radius: 6px;
-    font: inherit;
-    font-size: 13px;
-    text-align: left;
-    color: #dcdcde;
-    background: transparent;
-    cursor: pointer;
-}
-
-.core-history__person-item:hover,
-.core-history__person-item:focus-visible {
-    color: #fff;
-    background: rgba(255, 255, 255, .08);
-    outline: 0;
-}
-
-.core-history__person-item.is-on {
-    color: #fff;
-    background: rgba(148, 171, 76, .3);
-}
-
-.core-history__person-item > .dashicons {
-    width: 20px;
-    height: 20px;
-    font-size: 18px;
-    line-height: 20px;
-    text-align: center;
-}
-
-.core-history__person-item .core-history__person-name {
-    flex: 1 1 auto;
-}
-
-.core-history__person-item b {
-    font-size: 11px;
-    font-weight: 600;
-    color: #a7aaad;
 }
 
 .core-history--widget .core-history__bar {
@@ -1024,8 +910,9 @@
     padding: 0;
 }
 
+/* no line under the bar – the first day's line is the one (assets/css/day.css) */
 .core-history--widget .core-history__bar {
-    border-bottom: 1px solid #f0f0f1;
+    border-bottom: 0;
 }
 
 .core-history--widget .core-history__bar .core-history__chips {

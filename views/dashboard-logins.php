@@ -15,6 +15,10 @@
  * @var int $per – a page
  * @var string $filter – the filter: all, ok, fail
  * @var array{all: int, ok: int, fail: int} $counts
+ * @var list<array{day: string, label: string, count: int}>|array<string, array> $dayList – the days on the list
+ * @var array<string, array{login: string, count: int}> $people – who is on the list
+ * @var string $pickedDay – the chosen day, '' – all
+ * @var string $pickedWho – the chosen login, '' – everybody
  * @var bool $admin
  * @var string $settings
  * @var \Core\Addons\Login\Limit $limit
@@ -26,11 +30,8 @@ if (!defined('ABSPATH')) {
 }
 
 $max = max(1, ...array_column($days, 'count'), ...array_column($days, 'ok'));
-$when = static function (int $time) use ($now): string {
-    return wp_date('Y-m-d', $time) === wp_date('Y-m-d', $now)
-        ? sprintf(__('dziś %s', 'core'), wp_date('H:i', $time))
-        : wp_date('d.m H:i', $time);
-};
+// the row: the hour – its day is on the line above (assets/css/day.css)
+$when = static fn (int $time): string => wp_date('H:i', $time);
 $until = static function (int $time) use ($now): string {
     return wp_date('Y-m-d', $time) === wp_date('Y-m-d', $now)
         ? sprintf(__('do %s', 'core'), wp_date('H:i', $time))
@@ -74,12 +75,13 @@ $until = static function (int $time) use ($now): string {
             </span>
         </div>
 
-        <div class="core-logins__chart" role="img" aria-label="<?php esc_attr_e('Udane i nieudane logowania w ostatnich 7 dniach', 'core'); ?>">
+        <!-- a click on a day: the list of that day; on a bar – also its kind (dashboard.js) -->
+        <div class="core-logins__chart<?php echo $admin && $pickedDay !== '' ? ' has-pick' : ''; ?>" role="img" aria-label="<?php esc_attr_e('Udane i nieudane logowania w ostatnich 7 dniach', 'core'); ?>">
             <?php foreach ($days as $i => $day): ?>
-                <div class="core-logins__day<?php echo $i === 6 ? ' core-logins__day--today' : ''; ?>" title="<?php echo esc_attr(sprintf(__('%1$s: udane %2$s, nieudane %3$s', 'core'), $day['label'], number_format_i18n($day['ok']), number_format_i18n($day['count']))); ?>">
+                <div class="core-logins__day<?php echo $i === 6 ? ' core-logins__day--today' : ''; ?><?php echo $admin && $pickedDay === $day['day'] ? ' is-picked' : ''; ?>"<?php echo $admin ? ' data-core-chart-day="' . esc_attr($day['day']) . '" role="button" tabindex="0"' : ''; ?> title="<?php echo esc_attr(sprintf(__('%1$s: udane %2$s, nieudane %3$s', 'core'), $day['label'], number_format_i18n($day['ok']), number_format_i18n($day['count']))); ?>">
                     <span class="core-logins__pair">
                         <?php foreach (['ok' => $day['ok'], 'fail' => $day['count']] as $kind => $value): ?>
-                            <span class="core-logins__col">
+                            <span class="core-logins__col"<?php echo $admin ? ' data-core-chart-kind="' . esc_attr($kind) . '"' : ''; ?>>
                                 <span class="core-logins__count"><?php echo $value ? esc_html(number_format_i18n($value)) : ''; ?></span>
                                 <i class="core-logins__bar core-logins__bar--<?php echo esc_attr($kind); ?>" style="height: <?php echo esc_attr((string) max(2, (int) round($value / $max * 56))); ?>px"></i>
                             </span>
@@ -120,22 +122,75 @@ $until = static function (int $time) use ($now): string {
 
         <!-- a page asked: only this part reloads (dashboard.js) -->
         <div class="core-info__section core-logins__attempts" data-core-part="attempts">
-            <?php if ($counts['all']): ?>
-                <!-- the chips as in „Historia” (assets/css/chips.css) – dashboard.js asks for the list -->
-                <div class="core-logins__chips" role="tablist" aria-label="<?php esc_attr_e('Rodzaj logowań', 'core'); ?>">
-                    <?php foreach (['all' => __('Wszystkie', 'core'), 'ok' => __('Udane', 'core'), 'fail' => __('Nieudane', 'core')] as $value => $label): ?>
-                        <button type="button" class="core-chip<?php echo $filter === $value ? ' is-on' : ''; ?>" role="tab" aria-selected="<?php echo $filter === $value ? 'true' : 'false'; ?>" data-core-kind="<?php echo esc_attr($value); ?>">
-                            <?php echo esc_html($label); ?> <b><?php echo esc_html(number_format_i18n($counts[$value])); ?></b>
+            <?php if ($counts['all'] || $pickedDay !== '' || $pickedWho !== ''): ?>
+                <!-- the kinds on the left, the day and the person on the right – as in „Historia”; dashboard.js asks for the list -->
+                <div class="core-logins__filters">
+                    <div class="core-logins__chips" role="tablist" aria-label="<?php esc_attr_e('Rodzaj logowań', 'core'); ?>">
+                        <?php foreach (['all' => __('Wszystkie', 'core'), 'ok' => __('Udane', 'core'), 'fail' => __('Nieudane', 'core')] as $value => $label): ?>
+                            <button type="button" class="core-chip<?php echo $filter === $value ? ' is-on' : ''; ?>" role="tab" aria-selected="<?php echo $filter === $value ? 'true' : 'false'; ?>" data-core-kind="<?php echo esc_attr($value); ?>">
+                                <?php echo esc_html($label); ?> <b><?php echo esc_html(number_format_i18n($counts[$value])); ?></b>
+                            </button>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <?php
+                    // the chosen day even when the other filters leave nothing on it – its name, not the date
+                    $chosenDay = $dayList[$pickedDay]['label'] ?? ($pickedDay !== '' ? \Core\Support\Dates::dayLabel((int) (new \DateTimeImmutable($pickedDay . ' 12:00', wp_timezone()))->getTimestamp()) : '');
+                    $whoUser = static fn (string $login) => get_user_by('login', $login) ?: (is_email($login) ? get_user_by('email', $login) : false);
+                    $pickedUser = $pickedWho !== '' ? $whoUser($pickedWho) : false;
+                    ?>
+                    <div class="core-dropdowns">
+                    <div class="core-dropdown<?php echo $pickedDay !== '' ? ' is-chosen' : ''; ?>">
+                        <button type="button" class="core-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false">
+                            <span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span>
+                            <span class="core-dropdown__name"><?php echo esc_html($pickedDay !== '' ? $chosenDay : __('Wszystkie dni', 'core')); ?></span>
+                            <span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span>
                         </button>
-                    <?php endforeach; ?>
+                        <div class="core-dropdown__list" role="listbox" hidden>
+                            <button type="button" class="core-dropdown__item<?php echo $pickedDay === '' ? ' is-on' : ''; ?>" role="option" data-core-day="">
+                                <span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span><span class="core-dropdown__name"><?php esc_html_e('Wszystkie dni', 'core'); ?></span>
+                            </button>
+                            <?php foreach ($dayList as $option): ?>
+                                <button type="button" class="core-dropdown__item<?php echo $pickedDay === $option['day'] ? ' is-on' : ''; ?>" role="option" data-core-day="<?php echo esc_attr($option['day']); ?>">
+                                    <span class="dashicons dashicons-calendar" aria-hidden="true"></span><span class="core-dropdown__name"><?php echo esc_html($option['label']); ?></span><b><?php echo esc_html(number_format_i18n($option['count'])); ?></b>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <div class="core-dropdown<?php echo $pickedWho !== '' ? ' is-chosen' : ''; ?>">
+                        <button type="button" class="core-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false">
+                            <?php echo $pickedUser ? get_avatar($pickedUser, 20, 'mystery', '', ['class' => 'core-dropdown__face']) : '<span class="dashicons dashicons-groups" aria-hidden="true"></span>'; ?>
+                            <span class="core-dropdown__name"><?php echo esc_html($pickedWho !== '' ? ($pickedUser ? $pickedUser->display_name : $pickedWho) : __('Wszyscy', 'core')); ?></span>
+                            <span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span>
+                        </button>
+                        <div class="core-dropdown__list" role="listbox" hidden>
+                            <button type="button" class="core-dropdown__item<?php echo $pickedWho === '' ? ' is-on' : ''; ?>" role="option" data-core-who="">
+                                <span class="dashicons dashicons-groups" aria-hidden="true"></span><span class="core-dropdown__name"><?php esc_html_e('Wszyscy', 'core'); ?></span>
+                            </button>
+                            <?php foreach ($people as $option):
+                                $optionUser = $whoUser($option['login']);
+                                ?>
+                                <button type="button" class="core-dropdown__item<?php echo $pickedWho === $option['login'] ? ' is-on' : ''; ?>" role="option" data-core-who="<?php echo esc_attr($option['login']); ?>" title="<?php echo esc_attr($option['login']); ?>">
+                                    <?php echo $optionUser ? get_avatar($optionUser, 20, 'mystery', '', ['class' => 'core-dropdown__face']) : '<span class="dashicons dashicons-admin-users" aria-hidden="true"></span>'; ?><span class="core-dropdown__name"><?php echo esc_html($optionUser ? $optionUser->display_name : $option['login']); ?></span><b><?php echo esc_html(number_format_i18n($option['count'])); ?></b>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <?php if ($filter !== 'all' || $pickedDay !== '' || $pickedWho !== ''): ?>
+                        <button type="button" class="core-dropdowns__clear" data-core-clear title="<?php esc_attr_e('Wyczyść filtry', 'core'); ?>" aria-label="<?php esc_attr_e('Wyczyść filtry', 'core'); ?>"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>
+                    <?php endif; ?>
+                    </div>
                 </div>
             <?php endif; ?>
 
             <?php if (!$logins): ?>
-                <p class="core-logins__faint"><?php echo esc_html($counts['all'] ? __('Brak takich logowań.', 'core') : __('Jeszcze nikt się nie logował.', 'core')); ?></p>
+                <p class="core-logins__faint"><?php echo esc_html($counts['all'] || $pickedDay !== '' || $pickedWho !== '' || $filter !== 'all' ? __('Brak logowań spełniających warunki.', 'core') : __('Jeszcze nikt się nie logował.', 'core')); ?></p>
             <?php else: ?>
                 <ul class="core-logins__list">
-                    <?php foreach ($logins as $entry):
+                    <?php $day = '';
+                    foreach ($logins as $entry):
                         $kind = in_array($entry['k'] ?? 'ok', ['ok', 'fail', 'lock'], true) ? ($entry['k'] ?? 'ok') : 'ok';
                         $login = (string) $entry['l'];
                         $user = $login === '' ? false : (get_user_by('login', $login) ?: (is_email($login) ? get_user_by('email', $login) : false));
@@ -152,6 +207,10 @@ $until = static function (int $time) use ($now): string {
                             \Core\Support\UserAgent::label((string) ($entry['a'] ?? '')),
                         ]);
                         ?>
+                        <?php if (wp_date('Y-m-d', (int) $entry['t']) !== $day):
+                            $day = wp_date('Y-m-d', (int) $entry['t']); ?>
+                            <li class="core-day"><?php echo esc_html(\Core\Support\Dates::dayLabel((int) $entry['t'])); ?></li>
+                        <?php endif; ?>
                         <li class="core-logins__item core-logins__item--attempt core-logins__item--<?php echo esc_attr($kind); ?>">
                             <span class="core-logins__face" title="<?php echo esc_attr($what); ?>">
                                 <?php echo $user ? get_avatar($user, 28, 'mystery', '') : '<span class="core-logins__blank dashicons dashicons-admin-users" aria-hidden="true"></span>'; ?>

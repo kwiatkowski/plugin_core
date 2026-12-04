@@ -189,7 +189,11 @@ final class DashboardWidget implements Module
         wp_register_style('core-pager', \Core\Plugin::instance()->url('assets/css/pager.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/pager.css'));
         // the shared chips (assets/css/chips.css)
         wp_register_style('core-chips', \Core\Plugin::instance()->url('assets/css/chips.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/chips.css'));
-        wp_enqueue_style('core-dashboard', Plugin::instance()->url('assets/css/dashboard.css'), ['core-pager', 'core-chips'], Plugin::instance()->assetVersion('assets/css/dashboard.css'));
+        // the shared day divider (assets/css/day.css)
+        wp_register_style('core-day', \Core\Plugin::instance()->url('assets/css/day.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/day.css'));
+        // the shared dropdown (assets/css/dropdown.css)
+        wp_register_style('core-dropdown', \Core\Plugin::instance()->url('assets/css/dropdown.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/dropdown.css'));
+        wp_enqueue_style('core-dashboard', Plugin::instance()->url('assets/css/dashboard.css'), ['core-pager', 'core-chips', 'core-day', 'core-dropdown'], Plugin::instance()->assetVersion('assets/css/dashboard.css'));
 
         // „Informacje o serwisie” and „Próby logowania” asked again every 30 s – „Historia” has its own (history.js)
         wp_enqueue_script('core-dashboard', Plugin::instance()->url('assets/js/dashboard.js'), [], Plugin::instance()->assetVersion('assets/js/dashboard.js'), true);
@@ -217,7 +221,12 @@ final class DashboardWidget implements Module
         if ($id === 'info') {
             $this->render();
         } elseif ($id === 'logins' && $limit) {
-            $limit->renderWidget(max(1, (int) ($_POST['page'] ?? 1)), sanitize_key((string) ($_POST['kind'] ?? 'all')));
+            $limit->renderWidget(
+                max(1, (int) ($_POST['page'] ?? 1)),
+                sanitize_key((string) ($_POST['kind'] ?? 'all')),
+                sanitize_text_field(wp_unslash((string) ($_POST['day'] ?? ''))),
+                sanitize_user(wp_unslash((string) ($_POST['who'] ?? '')))
+            );
         } else {
             ob_end_clean();
             wp_send_json_error(null, 404);

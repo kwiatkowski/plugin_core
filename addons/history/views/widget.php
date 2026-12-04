@@ -45,12 +45,19 @@ $period = static function (string $label, array $numbers) use ($admin): void {
 
     <div class="core-history__main">
         <?php if ($admin): ?>
-            <!-- the kinds on the left, the person on the right (only those on the list) -->
+            <!-- the kinds on the left, the day and the person on the right (only those on the list) -->
             <div class="core-history__bar">
                 <div class="core-history__chips" role="tablist" aria-label="<?php esc_attr_e('Rodzaj zdarzeń', 'core'); ?>"></div>
-                <div class="core-history__person" hidden>
-                    <button type="button" class="core-history__person-toggle" aria-haspopup="listbox" aria-expanded="false"></button>
-                    <div class="core-history__person-list" role="listbox" hidden></div>
+                <div class="core-dropdowns">
+                <div class="core-dropdown core-history__date" hidden>
+                    <button type="button" class="core-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false"></button>
+                    <div class="core-dropdown__list" role="listbox" hidden></div>
+                </div>
+                <div class="core-dropdown core-history__who" hidden>
+                    <button type="button" class="core-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false"></button>
+                    <div class="core-dropdown__list" role="listbox" hidden></div>
+                </div>
+                <button type="button" class="core-dropdowns__clear" title="<?php esc_attr_e('Wyczyść filtry', 'core'); ?>" aria-label="<?php esc_attr_e('Wyczyść filtry', 'core'); ?>" hidden><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>
                 </div>
             </div>
         <?php endif; ?>

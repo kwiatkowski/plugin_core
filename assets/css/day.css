@@ -1,0 +1,26 @@
+/* _Core – a list's day: its name on a line where the next day starts („ŚRODA · 3 GRUDNIA ———”).
+   One for the lists: Historia (widget and tab), Próby logowania. */
+
+.core-day {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 14px 0 4px;
+    list-style: none;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #646970;
+}
+
+.core-day::after {
+    content: "";
+    flex: 1 1 auto;
+    border-top: 1px solid #e5e5e5;
+}
+
+.core-day:first-child {
+    padding-top: 6px;
+}

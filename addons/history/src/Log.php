@@ -364,6 +364,29 @@ final class Log
         return $people;
     }
 
+    /**
+     * The widget's date filter: the days of the list (the other filters as they are, the date itself not), newest first.
+     *
+     * @return list<array{day: string, label: string, count: int}>
+     */
+    public static function days(array $filters, bool $admin): array
+    {
+        global $wpdb;
+
+        unset($filters['from'], $filters['to']);
+        [$where, $args] = self::where($filters, $admin);
+        $sql = 'SELECT time FROM ' . self::table() . ' WHERE ' . $where . ' ORDER BY time DESC LIMIT 5000';
+        $days = [];
+
+        foreach ($wpdb->get_col($args ? (string) $wpdb->prepare($sql, ...$args) : $sql) ?: [] as $time) {
+            $day = wp_date('Y-m-d', (int) $time);
+            $days[$day] ??= ['day' => $day, 'label' => \Core\Support\Dates::dayLabel((int) $time), 'count' => 0];
+            $days[$day]['count']++;
+        }
+
+        return array_values($days);
+    }
+
     /** @return iterable<object> every row the filters let through, newest first – the CSV, in batches */
     public static function each(array $filters, bool $admin): iterable
     {
@@ -514,7 +537,7 @@ final class Log
             'date' => wp_date('d.m.Y, H:i', $time),
             'ago' => $ago,
             'day' => $day,
-            'dayLabel' => mb_strtoupper($label) . ' · ' . mb_strtoupper(wp_date('j F', $time)),
+            'dayLabel' => mb_strtoupper(\Core\Support\Dates::dayLabel($time)),
             'link' => self::link($row),
             'diff' => array_values(array_filter((array) ($data['diff'] ?? []), 'is_array')),
         ];

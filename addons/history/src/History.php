@@ -253,6 +253,8 @@ final class History implements Describes, Configurable
             'stats' => !empty($input['stats']) ? Log::stats($admin) : null,
             // the widget's „Wszyscy”: the people on this list
             'people' => $admin && !empty($input['widget']) ? Log::people($filters, $admin) : null,
+            // and its date filter: the days on this list
+            'dayList' => $admin && !empty($input['widget']) ? Log::days($filters, $admin) : null,
             'last' => Log::lastId(),
             'page' => $page,
             'pages' => max(1, (int) ceil($result['total'] / $per)),
@@ -318,7 +320,11 @@ final class History implements Describes, Configurable
         wp_register_style('core-pager', \Core\Plugin::instance()->url('assets/css/pager.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/pager.css'));
         // the shared chips (assets/css/chips.css)
         wp_register_style('core-chips', \Core\Plugin::instance()->url('assets/css/chips.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/chips.css'));
-        wp_enqueue_style('core-history', $core->url('addons/history/assets/history.css'), ['core-pager', 'core-chips'], $core->assetVersion('addons/history/assets/history.css'));
+        // the shared day divider (assets/css/day.css)
+        wp_register_style('core-day', \Core\Plugin::instance()->url('assets/css/day.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/day.css'));
+        // the shared dropdown (assets/css/dropdown.css)
+        wp_register_style('core-dropdown', \Core\Plugin::instance()->url('assets/css/dropdown.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/dropdown.css'));
+        wp_enqueue_style('core-history', $core->url('addons/history/assets/history.css'), ['core-pager', 'core-chips', 'core-day', 'core-dropdown'], $core->assetVersion('addons/history/assets/history.css'));
         // in the head: the widget draws its first page right after its markup (views/widget.php), not after the page
         wp_enqueue_script('core-history', $core->url('addons/history/assets/history.js'), [], $core->assetVersion('addons/history/assets/history.js'), false);
         wp_localize_script('core-history', 'coreHistory', [
@@ -334,6 +340,7 @@ final class History implements Describes, Configurable
             'words' => [
                 'all' => __('Wszystko', 'core'),
                 'everybody' => __('Wszyscy', 'core'),
+                'allDays' => __('Wszystkie dni', 'core'),
                 'problemsOnly' => __('Tylko ostrzeżenia', 'core'),
                 'problemsOff' => __('Pokaż wszystkie zdarzenia', 'core'),
                 'new' => __('nowe', 'core'),
