@@ -124,13 +124,30 @@ $until = static function (int $time) use ($now): string {
         <div class="core-info__section core-logins__attempts" data-core-part="attempts">
             <?php if ($counts['all'] || $pickedDay !== '' || $pickedWho !== ''): ?>
                 <!-- the kinds on the left, the day and the person on the right – as in „Historia”; dashboard.js asks for the list -->
-                <div class="core-logins__filters">
-                    <div class="core-logins__chips" role="tablist" aria-label="<?php esc_attr_e('Rodzaj logowań', 'core'); ?>">
-                        <?php foreach (['all' => __('Wszystkie', 'core'), 'ok' => __('Udane', 'core'), 'fail' => __('Nieudane', 'core')] as $value => $label): ?>
+                <?php $kinds = ['all' => __('Wszystkie', 'core'), 'ok' => __('Udane', 'core'), 'fail' => __('Nieudane', 'core')]; ?>
+                <div class="core-logins__filters core-filterbar">
+                    <div class="core-logins__chips core-filterbar__chips" role="tablist" aria-label="<?php esc_attr_e('Rodzaj logowań', 'core'); ?>">
+                        <?php foreach ($kinds as $value => $label): ?>
                             <button type="button" class="core-chip<?php echo $filter === $value ? ' is-on' : ''; ?>" role="tab" aria-selected="<?php echo $filter === $value ? 'true' : 'false'; ?>" data-core-kind="<?php echo esc_attr($value); ?>">
                                 <?php echo esc_html($label); ?> <b><?php echo esc_html(number_format_i18n($counts[$value])); ?></b>
                             </button>
                         <?php endforeach; ?>
+                    </div>
+
+                    <!-- a narrow widget: the kinds in a dropdown instead of the chips (.core-filterbar, assets/css/dropdown.css) -->
+                    <div class="core-dropdown core-filterbar__kind<?php echo $filter !== 'all' ? ' is-chosen' : ''; ?>">
+                        <button type="button" class="core-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false" title="<?php echo esc_attr($kinds[$filter] ?? $kinds['all']); ?>">
+                            <span class="core-dropdown__name"><?php echo esc_html($kinds[$filter] ?? $kinds['all']); ?></span>
+                            <b class="core-filterbar__count"><?php echo esc_html(number_format_i18n($counts[$filter] ?? $counts['all'])); ?></b>
+                            <span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span>
+                        </button>
+                        <div class="core-dropdown__list" role="listbox" hidden>
+                            <?php foreach ($kinds as $value => $label): ?>
+                                <button type="button" class="core-dropdown__item<?php echo $filter === $value ? ' is-on' : ''; ?>" role="option" aria-selected="<?php echo $filter === $value ? 'true' : 'false'; ?>" data-core-kind="<?php echo esc_attr($value); ?>">
+                                    <span class="dashicons dashicons-<?php echo esc_attr(['all' => 'list-view', 'ok' => 'yes', 'fail' => 'no-alt'][$value]); ?>" aria-hidden="true"></span><span class="core-dropdown__name"><?php echo esc_html($label); ?></span><b><?php echo esc_html(number_format_i18n($counts[$value])); ?></b>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
                     </div>
 
                     <?php
@@ -141,7 +158,7 @@ $until = static function (int $time) use ($now): string {
                     ?>
                     <div class="core-dropdowns">
                     <div class="core-dropdown<?php echo $pickedDay !== '' ? ' is-chosen' : ''; ?>">
-                        <button type="button" class="core-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false">
+                        <button type="button" class="core-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false" title="<?php echo esc_attr($pickedDay !== '' ? $chosenDay : __('Wszystkie dni', 'core')); ?>">
                             <span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span>
                             <span class="core-dropdown__name"><?php echo esc_html($pickedDay !== '' ? $chosenDay : __('Wszystkie dni', 'core')); ?></span>
                             <span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span>
@@ -159,7 +176,7 @@ $until = static function (int $time) use ($now): string {
                     </div>
 
                     <div class="core-dropdown<?php echo $pickedWho !== '' ? ' is-chosen' : ''; ?>">
-                        <button type="button" class="core-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false">
+                        <button type="button" class="core-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false" title="<?php echo esc_attr($pickedWho !== '' ? ($pickedUser ? $pickedUser->display_name : $pickedWho) : __('Wszyscy', 'core')); ?>">
                             <?php echo $pickedUser ? get_avatar($pickedUser, 20, 'mystery', '', ['class' => 'core-dropdown__face']) : '<span class="dashicons dashicons-groups" aria-hidden="true"></span>'; ?>
                             <span class="core-dropdown__name"><?php echo esc_html($pickedWho !== '' ? ($pickedUser ? $pickedUser->display_name : $pickedWho) : __('Wszyscy', 'core')); ?></span>
                             <span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span>

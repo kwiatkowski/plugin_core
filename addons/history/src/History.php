@@ -166,6 +166,7 @@ final class History implements Describes, Configurable
 
         add_action('wp_ajax_core_history', [$this, 'ajaxList']);
         add_action('wp_ajax_core_history_csv', [$this, 'csv']);
+        add_action('wp_ajax_core_history_mark', [$this, 'ajaxMark']);
         add_action('core/run', [$this, 'run']);
         add_action('admin_enqueue_scripts', [$this, 'assets']);
 
@@ -190,6 +191,8 @@ final class History implements Describes, Configurable
             'to' => $text('to'),
             'q' => $text('q'),
             'since' => max(0, (int) ($input['since'] ?? 0)),
+            // the mark – everybody may filter by it (everybody sees it)
+            'mark' => in_array($mark = sanitize_key((string) ($input['mark'] ?? '')), [...Log::MARKS, 'any', 'none'], true) ? $mark : '',
         ];
 
         if ($admin) {
@@ -210,14 +213,43 @@ final class History implements Describes, Configurable
         return $filters;
     }
 
+    /**
+     * The page's nonce no longer good, the user logged in though – logged in again meanwhile (the session ran out, the
+     * „zaloguj ponownie” window over the open dashboard): a new nonce with the answer, the script asks once more with it.
+     * Only the user's own page can read the answer (same origin) – the same what the heartbeat's wp_refresh_nonces does.
+     */
+    private static function denied(): void
+    {
+        wp_send_json_error([
+            'message' => __('Brak uprawnień.', 'core'),
+            'nonce' => is_user_logged_in() ? wp_create_nonce(self::NONCE) : '',
+        ], 403);
+    }
+
     /** AJAX: a page of events (with the chips' counts, the header's numbers) – or only the new ones (since) */
     public function ajaxList(): void
     {
         if (!current_user_can('read') || !check_ajax_referer(self::NONCE, '_wpnonce', false)) {
-            wp_send_json_error(['message' => __('Brak uprawnień.', 'core')], 403);
+            self::denied();
         }
 
         wp_send_json_success(self::listData(wp_unslash($_POST), self::admin()));
+    }
+
+    /** AJAX: an event marked (ok, suspicious, unclear) or its mark taken off – administrators; the row as it is now */
+    public function ajaxMark(): void
+    {
+        if (!self::admin() || !check_ajax_referer(self::NONCE, '_wpnonce', false)) {
+            self::denied();
+        }
+
+        $row = Log::setMark((int) ($_POST['id'] ?? 0), sanitize_key((string) wp_unslash($_POST['mark'] ?? '')));
+
+        if (!$row) {
+            wp_send_json_error(['message' => __('Nie udało się oznaczyć zdarzenia.', 'core')]);
+        }
+
+        wp_send_json_success(Log::present($row, true));
     }
 
     /**
@@ -255,7 +287,11 @@ final class History implements Describes, Configurable
             'people' => $admin && !empty($input['widget']) ? Log::people($filters, $admin) : null,
             // and its date filter: the days on this list
             'dayList' => $admin && !empty($input['widget']) ? Log::days($filters, $admin) : null,
+            // and its „Oznaczenia ▾”: how many of each
+            'markList' => $admin && !empty($input['widget']) ? Log::marks($filters, $admin) : null,
             'last' => Log::lastId(),
+            // the marks' counter – changed: a mark set on another device, the list drawn again
+            'marked' => (int) get_option(Log::MARKED_OPTION, 0),
             'page' => $page,
             'pages' => max(1, (int) ceil($result['total'] / $per)),
         ];
@@ -331,16 +367,25 @@ final class History implements Describes, Configurable
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce(self::NONCE),
             'admin' => self::admin(),
+            // marking an event – administrators (the mark itself everybody sees)
+            'canMark' => self::admin(),
             'types' => self::types(),
             'short' => ['plugins' => __('Wtyczki', 'core'), 'users' => __('Konta', 'core')],
             'sources' => self::sources(),
             'tabPer' => self::TAB_PER,
             'widgetPer' => self::WIDGET_PER,
-            'poll' => 30,
+            // seconds between the looks for new events and marks set elsewhere (another device) – only while the tab is visible
+            'poll' => 5,
             'words' => [
                 'all' => __('Wszystko', 'core'),
                 'everybody' => __('Wszyscy', 'core'),
                 'allDays' => __('Wszystkie dni', 'core'),
+                'marks' => ['ok' => __('OK', 'core'), 'suspicious' => __('Podejrzane', 'core'), 'unclear' => __('Do wyjaśnienia', 'core')],
+                'allMarks' => __('Oznaczenia', 'core'),
+                'anyMark' => __('Oznaczone', 'core'),
+                'noMark' => __('Bez oznaczenia', 'core'),
+                'markIt' => __('Oznacz', 'core'),
+                'markError' => __('Nie udało się oznaczyć zdarzenia.', 'core'),
                 'problemsOnly' => __('Tylko ostrzeżenia', 'core'),
                 'problemsOff' => __('Pokaż wszystkie zdarzenia', 'core'),
                 'new' => __('nowe', 'core'),

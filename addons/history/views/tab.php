@@ -112,6 +112,15 @@ $choices = static function (string $name, array $options, string $none): void {
                 </div>
 
                 <div class="core-history__row">
+                    <span class="core-history__label"><?php esc_html_e('Oznaczenie', 'core'); ?></span>
+                    <div class="core-history__seg" role="radiogroup" aria-label="<?php esc_attr_e('Oznaczenie', 'core'); ?>">
+                        <?php foreach (['' => __('Wszystkie', 'core'), 'any' => __('Oznaczone', 'core'), 'ok' => __('OK', 'core'), 'suspicious' => __('Podejrzane', 'core'), 'unclear' => __('Do wyjaśnienia', 'core'), 'none' => __('Bez oznaczenia', 'core')] as $value => $label): ?>
+                            <button type="button" role="radio" aria-checked="<?php echo $value === '' ? 'true' : 'false'; ?>" data-mark="<?php echo esc_attr($value); ?>"<?php echo $value === '' ? ' class="is-on"' : ''; ?>><?php echo esc_html($label); ?></button>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <div class="core-history__row">
                     <label class="core-history__label" for="core-history-source"><?php esc_html_e('Źródło', 'core'); ?></label>
                     <div>
                         <select id="core-history-source" class="core-history__source">

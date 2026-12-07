@@ -1,6 +1,6 @@
 /* _Core – Historia (addons/history): the events' list in its tab (views/tab.php) and in the dashboard widget
    (views/widget.php). Everything over AJAX (core_history): the chips, the pages, the search, the period, „Filtry”;
-   every 30 s it asks for newer events – on the first page they come in at the top, marked „nowe”, elsewhere a bar says
+   every few seconds (config.poll) it asks for newer events – on the first page they come in at the top, marked „nowe”, elsewhere a bar says
    how many there are. */
 (function () {
     var config = window.coreHistory;
@@ -120,6 +120,8 @@
         var chips = box.querySelector('.core-history__chips');
         var person = box.querySelector('.core-history__who') || box.querySelector('.core-dropdown');
         var dateMenu = box.querySelector('.core-history__date');
+        var markMenu = box.querySelector('.core-history__marks');
+        var kindMenu = box.querySelector('.core-history__kind');
         var pager = box.querySelector('.core-history__pager');
         var freshBar = box.querySelector('.core-history__fresh');
         var panel = box.querySelector('.core-history__panel');
@@ -129,11 +131,13 @@
 
         var state = {
             page: 1, type: '', days: 7, from: '', to: '', q: '',
-            users: [], roles: [], hide_me: false, level: '', source: '', ip: '', object: ''
+            users: [], roles: [], hide_me: false, level: '', source: '', ip: '', object: '', mark: ''
         };
 
         // the newest event seen; the ones that came in since – marked; the details left open – open again after a redraw
         var last = 0;
+        // the marks' counter of the list on screen – another device marking changes it
+        var marked = null;
         var fresh = {};
         var opened = {};
         var request = 0;
@@ -143,7 +147,20 @@
 
         // ---- asking the server
 
-        function query(extra) {
+        // the answer to a stale nonce (logged in again since the page loaded) carries a new one: kept, asked once more
+        function renewed(json) {
+            var nonce = json && !json.success && json.data && json.data.nonce;
+
+            if (!nonce || nonce === config.nonce) {
+                return false;
+            }
+
+            config.nonce = nonce;
+
+            return true;
+        }
+
+        function query(extra, again) {
             var data = new FormData();
             var all = Object.assign({}, state, extra || {});
 
@@ -181,6 +198,10 @@
             return fetch(config.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
                 .then(function (response) { return response.json(); })
                 .then(function (json) {
+                    if (!again && renewed(json)) {
+                        return query(extra, true);
+                    }
+
                     if (!json || !json.success) {
                         throw new Error('history');
                     }
@@ -222,6 +243,7 @@
                 }
 
                 last = Math.max(last, data.last || 0);
+                marked = data.marked || 0;
                 pages = data.pages;
                 freshBar.hidden = true;
                 draw(data);
@@ -237,13 +259,21 @@
             });
         }
 
-        // every 30 s: anything newer than the newest one seen (with the same filters)?
+        // every config.poll seconds: anything newer than the newest one seen (with the same filters)?
         function poll() {
             if (document.hidden || !last) {
                 return;
             }
 
             query({ since: last, page: 1, per: 5 }).then(function (data) {
+                // marked or unmarked on another device: this page drawn again, quietly (no counter yet – this one's it)
+                if (marked === null) {
+                    marked = data.marked || 0;
+                } else if ((data.marked || 0) !== marked) {
+                    load(true);
+                    return;
+                }
+
                 if (!data.total) {
                     last = Math.max(last, data.last || 0);
                     return;
@@ -259,6 +289,20 @@
         }
 
         setInterval(poll, (parseInt(config.poll, 10) || 30) * 1000);
+
+        // back to the tab (the tablet woken up) – asked at once, not after the next interval
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) {
+                poll();
+            }
+        });
+
+        // the page taken back from the browser's memory (back, the tablet's browser restoring its tab) – drawn anew
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                load(true);
+            }
+        });
 
         // the widget: „ostrzeżenia” – only those on the list; a second click, „Wszystko” or the chip's × – all again
         function problems(on) {
@@ -299,7 +343,7 @@
 
         function drawClear() {
             if (clear) {
-                clear.hidden = !(state.type || state.users.length || state.from || state.to || state.level === 'problems');
+                clear.hidden = !(state.type || state.users.length || state.from || state.to || state.mark || state.level === 'problems');
             }
         }
 
@@ -313,6 +357,7 @@
                 state.users = [];
                 state.from = '';
                 state.to = '';
+                state.mark = '';
                 state.page = 1;
                 load();
             });
@@ -322,6 +367,7 @@
             drawChips(data.counts || {});
             drawPeople(data.people);
             drawDays(data.dayList);
+            drawMarks(data.markList);
             drawClear();
             drawStats(data.stats);
             drawList(data.rows);
@@ -349,6 +395,8 @@
             chips.textContent = '';
 
             var only = widget && state.level === 'problems';
+
+            drawKinds(types, counts, total, only);
 
             [''].concat(types).forEach(function (type) {
                 var on = state.type === type && !(only && !type);
@@ -443,6 +491,7 @@
             dateMenu.hidden = !days.length;
             dateMenu.classList.toggle('is-chosen', !!chosen);
             button.textContent = '';
+            button.title = found ? found.label : W.allDays;
             button.appendChild(icon('calendar-alt'));
             button.appendChild(el('span', 'core-dropdown__name', found ? found.label : W.allDays));
             button.appendChild(icon('arrow-down-alt2'));
@@ -490,6 +539,240 @@
             });
         }
 
+        // a narrow widget: the chips' choices in a dropdown – the same kinds, counts and clicks
+        function drawKinds(types, counts, total, only) {
+            if (!kindMenu) {
+                return;
+            }
+
+            var button = kindMenu.querySelector('.core-dropdown__toggle');
+            var menu = kindMenu.querySelector('.core-dropdown__list');
+            var name = function (type) { return type ? (widget && config.short[type]) || config.types[type] : W.all; };
+            var chosen = only ? W.problemsOnly : name(state.type);
+
+            kindMenu.classList.toggle('is-chosen', !!state.type || only);
+            button.textContent = '';
+            button.title = chosen;
+            button.appendChild(el('span', 'core-dropdown__name', chosen));
+            button.appendChild(el('b', 'core-filterbar__count', number(only ? (counts[state.type] || total) : state.type ? counts[state.type] || 0 : total)));
+            button.appendChild(icon('arrow-down-alt2'));
+            menu.textContent = '';
+
+            [''].concat(types).forEach(function (type) {
+                var on = state.type === type && !only;
+                var item = el('button', 'core-dropdown__item' + (on ? ' is-on' : ''));
+
+                item.type = 'button';
+                item.setAttribute('role', 'option');
+                item.setAttribute('aria-selected', on ? 'true' : 'false');
+                item.appendChild(icon(type ? TYPE_ICON[type] || 'marker' : 'list-view'));
+                item.appendChild(el('span', 'core-dropdown__name', name(type)));
+                item.appendChild(el('b', '', number(type ? counts[type] || 0 : total)));
+                item.addEventListener('click', function () {
+                    openMenu(kindMenu, false);
+
+                    if (only) {
+                        problems(false);
+                    }
+
+                    state.type = type;
+                    state.page = 1;
+                    load();
+                });
+                menu.appendChild(item);
+            });
+        }
+
+        if (kindMenu) {
+            kindMenu.querySelector('.core-dropdown__toggle').addEventListener('click', function () {
+                openMenu(kindMenu, kindMenu.querySelector('.core-dropdown__list').hidden);
+            });
+            document.addEventListener('click', function (event) {
+                if (!kindMenu.contains(event.target)) {
+                    openMenu(kindMenu, false);
+                }
+            });
+            kindMenu.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    openMenu(kindMenu, false);
+                    kindMenu.querySelector('.core-dropdown__toggle').focus();
+                }
+            });
+        }
+
+        // the marks' icons – the filter, the row's menu
+        var MARK_ICON = { ok: 'yes', suspicious: 'warning', unclear: 'editor-help', any: 'flag', none: 'marker' };
+
+        // „Oznaczenia ▾”: all, the marked ones, each mark, the unmarked – with how many
+        function drawMarks(counts) {
+            if (!markMenu || !counts) {
+                return;
+            }
+
+            var chosen = state.mark;
+            var button = markMenu.querySelector('.core-dropdown__toggle');
+            var menu = markMenu.querySelector('.core-dropdown__list');
+            var names = Object.assign({ any: W.anyMark, none: W.noMark }, W.marks);
+
+            // nothing marked yet on this list – the filter would only say „0”
+            markMenu.hidden = !counts.any && !chosen;
+            markMenu.classList.toggle('is-chosen', !!chosen);
+            markMenu.className = markMenu.className.replace(/ ?core-history__marks--\w+/g, '') + (chosen ? ' core-history__marks--' + chosen : '');
+            button.textContent = '';
+            button.title = chosen ? names[chosen] : W.allMarks;
+            button.appendChild(icon(chosen ? MARK_ICON[chosen] : 'flag'));
+            button.appendChild(el('span', 'core-dropdown__name', chosen ? names[chosen] : W.allMarks));
+            button.appendChild(icon('arrow-down-alt2'));
+            menu.textContent = '';
+
+            // no „all” – the filter goes with × (Wyczyść filtry); the marks in their colours
+            ['any'].concat(Object.keys(W.marks), ['none']).forEach(function (value) {
+                var item = el('button', 'core-dropdown__item core-history__flag-item--' + value + (value === chosen ? ' is-on' : ''));
+
+                item.type = 'button';
+                item.setAttribute('role', 'option');
+                item.setAttribute('aria-selected', value === chosen ? 'true' : 'false');
+                item.appendChild(icon(value ? MARK_ICON[value] : 'flag'));
+                item.appendChild(el('span', 'core-dropdown__name', value ? names[value] : W.allMarks));
+
+                if (value) {
+                    item.appendChild(el('b', '', number(counts[value] || 0)));
+                }
+
+                item.addEventListener('click', function () {
+                    openMenu(markMenu, false);
+                    state.mark = value;
+                    state.page = 1;
+                    load();
+                });
+                menu.appendChild(item);
+            });
+        }
+
+        if (markMenu) {
+            markMenu.querySelector('.core-dropdown__toggle').addEventListener('click', function () {
+                openMenu(markMenu, markMenu.querySelector('.core-dropdown__list').hidden);
+            });
+            document.addEventListener('click', function (event) {
+                if (!markMenu.contains(event.target)) {
+                    openMenu(markMenu, false);
+                }
+            });
+            markMenu.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    openMenu(markMenu, false);
+                    markMenu.querySelector('.core-dropdown__toggle').focus();
+                }
+            });
+        }
+
+        // a row's mark set (or taken off) – the row drawn again, then the list and its counts quietly
+        function mark(row, value, node, again) {
+            var data = new FormData();
+
+            data.set('action', 'core_history_mark');
+            data.set('_wpnonce', config.nonce);
+            data.set('id', String(row.id));
+            data.set('mark', value);
+
+            fetch(config.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
+                .then(function (response) { return response.json(); })
+                .then(function (json) {
+                    if (!again && renewed(json)) {
+                        mark(row, value, node, true);
+
+                        return;
+                    }
+
+                    if (!json || !json.success) {
+                        throw new Error('mark');
+                    }
+
+                    node.replaceWith(event(json.data));
+                    load(true);
+                })
+                .catch(function () {
+                    if (window.coreNotice) {
+                        window.coreNotice(W.markError, true);
+                    }
+                });
+        }
+
+        // the round button at the row's end: its mark's sign; a click – the marks in the dropdown's look
+        function flag(row, node) {
+            var wrap = el('div', 'core-dropdown core-history__flag' + (row.mark ? ' core-history__flag--' + row.mark : ''));
+            var button = el('button', 'core-history__flag-toggle');
+            var menu = el('div', 'core-dropdown__list');
+
+            button.type = 'button';
+            button.title = row.mark ? W.marks[row.mark] + (row.markedBy ? ' – ' + row.markedBy : '') : W.markIt;
+            button.setAttribute('aria-label', button.title);
+            button.setAttribute('aria-haspopup', 'listbox');
+            button.setAttribute('aria-expanded', 'false');
+            button.appendChild(icon(row.mark ? MARK_ICON[row.mark] : 'flag'));
+            menu.setAttribute('role', 'listbox');
+            menu.hidden = true;
+
+            Object.keys(W.marks).concat(['']).forEach(function (value) {
+                var item = el('button', 'core-dropdown__item core-history__flag-item--' + (value || 'none') + (value === row.mark ? ' is-on' : ''));
+
+                item.type = 'button';
+                item.setAttribute('role', 'option');
+                item.setAttribute('aria-selected', value === row.mark ? 'true' : 'false');
+                item.appendChild(icon(value ? MARK_ICON[value] : 'dismiss'));
+                item.appendChild(el('span', 'core-dropdown__name', value ? W.marks[value] : W.noMark));
+                item.addEventListener('click', function () {
+                    shut();
+
+                    if (value !== row.mark) {
+                        mark(row, value, node);
+                    }
+                });
+                menu.appendChild(item);
+            });
+
+            function shut() {
+                menu.hidden = true;
+                wrap.classList.remove('is-open');
+                button.setAttribute('aria-expanded', 'false');
+            }
+
+            button.addEventListener('click', function () {
+                var on = menu.hidden;
+
+                // one open at a time
+                Array.prototype.forEach.call(list.querySelectorAll('.core-history__flag.is-open'), function (other) {
+                    other.classList.remove('is-open');
+                    other.querySelector('.core-dropdown__list').hidden = true;
+                });
+                menu.hidden = !on;
+                wrap.classList.toggle('is-open', on);
+                button.setAttribute('aria-expanded', on ? 'true' : 'false');
+            });
+            wrap.addEventListener('keydown', function (key) {
+                if (key.key === 'Escape') {
+                    shut();
+                    button.focus();
+                }
+            });
+
+            wrap.appendChild(button);
+            wrap.appendChild(menu);
+
+            return wrap;
+        }
+
+        // a click beside an open row menu closes it
+        document.addEventListener('click', function (click) {
+            Array.prototype.forEach.call(list.querySelectorAll('.core-history__flag.is-open'), function (open) {
+                if (!open.contains(click.target)) {
+                    open.classList.remove('is-open');
+                    open.querySelector('.core-dropdown__list').hidden = true;
+                    open.querySelector('.core-history__flag-toggle').setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
+
         function drawPeople(people) {
             if (!person || !people) {
                 return;
@@ -516,6 +799,7 @@
                 button.appendChild(icon('groups'));
             }
 
+            button.title = found ? found.name : W.everybody;
             button.appendChild(el('span', 'core-dropdown__name', found ? found.name : W.everybody));
             button.appendChild(icon('arrow-down-alt2'));
 
@@ -622,7 +906,7 @@
         }
 
         function event(row) {
-            var node = el('div', 'core-history__event core-history__event--' + row.level + ' core-history__event--' + row.action.replace(/_/g, '-') + (fresh[row.id] ? ' is-new' : ''));
+            var node = el('div', 'core-history__event core-history__event--' + row.level + ' core-history__event--' + row.action.replace(/_/g, '-') + (fresh[row.id] ? ' is-new' : '') + (row.mark ? ' is-marked core-history__event--mark-' + row.mark : ''));
             // done from the shell (wp-cli, composer on the server): a graphite circle with „CLI” instead of the person
             var shell = row.source === 'cli' || row.source === 'server';
             var avatar = el('span', 'core-history__avatar core-history__avatar--' + (shell ? 'cli' : row.hue >= 0 ? row.hue : 'none'));
@@ -782,6 +1066,10 @@
                 node.appendChild(side);
             }
 
+            if (config.canMark) {
+                node.appendChild(flag(row, node));
+            }
+
             return node;
         }
 
@@ -889,7 +1177,7 @@
 
             var url = new URL(csv.getAttribute('data-base'), window.location.href);
 
-            ['type', 'days', 'from', 'to', 'q', 'level', 'source', 'ip', 'object'].forEach(function (key) {
+            ['type', 'days', 'from', 'to', 'q', 'level', 'source', 'ip', 'object', 'mark'].forEach(function (key) {
                 if (state[key] !== '' && state[key] !== null) {
                     url.searchParams.set(key, String(state[key]));
                 }
@@ -967,7 +1255,7 @@
                 return;
             }
 
-            var count = [state.users.length, state.roles.length, state.hide_me, state.level, state.source, state.ip, state.object, state.from || state.to]
+            var count = [state.users.length, state.roles.length, state.hide_me, state.level, state.mark, state.source, state.ip, state.object, state.from || state.to]
                 .filter(function (value) { return !!value; }).length;
             var badge = toggle.querySelector('.core-history__badge-count');
 
@@ -1056,6 +1344,18 @@
                 });
             });
 
+            // „Oznaczenie”: the same buttons as „Poziom”
+            Array.prototype.forEach.call(panel.querySelectorAll('[data-mark]'), function (button) {
+                button.addEventListener('click', function () {
+                    Array.prototype.forEach.call(panel.querySelectorAll('[data-mark]'), function (other) {
+                        other.classList.toggle('is-on', other === button);
+                        other.setAttribute('aria-checked', other === button ? 'true' : 'false');
+                    });
+                    state.mark = button.getAttribute('data-mark');
+                    changed();
+                });
+            });
+
             panel.querySelector('.core-history__clear').addEventListener('click', function () {
                 quiet = true;
                 Array.prototype.forEach.call(panel.querySelectorAll('input[type="checkbox"]'), function (input) { input.checked = false; });
@@ -1070,6 +1370,7 @@
                 });
                 say(source, '');
                 panel.querySelector('[data-level=""]').click();
+                panel.querySelector('[data-mark=""]').click();
                 quiet = false;
 
                 state.users = [];
@@ -1082,6 +1383,7 @@
                 state.to = '';
 
                 state.level = '';
+                state.mark = '';
 
                 if (period && period.value === 'custom') {
                     say(period, '7');
@@ -1109,6 +1411,7 @@
 
         if (first && first.rows) {
             last = Math.max(last, first.last || 0);
+            marked = first.marked || 0;
             pages = first.pages;
             draw(first);
         } else {

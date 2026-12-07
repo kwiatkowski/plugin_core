@@ -46,14 +46,23 @@ $period = static function (string $label, array $numbers) use ($admin): void {
     <div class="core-history__main">
         <?php if ($admin): ?>
             <!-- the kinds on the left, the day and the person on the right (only those on the list) -->
-            <div class="core-history__bar">
-                <div class="core-history__chips" role="tablist" aria-label="<?php esc_attr_e('Rodzaj zdarzeń', 'core'); ?>"></div>
+            <div class="core-history__bar core-filterbar">
+                <div class="core-history__chips core-filterbar__chips" role="tablist" aria-label="<?php esc_attr_e('Rodzaj zdarzeń', 'core'); ?>"></div>
+                <!-- a narrow widget: the kinds in a dropdown instead of the chips (.core-filterbar, assets/css/dropdown.css) -->
+                <div class="core-dropdown core-history__kind core-filterbar__kind">
+                    <button type="button" class="core-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false"></button>
+                    <div class="core-dropdown__list" role="listbox" hidden></div>
+                </div>
                 <div class="core-dropdowns">
                 <div class="core-dropdown core-history__date" hidden>
                     <button type="button" class="core-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false"></button>
                     <div class="core-dropdown__list" role="listbox" hidden></div>
                 </div>
                 <div class="core-dropdown core-history__who" hidden>
+                    <button type="button" class="core-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false"></button>
+                    <div class="core-dropdown__list" role="listbox" hidden></div>
+                </div>
+                <div class="core-dropdown core-history__marks" hidden>
                     <button type="button" class="core-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false"></button>
                     <div class="core-dropdown__list" role="listbox" hidden></div>
                 </div>

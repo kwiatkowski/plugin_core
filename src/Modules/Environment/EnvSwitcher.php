@@ -15,6 +15,9 @@ use Core\Contracts\Module;
  * Shortcuts (not while typing): Alt+1 production, Alt+2 staging, Alt+3 development, Alt+0 page ↔ panel; with Shift
  * (Alt+Shift+1 …) the same in a new tab.
  *
+ * On the local copy, when the host's service is there (EnvSync): „↓ pobierz” at production and stage, „↑ wyślij” at stage –
+ * the database and the uploads, asked in the plugin's dialog, the progress in it. Never to production.
+ *
  * Off until the environments are listed – constant or environment variable (in Bedrock .env), any order:
  *
  *     ENV_URLS='production=https://example.com,staging=https://stage.example.com,development=https://example.local'
@@ -66,6 +69,15 @@ final class EnvSwitcher implements Module
         }
 
         $this->current = $this->current();
+
+        // „↓ pobierz” / „↑ wyślij” – only on the local copy (EnvSync); the progress also logged out (after a sync here)
+        if ($this->current === 'development' || (defined('WP_ENV') && WP_ENV === 'development')) {
+            add_action('wp_ajax_core_env_sync', [$this, 'ajaxSync']);
+            add_action('wp_ajax_core_env_sync_status', [self::class, 'ajaxSyncStatus']);
+            add_action('wp_ajax_nopriv_core_env_sync_status', [self::class, 'ajaxSyncStatus']);
+            add_action('wp_enqueue_scripts', [$this, 'syncAssets']);
+            add_action('admin_enqueue_scripts', [$this, 'syncAssets']);
+        }
 
         // the right part of the bar, just left of „Witaj, …” (added at 0 – the right part fills from the right)
         add_action('admin_bar_menu', [$this, 'menu'], 5);
@@ -128,6 +140,72 @@ final class EnvSwitcher implements Module
             wp_safe_redirect($to);
             exit;
         }
+    }
+
+    /** the sync buttons: the local copy, a developer, the host's service ready (.sync/) */
+    private function syncOn(): bool
+    {
+        return $this->current === 'development' && $this->allowed() && EnvSync::available();
+    }
+
+    /** the plugin's dialog (window.coreConfirm, assets/js/notice.js) for the sync's question and progress */
+    public function syncAssets(): void
+    {
+        if (!$this->syncOn() || !is_admin_bar_showing()) {
+            return;
+        }
+
+        $plugin = \Core\Plugin::instance();
+
+        wp_enqueue_style('core-dialog', $plugin->url('assets/css/dialog.css'), [], $plugin->assetVersion('assets/css/dialog.css'));
+        wp_enqueue_script('core-notice', $plugin->url('assets/js/notice.js'), [], $plugin->assetVersion('assets/js/notice.js'), true);
+    }
+
+    /** the sync for the menu's script: null when off */
+    private function syncConfig(): ?array
+    {
+        if (!$this->syncOn()) {
+            return null;
+        }
+
+        return [
+            'ajax'    => admin_url('admin-ajax.php'),
+            'nonce'   => wp_create_nonce('core_env_sync'),
+            'login'   => wp_login_url(),
+            'running' => EnvSync::running(),
+        ];
+    }
+
+    /** „Synchronizuj” in the dialog: the request for the host's service */
+    public function ajaxSync(): void
+    {
+        check_ajax_referer('core_env_sync');
+
+        if (!$this->syncOn()) {
+            wp_send_json_error(['message' => __('Synchronizacja jest tylko na lokalnej kopii.', 'core')], 403);
+        }
+
+        $only = array_map('sanitize_key', array_map('strval', (array) wp_unslash($_POST['only'] ?? [])));
+        $result = EnvSync::start(sanitize_key((string) wp_unslash($_POST['env'] ?? '')), sanitize_key((string) wp_unslash($_POST['way'] ?? '')), $only);
+
+        if (isset($result['error'])) {
+            wp_send_json_error(['message' => $result['error']]);
+        }
+
+        wp_send_json_success($result);
+    }
+
+    /** the progress – by the request's token, also logged out (a sync here logs everyone out) */
+    public static function ajaxSyncStatus(): void
+    {
+        $status = EnvSync::status((string) preg_replace('/[^A-Za-z0-9]/', '', (string) wp_unslash($_REQUEST['token'] ?? '')));
+
+        if (!$status) {
+            wp_send_json_error(null, 404);
+        }
+
+        nocache_headers();
+        wp_send_json_success($status);
     }
 
     /** @return array<string, string> the environments [env => base URL] – empty while the switcher is off */
@@ -279,11 +357,28 @@ final class EnvSwitcher implements Module
 
         $path = $this->path();
         $login = is_admin() ? $this->loginPath() : '';
+        $sync = $this->syncOn() ? EnvSync::directions() : [];
 
         foreach ($this->urls as $name => $base) {
             $info = self::ENVIRONMENTS[$name];
             $here = $name === $this->current;
             $host = (string) wp_parse_url($base, PHP_URL_HOST);
+            $ways = '';
+
+            // spans, not buttons – the row is a link; the script makes them buttons (like the copy one)
+            foreach ($here ? [] : ($sync[$name] ?? []) as $way => $pair) {
+                $ways .= sprintf(
+                    '<span class="core-env__sync" role="button" tabindex="0" data-sync-env="%1$s" data-sync-way="%2$s" data-sync-label="%3$s" title="%4$s">%5$s</span>',
+                    esc_attr($name),
+                    esc_attr($way),
+                    esc_attr($info['label']),
+                    esc_attr($way === 'pull'
+                        ? sprintf(__('Pobierz bazę i pliki z %s na tę kopię', 'core'), $info['label'])
+                        : sprintf(__('Wyślij bazę i pliki z tej kopii na %s', 'core'), $info['label'])),
+                    '<span class="dashicons dashicons-' . ($way === 'pull' ? 'download' : 'upload') . '" aria-hidden="true"></span>'
+                        . ($way === 'pull' ? esc_html__('pobierz', 'core') : esc_html__('wyślij', 'core'))
+                );
+            }
 
             $bar->add_node([
                 'parent' => 'core-env',
@@ -301,7 +396,7 @@ final class EnvSwitcher implements Module
                     ),
                     $here
                         ? '<svg class="core-env__check" viewBox="0 0 16 16" role="img" aria-label="' . esc_attr__('tu jesteś', 'core') . '"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>'
-                        : '<kbd>Alt+' . esc_html($info['key']) . '</kbd>'
+                        : '<kbd>Alt+' . esc_html($info['key']) . '</kbd>' . $ways
                 ),
                 // from the panel: through the other environment's login – logged out there, the panel itself would be
                 // hidden (Logowanie: 404); logged in, WordPress sends straight on to the same panel page
@@ -370,13 +465,21 @@ final class EnvSwitcher implements Module
 #wpadminbar .core-env__caret { display: block; width: 9px; height: 6px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
 #wpadminbar .core-env__badge .core-env__dot { background: #fff; }
 #wpadminbar .core-env__dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; }
-#wpadminbar .core-env .ab-sub-wrapper { min-width: 400px; }
+/* as wide as the longest row – an address and the sync buttons on one line */
+#wpadminbar .core-env .ab-sub-wrapper { min-width: 400px; width: max-content; }
+#wpadminbar .core-env__host { white-space: nowrap; }
 #wpadminbar .core-env .ab-submenu .ab-item { height: auto !important; padding: 7px 12px !important; }
 #wpadminbar .core-env__item { display: flex; align-items: center; gap: 10px; line-height: 1.4; }
 #wpadminbar .core-env__item b { flex: none; width: 96px; font-size: 12px; letter-spacing: .06em; }
 #wpadminbar .core-env__host { flex: 1; color: #c3c4c7; }
 #wpadminbar .core-env__aside { display: flex; align-items: center; margin-left: 12px; color: #72aee6; font-size: 11px; }
 #wpadminbar .core-env__check { display: block; width: 16px; height: 16px; fill: none; stroke: #3c8b3c; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* „pobierz” / „wyślij” (EnvSync) – at the far right, after the shortcut; a pill with an icon like the widgets' buttons */
+#wpadminbar .core-env__sync { display: inline-flex; align-items: center; gap: 4px; height: 24px; margin-left: 8px; padding: 0 10px 0 7px; border: 1px solid #50575e; border-radius: 12px; color: #dcdcde !important; font-size: 12px; line-height: 22px; white-space: nowrap; cursor: pointer; }
+#wpadminbar .core-env__sync .dashicons { width: 14px; height: 14px; margin: 0; padding: 0; font: normal 14px/1 dashicons !important; color: inherit !important; }
+#wpadminbar .core-env__sync .dashicons::before { font-family: dashicons !important; font-size: 14px; line-height: 1; padding: 0; top: 0; color: inherit !important; }
+#wpadminbar .core-env .ab-submenu .core-env__sync:hover,
+#wpadminbar .core-env .ab-submenu .core-env__sync:focus-visible { border-color: #8c8f94; background: #3c434a; color: #fff !important; outline: none; }
 #wpadminbar .core-env__aside kbd { padding: 0 5px; border: 1px solid #50575e; border-radius: 3px; background: none; color: #a7aaad; font: 11px/16px Consolas, monospace; }
 /* hover/focus = the same dark background as the current environment, white text instead of WordPress' blue */
 #wpadminbar .core-env .ab-submenu > li > .ab-item:hover,
@@ -412,6 +515,20 @@ final class EnvSwitcher implements Module
 #core-env-go .core-env-go__note:empty { display: none; }
 #core-env-go .core-env-go__badge { display: inline-block; margin-left: 4px; padding: 3px 8px; border-radius: 4px; background: var(--core-env-go, #3c8b3c); color: #fff; font-size: 11px; letter-spacing: .07em; }
 @keyframes core-env-spin { to { transform: rotate(360deg); } }
+/* the sync's dialog (window.coreConfirm): what to take, then the steps of bedrock-sync.sh */
+.core-env-sync__what { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; color: #1d2327; }
+.core-env-sync__what label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.core-env-sync__what input { margin: 0; }
+.core-env-sync__steps { margin: 0; padding: 0; list-style: none; }
+.core-env-sync__steps li { position: relative; margin: 0; padding: 3px 0 3px 22px; color: #50575e; }
+.core-env-sync__steps li::before { position: absolute; top: 3px; left: 0; width: 16px; font-weight: 700; text-align: center; }
+.core-env-sync__steps .is-ok::before { content: "✓"; color: #3c8b3c; }
+.core-env-sync__steps .is-warn::before { content: "!"; color: #dba617; }
+.core-env-sync__steps .is-error { color: #d63638; }
+.core-env-sync__steps .is-error::before { content: "✗"; color: #d63638; }
+.core-env-sync__steps .is-run { color: #1d2327; font-weight: 600; }
+.core-env-sync__steps .is-run::before { content: ""; top: 7px; left: 2px; width: 8px; height: 8px; border: 2px solid #e6e9dc; border-top-color: #3c8b3c; border-radius: 50%; animation: core-env-spin .7s linear infinite; }
+.core-env-sync__time { margin: 10px 0 0; color: #8c8f94; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { #core-env-go .core-env-go__icon { animation-duration: 2s; } #core-env-go, #core-env-go .core-env-go__card { transition: none; } }
 </style>
 <script id="core-env-js">
@@ -420,6 +537,8 @@ final class EnvSwitcher implements Module
     var envs = <?php echo wp_json_encode($this->shortcuts()); ?>;
     // the address the links were made for (without the site's own path) – the page may have changed it since (tabs)
     var place = <?php echo wp_json_encode(['path' => $this->path(), 'home' => untrailingslashit((string) wp_parse_url(home_url(), PHP_URL_PATH))]); ?>;
+    // „↓ pobierz” / „↑ wyślij” (EnvSync) – null when off
+    var sync = <?php echo wp_json_encode($this->syncConfig()); ?>;
 
     // an environment's link for the address as it is now: its base + this page's current path, query and hash
     function now(href) {
@@ -649,6 +768,203 @@ final class EnvSwitcher implements Module
         } else {
             fallback();
         }
+    }
+
+    // ---- the sync: the question in the plugin's dialog, then the steps until the end
+    var names = { prod: 'PRODUCTION', stage: 'STAGING', local: 'DEVELOPMENT' };
+
+    function el(tag, className, text) {
+        var node = document.createElement(tag);
+
+        if (className) {
+            node.className = className;
+        }
+
+        if (text) {
+            node.textContent = text;
+        }
+
+        return node;
+    }
+
+    function duration(seconds) {
+        return seconds < 60 ? seconds + ' s' : Math.floor(seconds / 60) + ' min ' + ('0' + (seconds % 60)).slice(-2) + ' s';
+    }
+
+    // the dialog held open: the steps every second; at the end one button – log in again (after the database came here) or close
+    function progress(dialog, token, from, to) {
+        var list = el('ol', 'core-env-sync__steps');
+        var time = el('p', 'core-env-sync__time');
+        var misses = 0;
+        var waited = 0;
+
+        dialog.body.innerHTML = '';
+        dialog.body.hidden = false;
+        dialog.body.appendChild(list);
+        dialog.body.appendChild(time);
+        dialog.text('Synchronizuję ' + names[from] + ' → ' + names[to] + '…');
+
+        function draw(data) {
+            list.innerHTML = '';
+
+            if (data.state === 'waiting') {
+                waited++;
+                list.appendChild(el('li', 'is-run', waited > 10 ? 'Czekam na usługę www-panel-sync na serwerze… (czy działa?)' : 'Czekam na serwer…'));
+            }
+
+            data.steps.forEach(function (step) {
+                list.appendChild(el('li', 'is-' + step.kind, step.text));
+            });
+
+            time.textContent = data.seconds ? duration(data.seconds) : '';
+        }
+
+        function end(data) {
+            var ok = data && data.state === 'done';
+            var relog = ok && to === 'local' && (data.only || []).indexOf('db') !== -1;
+
+            dialog.text(ok ? 'Gotowe: ' + names[from] + ' → ' + names[to] : 'Synchronizacja nie powiodła się');
+            dialog.done(relog ? 'Zaloguj się ponownie' : 'Zamknij').then(function () {
+                if (relog) {
+                    window.location.href = sync.login + (sync.login.indexOf('?') === -1 ? '?' : '&') + 'redirect_to=' + encodeURIComponent(window.location.href);
+                }
+            });
+        }
+
+        function poll() {
+            // the importing database may answer with anything for a moment – asked again
+            fetch(sync.ajax + '?action=core_env_sync_status&token=' + encodeURIComponent(token), { credentials: 'same-origin', cache: 'no-store' })
+                .then(function (response) { return response.json(); })
+                .then(function (answer) {
+                    if (!answer || !answer.success) {
+                        throw new Error('no status');
+                    }
+
+                    misses = 0;
+                    draw(answer.data);
+
+                    if (answer.data.state === 'running' || answer.data.state === 'waiting') {
+                        setTimeout(poll, 1000);
+                    } else {
+                        end(answer.data);
+                    }
+                })
+                .catch(function () {
+                    if (++misses > 120) {
+                        list.appendChild(el('li', 'is-error', 'Brak odpowiedzi strony – sprawdź .sync/job.log w projekcie.'));
+                        end(null);
+                    } else {
+                        setTimeout(poll, 1000);
+                    }
+                });
+        }
+
+        poll();
+    }
+
+    function syncAsk(button) {
+        var env = button.getAttribute('data-sync-env');
+        var way = button.getAttribute('data-sync-way');
+        var label = button.getAttribute('data-sync-label');
+        var pull = way === 'pull';
+        var body = el('div');
+        var what = el('div', 'core-env-sync__what');
+
+        body.appendChild(el('div', '', pull
+            ? 'Baza tej kopii zostanie zastąpiona w całości (wcześniej jej kopia w backup/), a Ty wylogowany. Pliki tylko dochodzą i są nadpisywane – nic nie znika.'
+            : 'Baza ' + label + ' zostanie zastąpiona w całości (wcześniej jej kopia w backup/), wszyscy tam wylogowani. Pliki tylko dochodzą i są nadpisywane – nic nie znika.'));
+        [['db', 'Baza danych'], ['uploads', 'Pliki (uploads)']].forEach(function (item) {
+            var box = el('label');
+            var input = el('input');
+
+            input.type = 'checkbox';
+            input.value = item[0];
+            input.checked = true;
+            box.appendChild(input);
+            box.appendChild(document.createTextNode(item[1]));
+            what.appendChild(box);
+        });
+        body.appendChild(what);
+
+        // nothing ticked – nothing to start
+        what.addEventListener('change', function () {
+            var ok = document.querySelector('.core-dialog__ok');
+
+            if (ok) {
+                ok.disabled = !what.querySelector('input:checked');
+            }
+        });
+
+        // the menu goes – the dialog in front
+        if (document.activeElement && document.activeElement.blur) {
+            document.activeElement.blur();
+        }
+
+        window.coreConfirm(pull ? 'Pobrać z ' + label + ' na DEVELOPMENT?' : 'Wysłać z DEVELOPMENT na ' + label + '?', {
+            ok: 'Synchronizuj',
+            danger: !pull,
+            body: body,
+            hold: true,
+        }).then(function (dialog) {
+            if (!dialog) {
+                return;
+            }
+
+            var only = Array.prototype.map.call(what.querySelectorAll('input:checked'), function (input) { return input.value; });
+            var data = new FormData();
+
+            data.append('action', 'core_env_sync');
+            data.append('_ajax_nonce', sync.nonce);
+            data.append('env', env);
+            data.append('way', way);
+            only.forEach(function (item) { data.append('only[]', item); });
+
+            fetch(sync.ajax, { method: 'POST', body: data, credentials: 'same-origin' })
+                .then(function (response) { return response.json(); })
+                .then(function (answer) {
+                    if (!answer || !answer.success) {
+                        throw new Error(answer && answer.data && answer.data.message ? answer.data.message : 'Nie udało się zlecić synchronizacji.');
+                    }
+
+                    progress(dialog, answer.data.token, pull ? (env === 'production' ? 'prod' : 'stage') : 'local', pull ? 'local' : 'stage');
+                })
+                .catch(function (error) {
+                    dialog.body.innerHTML = '';
+                    dialog.body.appendChild(el('div', '', error.message));
+                    dialog.text('Synchronizacja nie ruszyła');
+                    dialog.done('Zamknij');
+                });
+        });
+    }
+
+    function syncClick(event) {
+        var button = event.target.closest && event.target.closest('#wpadminbar .core-env__sync');
+
+        if (!button || !sync || !window.coreConfirm || (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ')) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+        syncAsk(button);
+    }
+
+    // a sync still running (a page opened meanwhile): its progress at once
+    function syncResume() {
+        if (sync && sync.running && sync.running.token && window.coreConfirm) {
+            window.coreConfirm('', { holding: true }).then(function (dialog) {
+                progress(dialog, sync.running.token, sync.running.from, sync.running.to);
+            });
+        }
+    }
+
+    document.addEventListener('click', syncClick, true);
+    document.addEventListener('keydown', syncClick, true);
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncResume);
+    } else {
+        window.addEventListener('load', syncResume);
     }
 
     document.addEventListener('keydown', keys);

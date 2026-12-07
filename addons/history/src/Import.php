@@ -124,7 +124,7 @@ final class Import
                     'level' => in_array($key, ['post_trashed', 'post_deleted'], true) ? 'warning' : 'info',
                     'object' => (string) ($c['post_title'] ?? ''),
                     'object_id' => (int) ($c['post_id'] ?? 0),
-                    'data' => $data + array_filter(['note' => $type ? mb_strtolower((string) $type->labels->singular_name) : '', 'diff' => $rows]),
+                    'data' => $data + array_filter(['note' => $type ? mb_strtolower((string) $type->labels->singular_name) : '', 'post_type' => $type ? '' : (string) ($c['post_type'] ?? ''), 'diff' => $rows]),
                 ];
 
             case 'SimpleMediaLogger:attachment_created':

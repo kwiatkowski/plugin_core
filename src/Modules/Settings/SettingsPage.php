@@ -403,7 +403,9 @@ final class SettingsPage implements Module
 
         // the shared pager (assets/css/pager.css)
         wp_register_style('core-pager', \Core\Plugin::instance()->url('assets/css/pager.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/pager.css'));
-        wp_enqueue_style('core-settings', Plugin::instance()->url('assets/css/settings.css'), ['core-pager'], Plugin::instance()->assetVersion('assets/css/settings.css'));
+        // the plugin's own question (window.coreConfirm) – assets/css/dialog.css, also the environment menu's
+        wp_register_style('core-dialog', Plugin::instance()->url('assets/css/dialog.css'), [], Plugin::instance()->assetVersion('assets/css/dialog.css'));
+        wp_enqueue_style('core-settings', Plugin::instance()->url('assets/css/settings.css'), ['core-pager', 'core-dialog'], Plugin::instance()->assetVersion('assets/css/settings.css'));
 
         // the toast on the right – every message of the page
         wp_enqueue_script('core-notice', Plugin::instance()->url('assets/js/notice.js'), [], Plugin::instance()->assetVersion('assets/js/notice.js'), true);

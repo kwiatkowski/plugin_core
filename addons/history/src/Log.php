@@ -9,14 +9,23 @@ namespace Core\Addons\History;
  * An event: when, who (the account, its role then, the address), what (type – a chip, action – a key, message – the
  * sentence with {object} in bold), how important (level: info, warning, error) and from where (source: admin, front,
  * cli, cron, rest, server, import). `data` (JSON): note – a short word after the meta (a post type, a status),
- * ua – the browser, diff – [label, before, after] rows, details – [label, value] rows.
+ * ua – the browser, diff – [label, before, after] rows, details – [label, value] rows, marked – who set the mark, when.
+ *
+ * mark: an administrator's word about the event – ok, suspicious (podejrzane), unclear (do wyjaśnienia); one per event,
+ * seen by everyone who sees the event.
  */
 final class Log
 {
     /** the table's shape – a new number, dbDelta() brings the table up to it */
-    private const VERSION = 1;
+    private const VERSION = 2;
 
     private const VERSION_OPTION = 'core_history_db';
+
+    /** an event's marks, in the menu's order */
+    public const MARKS = ['ok', 'suspicious', 'unclear'];
+
+    /** bumped with every mark set or taken off – an open list elsewhere (the tablet) draws itself again */
+    public const MARKED_OPTION = 'core_history_marked';
 
     /** the types a non-administrator sees (the widget, the tab if they could open it) */
     public const PUBLIC_TYPES = ['content', 'media'];
@@ -34,7 +43,9 @@ final class Log
     /** the table, made or brought up to date – once per version */
     public static function install(): void
     {
-        if ((int) get_option(self::VERSION_OPTION) === self::VERSION) {
+        $from = (int) get_option(self::VERSION_OPTION);
+
+        if ($from === self::VERSION) {
             return;
         }
 
@@ -58,6 +69,7 @@ final class Log
   object_id bigint(20) unsigned NOT NULL DEFAULT 0,
   count int(10) unsigned NOT NULL DEFAULT 1,
   data longtext NULL,
+  mark varchar(20) NOT NULL DEFAULT '',
   PRIMARY KEY  (id),
   KEY time (time),
   KEY type_time (type,time),
@@ -65,7 +77,42 @@ final class Log
   KEY ip (ip)
 ) " . $wpdb->get_charset_collate() . ';');
 
+        // 2: the rows brought from Simple History about posts of a type now gone – their type, so they say what they were
+        if ($from > 0 && $from < 2) {
+            self::rememberTypes();
+        }
+
         update_option(self::VERSION_OPTION, self::VERSION, true);
+    }
+
+    /** the post type of the imported content rows without one – from Simple History's tables, while they are there */
+    private static function rememberTypes(): void
+    {
+        global $wpdb;
+
+        $contexts = $wpdb->prefix . 'simple_history_contexts';
+
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $contexts)) !== $contexts) {
+            return;
+        }
+
+        $rows = $wpdb->get_results(
+            'SELECT h.id, h.data, MAX(t.value) AS post_type FROM ' . self::table() . ' h'
+            . ' JOIN ' . $contexts . " p ON p.`key` = 'post_id' AND p.value = h.object_id"
+            . ' JOIN ' . $contexts . " t ON t.history_id = p.history_id AND t.`key` = 'post_type'"
+            . " WHERE h.type = 'content' AND h.source = 'import' AND h.object_id > 0 GROUP BY h.id, h.data"
+        );
+
+        foreach ($rows as $row) {
+            $data = json_decode((string) $row->data, true) ?: [];
+
+            if (($data['note'] ?? '') !== '' || ($data['post_type'] ?? '') !== '' || (string) $row->post_type === '') {
+                continue;
+            }
+
+            $data['post_type'] = (string) $row->post_type;
+            $wpdb->update(self::table(), ['data' => (string) wp_json_encode($data, JSON_UNESCAPED_UNICODE)], ['id' => (int) $row->id]);
+        }
     }
 
     /** the table and its version gone (wp history-drop) */
@@ -267,6 +314,18 @@ final class Log
             $sql[] = "level <> 'info'";
         }
 
+        // the mark: one of them, any (Oznaczone), none (Bez oznaczenia)
+        $mark = (string) ($filters['mark'] ?? '');
+
+        if (in_array($mark, self::MARKS, true)) {
+            $sql[] = 'mark = %s';
+            $args[] = $mark;
+        } elseif ($mark === 'any') {
+            $sql[] = "mark <> ''";
+        } elseif ($mark === 'none') {
+            $sql[] = "mark = ''";
+        }
+
         if (!empty($filters['source']) && is_string($filters['source'])) {
             $sql[] = 'source = %s';
             $args[] = sanitize_key($filters['source']);
@@ -387,6 +446,63 @@ final class Log
         return array_values($days);
     }
 
+    /**
+     * The widget's „Oznaczenia ▾”: how many of each mark on the list (the other filters as they are, the mark itself not).
+     *
+     * @return array<string, int> mark → count, plus any and none
+     */
+    public static function marks(array $filters, bool $admin): array
+    {
+        global $wpdb;
+
+        unset($filters['mark']);
+        [$where, $args] = self::where($filters, $admin);
+        $sql = 'SELECT mark, COUNT(*) AS n FROM ' . self::table() . ' WHERE ' . $where . ' GROUP BY mark';
+        $counts = array_fill_keys(self::MARKS, 0) + ['any' => 0, 'none' => 0];
+
+        foreach ($wpdb->get_results($args ? (string) $wpdb->prepare($sql, ...$args) : $sql) ?: [] as $row) {
+            $mark = (string) $row->mark;
+
+            if ($mark === '') {
+                $counts['none'] += (int) $row->n;
+            } elseif (isset($counts[$mark])) {
+                $counts[$mark] += (int) $row->n;
+                $counts['any'] += (int) $row->n;
+            }
+        }
+
+        return $counts;
+    }
+
+    /** an event marked (or its mark taken off: '') – who and when kept with it; the row as it is now, null when none */
+    public static function setMark(int $id, string $mark): ?object
+    {
+        global $wpdb;
+
+        if ($mark !== '' && !in_array($mark, self::MARKS, true)) {
+            return null;
+        }
+
+        $row = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . self::table() . ' WHERE id = %d', $id));
+
+        if (!$row) {
+            return null;
+        }
+
+        $data = json_decode((string) $row->data, true) ?: [];
+
+        if ($mark === '') {
+            unset($data['marked']);
+        } else {
+            $data['marked'] = ['by' => wp_get_current_user()->user_login, 'at' => time()];
+        }
+
+        $wpdb->update(self::table(), ['mark' => $mark, 'data' => $data ? (string) wp_json_encode($data, JSON_UNESCAPED_UNICODE) : null], ['id' => $id]);
+        update_option(self::MARKED_OPTION, (int) get_option(self::MARKED_OPTION, 0) + 1, false);
+
+        return $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . self::table() . ' WHERE id = %d', $id));
+    }
+
     /** @return iterable<object> every row the filters let through, newest first – the CSV, in batches */
     public static function each(array $filters, bool $admin): iterable
     {
@@ -447,9 +563,13 @@ final class Log
      *
      * @return array<string, mixed>
      */
+    /** post types no longer registered (the old Todo / Projects) – what they were, for the rows about them */
+    private const GONE_TYPES = ['mk_project' => 'projekt', 'todo_task' => 'zadanie'];
+
     /**
-     * Content: what it is goes into the sentence – „Zaktualizowano stronę {object}”, „Usunięto na stałe formularz
-     * kontaktowy {object}” – and leaves the note (kept there as „strona · szkic”, so the old rows read the same way).
+     * What it is always goes into the sentence – „Zaktualizowano stronę {object}”, „Usunięto na stałe formularz {object}”,
+     * „Zaktualizowano wtyczkę wymuszoną {object}”, „Zaktualizowano motyw {object}” – and leaves the note (kept there as
+     * „strona · szkic”, „wtyczka wymuszona”, so the old rows read the same way).
      *
      * @return array{0: string, 1: string} the sentence (with {object}) and the note
      */
@@ -459,23 +579,34 @@ final class Log
         $message = (string) $row->message;
         $note = (string) ($data['note'] ?? '');
 
-        if ($row->type !== 'content' || !str_ends_with($message, '{object}')) {
+        if (!in_array($row->type, ['content', 'plugins'], true) || !str_ends_with($message, '{object}')) {
             return [$message, $note];
         }
 
         $parts = $note !== '' ? explode(' · ', $note) : [];
         $kind = (string) array_shift($parts);
 
-        // no note (some brought from Simple History) – the post, if it's still there, says what it is
-        if ($kind === '') {
-            $post = (int) $row->object_id ? get_post((int) $row->object_id) : null;
-            $object = $post ? get_post_type_object($post->post_type) : null;
-
-            if (!$object || !$object->show_ui) {
-                return [$message, $note];
+        if ($row->type === 'plugins') {
+            // WordPress is WordPress; „Włączono wtyczkę {object}” says it already
+            if (!in_array($kind, ['wtyczka', 'wtyczka wymuszona', 'motyw'], true) || preg_match('/(wtyczkę|motyw) \{object\}$/u', $message)) {
+                return [$message, $kind === 'WordPress' ? implode(' · ', $parts) : $note];
             }
 
-            $kind = mb_strtolower((string) $object->labels->singular_name);
+            // „Cofnięto wersję …” – the genitive
+            if (str_starts_with($message, 'Cofnięto wersję ')) {
+                $whose = ['wtyczka' => 'wtyczki', 'wtyczka wymuszona' => 'wtyczki wymuszonej', 'motyw' => 'motywu'][$kind];
+
+                return [substr($message, 0, -strlen('{object}')) . $whose . ' {object}', implode(' · ', $parts)];
+            }
+        } elseif ($kind === '') {
+            // no note (some brought from Simple History): the post, if it's still there, or its type kept with the row
+            $post = (int) $row->object_id ? get_post((int) $row->object_id) : null;
+            $type = $post ? $post->post_type : (string) ($data['post_type'] ?? '');
+            $object = $type !== '' ? get_post_type_object($type) : null;
+
+            $kind = $object && $object->show_ui
+                ? mb_strtolower((string) $object->labels->singular_name)
+                : (self::GONE_TYPES[$type] ?? __('wpis', 'core'));
         }
 
         // Contact Form 7's „formularz kontaktowy” (the older rows, the import) – its name says the rest
@@ -483,13 +614,15 @@ final class Log
             $kind = 'formularz';
         }
 
-        // the accusative: the first word in -a takes -ę (strona → stronę, usługa → usługę); the rest as they are
+        // the accusative: the first word in -a takes -ę, the words after it in -a take -ą (strona główna → stronę główną,
+        // wtyczka wymuszona → wtyczkę wymuszoną); the rest as they are
         $words = explode(' ', $kind);
+        $noun = false;
 
         foreach ($words as $i => $word) {
             if (mb_substr($word, -1) === 'a') {
-                $words[$i] = mb_substr($word, 0, -1) . 'ę';
-                break;
+                $words[$i] = mb_substr($word, 0, -1) . ($noun ? 'ą' : 'ę');
+                $noun = true;
             }
         }
 
@@ -540,6 +673,11 @@ final class Log
             'dayLabel' => mb_strtoupper(\Core\Support\Dates::dayLabel($time)),
             'link' => self::link($row),
             'diff' => array_values(array_filter((array) ($data['diff'] ?? []), 'is_array')),
+            // the mark – everybody who sees the event sees it; who set it and when in its tooltip
+            'mark' => in_array((string) ($row->mark ?? ''), self::MARKS, true) ? (string) $row->mark : '',
+            'markedBy' => !empty($row->mark) && !empty($data['marked']['by'])
+                ? (string) $data['marked']['by'] . ', ' . wp_date('d.m.Y, H:i', (int) ($data['marked']['at'] ?? 0))
+                : '',
         ];
 
         if ($admin) {

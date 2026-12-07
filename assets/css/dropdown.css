@@ -134,7 +134,7 @@
     margin-left: auto;
 }
 
-/* „Wyczyść filtry”: a round × after the dropdowns – only while a filter is set */
+/* „Wyczyść filtry”: a round × after the dropdowns, red line and sign, no fill – only while a filter is set */
 .core-dropdowns__clear {
     display: inline-flex;
     flex: 0 0 auto;
@@ -143,10 +143,10 @@
     width: 30px;
     height: 30px;
     padding: 0;
-    border: 1px solid #dcdcde;
+    border: 1px solid #d63638;
     border-radius: 50%;
-    color: #50575e;
-    background: #fff;
+    color: #d63638;
+    background: transparent;
     cursor: pointer;
 }
 
@@ -155,17 +155,75 @@
 }
 
 .core-dropdowns__clear:hover {
-    border-color: #8c8f94;
-    color: #1d2327;
+    border-color: #b32d2e;
+    color: #b32d2e;
 }
 
 .core-dropdowns__clear:focus-visible {
     outline: 0;
-    box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
+    box-shadow: 0 0 0 3px rgba(214, 54, 56, .3);
 }
 
 .core-dropdowns__clear .dashicons {
     width: 16px;
     height: 16px;
     font-size: 16px;
+}
+
+/* ---- a list's bar of filters (.core-filterbar: Historia, Próby logowania) in a narrow widget – narrower than the chips
+   and the dropdowns: the kinds in a dropdown on the left (.core-filterbar__kind instead of .core-filterbar__chips), the
+   dropdowns on the right only their icons, round (the name in the tooltip) – one line ---- */
+.core-filterbar {
+    container: core-filterbar / inline-size;
+}
+
+.core-filterbar__kind {
+    display: none;
+}
+
+.core-filterbar__kind .core-dropdown__list {
+    right: auto;
+    left: 0;
+}
+
+.core-filterbar__count {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: .6;
+}
+
+@container core-filterbar (max-width: 760px) {
+    .core-filterbar > .core-filterbar__chips {
+        display: none;
+    }
+
+    .core-filterbar > .core-filterbar__kind {
+        display: block;
+    }
+
+    .core-filterbar > .core-dropdowns {
+        flex-wrap: nowrap;
+    }
+
+    .core-filterbar > .core-dropdowns .core-dropdown__toggle {
+        justify-content: center;
+        width: 30px;
+        padding: 0;
+    }
+
+    /* a person chosen: their photo (or initials) fills the whole circle */
+    .core-filterbar > .core-dropdowns .core-dropdown__toggle:has(.core-dropdown__face) {
+        overflow: hidden;
+        border-width: 0;
+    }
+
+    .core-filterbar > .core-dropdowns .core-dropdown__toggle .core-dropdown__face {
+        width: 30px;
+        height: 30px;
+    }
+
+    .core-filterbar > .core-dropdowns .core-dropdown__toggle .core-dropdown__name,
+    .core-filterbar > .core-dropdowns .core-dropdown__toggle .dashicons-arrow-down-alt2 {
+        display: none;
+    }
 }
