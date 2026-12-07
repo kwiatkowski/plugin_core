@@ -888,3 +888,27 @@ p.core-logins__faint {
         display: none;
     }
 }
+
+/* Próby logowania: the row under the pointer – as „Historia”'s (addons/history/assets/history.css) */
+@media (hover: hover) {
+    .core-logins__attempts .core-logins__item {
+        position: relative;
+        isolation: isolate;
+    }
+
+    .core-logins__attempts .core-logins__item::before {
+        content: "";
+        position: absolute;
+        inset: 0 -12px;
+        z-index: -1;
+        border-radius: 6px;
+        background: rgba(29, 35, 39, .04);
+        opacity: 0;
+        transition: opacity .12s;
+        pointer-events: none;
+    }
+
+    .core-logins__attempts .core-logins__item:hover::before {
+        opacity: 1;
+    }
+}

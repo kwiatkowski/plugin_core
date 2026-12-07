@@ -1033,3 +1033,33 @@
 .core-history__flag .core-dropdown__list {
     min-width: 190px;
 }
+
+/* the row under the pointer: a faint shade reaching past the list's edge like „nowe” (a layer under the content, so
+   the row doesn't move; on a tinted row – the same shade over its colour) */
+@media (hover: hover) {
+    .core-history__event {
+        position: relative;
+        isolation: isolate;
+    }
+
+    .core-history__event::before {
+        content: "";
+        position: absolute;
+        inset: 0 -12px;
+        z-index: -1;
+        border-radius: 6px;
+        background: rgba(29, 35, 39, .04);
+        opacity: 0;
+        transition: opacity .12s;
+        pointer-events: none;
+    }
+
+    .core-history__event.is-new::before,
+    .core-history__event.is-marked::before {
+        inset: 0;
+    }
+
+    .core-history__event:hover::before {
+        opacity: 1;
+    }
+}
