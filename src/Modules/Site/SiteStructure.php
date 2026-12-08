@@ -2,7 +2,7 @@
 
 namespace Core\Modules\Site;
 
-use Core\Contracts\Module;
+use Core\Contracts\Describes;
 use Core\Plugin;
 use Core\Support\Project;
 
@@ -20,13 +20,31 @@ if (!defined('ABSPATH')) {
  *
  * Filter `core/site/options_page` (array|false) – the options page's arguments (acf_add_options_page), false: none.
  */
-final class SiteStructure implements Module
+final class SiteStructure implements Describes
 {
     public const PAGE = 'theme-website';
 
     public function id(): string
     {
         return 'site';
+    }
+
+    public function name(): string
+    {
+        return __('Pola strony (ACF)', 'core');
+    }
+
+    public function about(): array
+    {
+        return [
+            __('Grupy pól ACF zapisywane w acf-json/ pluginu projektu – razem ze stroną, nie z motywem.', 'core'),
+            __('Strona opcji „Witryna” (kontakt, stopka…) i pomocnicze klasy układu pól w panelu.', 'core'),
+        ];
+    }
+
+    public function state(): array
+    {
+        return function_exists('acf_add_options_page') ? ['on', __('działa', 'core')] : ['idle', __('brak ACF Pro', 'core')];
     }
 
     public function boot(): void

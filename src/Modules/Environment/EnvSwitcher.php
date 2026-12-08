@@ -468,6 +468,8 @@ final class EnvSwitcher implements Module
 #wpadminbar .core-env__label { display: block; height: .72em; overflow: visible; color: #fff; font-size: 11px; font-weight: 700; line-height: .72em; letter-spacing: .07em; }
 #wpadminbar .core-env__caret { display: block; width: 9px; height: 6px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
 #wpadminbar .core-env__badge .core-env__dot { background: #fff; }
+/* the badge opens the menu – a pointer, as the links in it */
+#wpadminbar li#wp-admin-bar-core-env > .ab-item, #wpadminbar .core-env__badge { cursor: pointer; }
 #wpadminbar .core-env__dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; }
 /* as wide as the longest row – an address and the sync buttons on one line */
 #wpadminbar .core-env .ab-sub-wrapper { min-width: 400px; width: max-content; }

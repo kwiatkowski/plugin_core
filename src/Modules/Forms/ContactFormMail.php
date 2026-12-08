@@ -2,7 +2,7 @@
 
 namespace Core\Modules\Forms;
 
-use Core\Contracts\Module;
+use Core\Contracts\Describes;
 use Core\Support\Project;
 
 if (!defined('ABSPATH')) {
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
  *   quote (the quote's left line), quote_bg, line (between the fields), label, text, muted (the note), background,
  *   radius (the card), button_radius, shadow.
  */
-final class ContactFormMail implements Module
+final class ContactFormMail implements Describes
 {
     /** @var array<string, string|int>|null */
     private static ?array $style = null;
@@ -30,6 +30,28 @@ final class ContactFormMail implements Module
     public function id(): string
     {
         return 'forms-mail';
+    }
+
+    public function name(): string
+    {
+        return __('Wygląd maili z formularzy', 'core');
+    }
+
+    public function about(): array
+    {
+        return [
+            __('Maile z Contact Form 7 (z „Use HTML content type”) w ramce: logo projektu na górze, treść, stopka z copyright.', 'core'),
+            __('Logo: assets/mail/logo.png pluginu projektu; wygląd zmienia filtr core/forms/mail.', 'core'),
+        ];
+    }
+
+    public function state(): array
+    {
+        if (!defined('WPCF7_VERSION')) {
+            return ['idle', __('brak Contact Form 7', 'core')];
+        }
+
+        return self::style() === null ? ['idle', __('wyłączony filtrem', 'core')] : ['on', __('działa', 'core')];
     }
 
     public function boot(): void

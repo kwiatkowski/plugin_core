@@ -1,7 +1,7 @@
 <?php
 /**
- * Settings → _Core → Przegląd → Moduły: every module one card (SettingsPage::cards) – its switch (the required ones
- * have none), what it does, its state, Otwórz for its tab and the details. Included by settings-overview.php ($rows).
+ * Settings → _Core → Przegląd → Moduły: every module one tile, two in a row (SettingsPage::cards) – its icon and
+ * name, the switch on the right (the required ones have none), what it does and Otwórz for its tab. Included by settings-overview.php ($rows).
  *
  * @var list<array<string, mixed>> $cards
  * @var bool $fromEnv
@@ -13,8 +13,8 @@ if (!defined('ABSPATH')) {
 }
 ?>
 
-<div class="core-set__intro">
-    <p><?php esc_html_e('Wyłączony moduł nic nie robi, a jego zakładka u góry jest nieaktywna. Funkcje działające w tle (widget, przełącznik środowisk, formularze na Slacka…) włącza się w Ustawieniach ogólnych.', 'core'); ?></p>
+<div class="core-set__intro" id="core-addons">
+    <p><?php esc_html_e('Wspólne moduły każdej strony – przełącznik włącza i wyłącza moduł, „Otwórz” prowadzi do jego ustawień.', 'core'); ?></p>
     <?php if ($fromEnv): ?>
         <p class="core-set__note">
             <span class="dashicons dashicons-lock" aria-hidden="true"></span>
@@ -31,49 +31,31 @@ if (!defined('ABSPATH')) {
 
     <?php foreach ($cards as $card): ?>
         <section class="core-set__card core-set__addon" id="core-<?php echo esc_attr($card['id']); ?>">
-            <?php if ($card['required']): ?>
-                <span class="core-set__always" title="<?php esc_attr_e('zawsze włączony', 'core'); ?>">
-                    <span class="dashicons dashicons-lock" aria-hidden="true"></span>
-                </span>
-            <?php else: ?>
-                <label class="core-set__switch" title="<?php echo esc_attr($card['on'] ? __('wyłącz', 'core') : __('włącz', 'core')); ?>">
-                    <input type="checkbox" name="addons[]" value="<?php echo esc_attr($card['id']); ?>" <?php checked($card['on']); ?> <?php disabled($card['locked']); ?> aria-label="<?php echo esc_attr($card['name']); ?>">
-                    <span class="core-set__switch-track" aria-hidden="true"></span>
-                </label>
-            <?php endif; ?>
-
-            <div class="core-set__addon-body">
-                <h3>
-                    <span class="dashicons dashicons-<?php echo esc_attr($card['icon']); ?>" aria-hidden="true"></span><?php echo esc_html($card['name']); ?>
-                    <code><?php echo esc_html($card['id']); ?></code>
-                    <span class="core-set__state core-set__state--<?php echo esc_attr($card['state']); ?>">
-                        <span class="core-set__dot" aria-hidden="true"></span><?php echo esc_html($card['status']); ?>
+            <!-- a tile: the icon, the name, the switch on the right (the required ones: a lock) -->
+            <div class="core-set__addon-head">
+                <span class="core-set__addon-icon" aria-hidden="true"><span class="dashicons dashicons-<?php echo esc_attr($card['icon']); ?>"></span></span>
+                <div class="core-set__addon-title">
+                    <h3><?php echo esc_html($card['name']); ?> <code><?php echo esc_html($card['id']); ?></code></h3>
+                </div>
+                <?php if ($card['required']): ?>
+                    <span class="core-set__always" title="<?php esc_attr_e('zawsze włączony', 'core'); ?>">
+                        <span class="dashicons dashicons-lock" aria-hidden="true"></span>
                     </span>
-                </h3>
-                <p><?php echo esc_html($card['description']); ?></p>
-
-                <?php if ($card['about'] || $card['settings']): ?>
-                    <details class="core-set__more">
-                        <summary><?php esc_html_e('Szczegóły', 'core'); ?></summary>
-
-                        <?php if ($card['about']): ?>
-                            <ul class="core-set__about">
-                                <?php foreach ($card['about'] as $line): ?>
-                                    <li><?php echo esc_html($line); ?></li>
-                                <?php endforeach; ?>
-                            </ul>
-                        <?php endif; ?>
-
-                        <?php if ($card['settings']): ?>
-                            <div class="core-set__rows"><?php $rows($card['settings']); ?></div>
-                        <?php endif; ?>
-                    </details>
+                <?php else: ?>
+                    <label class="core-set__switch" title="<?php echo esc_attr($card['on'] ? __('wyłącz', 'core') : __('włącz', 'core')); ?>">
+                        <input type="checkbox" name="addons[]" value="<?php echo esc_attr($card['id']); ?>" <?php checked($card['on']); ?> <?php disabled($card['locked']); ?> aria-label="<?php echo esc_attr($card['name']); ?>">
+                        <span class="core-set__switch-track" aria-hidden="true"></span>
+                    </label>
                 <?php endif; ?>
             </div>
 
-            <!-- a module with a tab: the way there; hidden while it's off – the switch shows it -->
+            <p class="core-set__addon-text"><?php echo esc_html($card['description']); ?></p>
+
             <?php if ($card['tab'] !== ''): ?>
-                <a class="button core-set__open" href="<?php echo esc_url($card['tab']); ?>"<?php echo $card['on'] ? '' : ' hidden'; ?>><?php esc_html_e('Otwórz', 'core'); ?></a>
+                <!-- at the bottom of the tile: the way to its tab (hidden while off) -->
+                <div class="core-set__addon-foot">
+                    <a class="button core-set__open" href="<?php echo esc_url($card['tab']); ?>"<?php echo $card['on'] ? '' : ' hidden'; ?>><?php esc_html_e('Otwórz', 'core'); ?></a>
+                </div>
             <?php endif; ?>
         </section>
     <?php endforeach; ?>

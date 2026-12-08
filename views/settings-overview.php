@@ -3,7 +3,6 @@
  * Settings → _Core (Core\Modules\Settings\SettingsPage::render) – read-only.
  *
  * @var list<array<string, mixed>> $cards – every module (SettingsPage::cards), for settings-addons.php
- * @var list<array{0: string, 1: string, 2: string}> $hooks
  * @var bool $fromEnv – CORE_ADDONS in .env locks the switches of the modules from addons/
  */
 
@@ -54,30 +53,4 @@ $rows = static function (array $settings) use ($sources, $titles): void {
 };
 ?>
 
-    <div class="core-set__intro">
-        <p>
-            <?php esc_html_e('Rdzeń projektów – wspólne moduły każdej strony: widget w kokpicie, raport i aktualizacje z listy projektów, zabezpieczenia, ochrona kont administratorów, własny adres logowania, powiadomienia z formularzy na Slacka i przełącznik środowisk. Moduły włącza się i wyłącza niżej; moduł z ustawieniami ma własną zakładkę.', 'core'); ?>
-        </p>
-        <p class="core-set__note">
-            <span class="dashicons dashicons-lock" aria-hidden="true"></span>
-            <?php esc_html_e('Tylko podgląd. Ustawienia rdzenia pochodzą z pliku .env (Bedrock) albo ze stałych w config/ – zmienia się je na serwerze; moduły mają swoje zakładki. Sekrety (webhook, token) są pokazane częściowo.', 'core'); ?>
-        </p>
-    </div>
-
-    <h2 class="core-set__heading" id="core-addons"><?php esc_html_e('Moduły', 'core'); ?></h2>
     <?php include __DIR__ . '/settings-addons.php'; ?>
-
-    <h2 class="core-set__heading"><?php esc_html_e('Hooki', 'core'); ?></h2>
-    <section class="core-set__card">
-        <table class="core-set__hooks">
-            <tbody>
-                <?php foreach ($hooks as [$hook, $type, $what]): ?>
-                    <tr>
-                        <td><code><?php echo esc_html($hook); ?></code></td>
-                        <td class="core-set__type"><?php echo esc_html($type); ?></td>
-                        <td><?php echo esc_html($what); ?></td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </section>

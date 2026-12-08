@@ -28,7 +28,7 @@ final class GeneralSettings implements Configurable
     /** the parts switched in this tab – module ids */
     // not Zabezpieczenia (hardening) nor Aktualizacja z listy projektów (update) – they always run, no switch (an update
     // is allowed or held in the projects list)
-    public const PARTS = ['dashboard', 'env-switcher', 'scroll-top', 'forms-slack'];
+    public const PARTS = ['dashboard', 'env-switcher', 'scroll-top', 'forms-slack', 'forms-mail', 'site'];
 
     /** @return array<string, array{0: string, 1: string}> the parts: id => [name, what it does] */
     public static function parts(): array
@@ -38,6 +38,8 @@ final class GeneralSettings implements Configurable
             'env-switcher' => [__('Przełącznik środowisk', 'core'), __('plakietka i menu środowisk w pasku administratora', 'core')],
             'scroll-top' => [__('Przewiń do góry', 'core'), __('okrągły przycisk w prawym dolnym rogu strony: podczas przewijania postęp w procentach, potem strzałka do góry', 'core')],
             'forms-slack' => [__('Formularze na Slacka', 'core'), __('wysłane formularze Contact Form 7 na kanał Slacka strony', 'core')],
+            'forms-mail' => [__('Wygląd maili z formularzy', 'core'), __('maile Contact Form 7 w ramce z logo projektu i stopką', 'core')],
+            'site' => [__('Pola strony (ACF)', 'core'), __('pola ACF w acf-json/ pluginu projektu, strona opcji „Witryna”, układ pól w panelu', 'core')],
         ];
     }
 
@@ -93,6 +95,14 @@ final class GeneralSettings implements Configurable
                     $field['cli'] = 'wp slack-test';
                     $field['run'] = 'slack-test';
                 }
+            }
+
+            if ($field['key'] === 'forms-mail' && !defined('WPCF7_VERSION')) {
+                $field['hint'] = __('brak Contact Form 7, nie ma czego obramować', 'core');
+            }
+
+            if ($field['key'] === 'site' && !function_exists('acf_add_options_page')) {
+                $field['hint'] = __('brak ACF Pro – moduł nic nie robi', 'core');
             }
 
             if ($field['key'] === 'scroll-top') {

@@ -37,6 +37,9 @@ final class SettingsPage implements Module
     /** Ustawienia ogólne – the second tab, the global settings */
     public const GENERAL = 'general';
 
+    /** the last tab: the hooks, for whoever writes the project's code */
+    public const HOOKS_TAB = 'hooks';
+
     public function id(): string
     {
         return 'settings';
@@ -315,7 +318,7 @@ final class SettingsPage implements Module
     {
         $tab = sanitize_key((string) ($_GET['tab'] ?? self::HOME));
 
-        return $tab === self::HOME || isset(self::tabbed()[$tab]) ? $tab : self::HOME;
+        return $tab === self::HOME || $tab === self::HOOKS_TAB || isset(self::tabbed()[$tab]) ? $tab : self::HOME;
     }
 
     /**
@@ -351,6 +354,9 @@ final class SettingsPage implements Module
             [$label, $icon] = $core[$id] ?? [$module instanceof Describes ? $module->name() : $id, 'admin-generic'];
             $tabs[$id] = ['label' => $label, 'icon' => $icon, 'enabled' => isset($tabbed[$id]), 'addon' => !in_array($id, Addons::REQUIRED, true)];
         }
+
+        // Hooki last – not a module, always there
+        $tabs[self::HOOKS_TAB] = ['label' => __('Hooki', 'core'), 'icon' => 'editor-code', 'enabled' => true, 'addon' => false];
 
         return $tabs;
     }
@@ -493,7 +499,7 @@ final class SettingsPage implements Module
         // every tab's content is on the page – the tabs switch without a reload (assets/js/tabs.js)
         $panels = [];
 
-        foreach (array_merge(['overview'], array_keys(self::tabbed())) as $id) {
+        foreach (array_merge(['overview'], array_keys(self::tabbed()), [self::HOOKS_TAB]) as $id) {
             $panels[$id] = ['scope' => self::scopeOf($id), 'scopeName' => self::scopeName($id, $tabs), 'label' => $tabs[$id]['label'] ?? $id];
         }
 
@@ -527,10 +533,17 @@ final class SettingsPage implements Module
     {
         if ($tab === 'overview') {
             $cards = $this->cards();
-            $hooks = self::HOOKS;
             $fromEnv = Addons::fromEnv() !== null;
 
             include Plugin::instance()->path('views/settings-overview.php');
+
+            return;
+        }
+
+        if ($tab === self::HOOKS_TAB) {
+            $hooks = self::HOOKS;
+
+            include Plugin::instance()->path('views/settings-hooks.php');
 
             return;
         }
@@ -602,7 +615,7 @@ final class SettingsPage implements Module
 
     /** the core modules' icon and one line about them, for Przegląd → Moduły */
     private const CORE = [
-        'general' => ['admin-settings', 'Globalne ustawienia: pliki SVG i funkcje w tle – widget, przełącznik środowisk, przewiń do góry, formularze na Slacka, ochrona kont. Zabezpieczenia i aktualizacja z listy projektów działają zawsze.'],
+        'general' => ['admin-settings', 'Globalne ustawienia: pliki SVG i funkcje w tle – widget, przełącznik środowisk, przewiń do góry, formularze (Slack, wygląd maili), pola ACF, ochrona kont. Zabezpieczenia i aktualizacja z listy projektów działają zawsze.'],
         'dashboard' => ['dashboard', 'Informacje o serwisie w kokpicie: wersje, środowisko, aktualizacje, użytkownicy.'],
         'users' => ['admin-users', 'Zapisuje ostatnią aktywność zalogowanych – z tego liczba online.'],
         'account-guard' => ['shield', 'Nowe konta z najniższą rolą; administrator tylko z serwera.'],
@@ -958,13 +971,22 @@ final class SettingsPage implements Module
         ['core/register', 'akcja', 'rejestracja modułów'],
         ['core/modules', 'filtr', 'wyłączenie lub podmiana modułów przed startem'],
         ['core/booted', 'akcja', 'wszystkie moduły wystartowały'],
+        ['core/run', 'akcja', 'komenda modułu uruchomiona z panelu (np. history-import) – moduł odpowiada sam'],
+        ['core/settings/capability', 'filtr', 'kto widzi tę stronę (domyślnie manage_options)'],
         ['core/dashboard/packages', 'filtr', 'karty w widgecie – moduł może dołożyć swoją'],
         ['core/dashboard/capability', 'filtr', 'kto widzi widget (domyślnie manage_options)'],
         ['core/dashboard/project_plugin_prefix', 'filtr', 'zapasowe wykrywanie pluginu projektu po początku nazwy'],
-        ['core/settings/capability', 'filtr', 'kto widzi tę stronę (domyślnie manage_options)'],
+        ['core/dashboard/core_repo', 'filtr', 'repozytorium _Core, z którego widget bierze najnowszą wersję'],
         ['core/login/slug', 'filtr', 'moduł Logowanie: adres logowania, dopóki nie zapisano go w panelu'],
+        ['core/login/ip', 'filtr', 'moduł Logowanie: adres IP logującego się (np. za proxy)'],
+        ['core/login/locked', 'akcja', 'moduł Logowanie: blokada po nieudanych logowaniach (ip, wpis, czy długa)'],
+        ['core/mail/logo', 'filtr', 'moduł Użytkownicy: logo w mailach o kontach (domyślnie logo z Customizera)'],
+        ['core/maintenance/texts', 'filtr', 'moduł Tryb strony: teksty strony „wkrótce” i przerwy technicznej'],
         ['core/report/enabled', 'filtr', 'czy strona wysyła raport (domyślnie tylko produkcja)'],
         ['core/report/base', 'filtr', 'strona listy, do której idzie ścieżka z PROJECTS_REPORT_URL'],
+        ['core/report/full_due', 'filtr', 'lista projektów: czy pora na pełny raport (inaczej tylko status stron)'],
+        ['core/report/check', 'filtr', 'lista projektów: wynik sprawdzenia, czy strony odpowiadają'],
+        ['core/report/pull', 'filtr', 'lista projektów: raporty pobrane ze stron'],
         ['core/update/author', 'filtr', '[nazwa, e-mail] autora commita aktualizacji'],
         ['core/env/urls', 'filtr', 'środowiska [env => adres] przełącznika'],
         ['core/env/current', 'filtr', 'środowisko tej strony'],
@@ -973,5 +995,8 @@ final class SettingsPage implements Module
         ['core/security/pingbacks', 'filtr', 'czy zamykać pingbacki (true)'],
         ['core/form_submitted', 'akcja', 'wysłany formularz CF7: status i dane (url, title, fields, message)'],
         ['core/slack/notify_spam', 'filtr', 'czy spam z formularzy też idzie na Slacka (false)'],
+        ['core/forms/mail', 'filtr', 'wygląd maili CF7: logo, kolory, stopka; false – maile bez ramki'],
+        ['core/site/options_page', 'filtr', 'strona opcji „Witryna” (argumenty acf_add_options_page); false – bez niej'],
+        ['core/scroll_top/show', 'filtr', 'czy pokazać „Przewiń do góry” na tej stronie'],
     ];
 }

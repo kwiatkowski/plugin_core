@@ -2289,6 +2289,88 @@ textarea.core-set__input {
     margin-bottom: 6px;
 }
 
+/* Przegląd → Moduły as tiles: two in a row, equal in height – Otwórz at the bottom, on the left */
+.core-set__addons {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+
+@media screen and (min-width: 1100px) {
+    .core-set__addons {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.core-set__addons > .core-set__addon {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+}
+
+.core-set__addon-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* the module's icon – bigger, on a tile of its own; always green (the switch says on / off) */
+.core-set__addon-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    color: var(--core-accent-dark);
+    background: rgba(148, 171, 76, .14);
+}
+
+.core-set__addon-icon .dashicons {
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+}
+
+.core-set__addon-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.core-set__addon-title h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 2px;
+    font-size: 15px;
+}
+
+.core-set__addon-title .core-set__state {
+    font-size: 12px;
+}
+
+.core-set__addon-head > .core-set__switch,
+.core-set__addon-head > .core-set__always {
+    margin-top: 0;
+}
+
+.core-set__addon-text {
+    margin: 12px 0 0;
+    color: var(--core-muted);
+}
+
+.core-set__addon-foot {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 14px;
+}
+
 /* a module switched off has no way to its tab – stronger than the button's own display above */
 .core-set .core-set__addon .core-set__open[hidden] {
     display: none;
