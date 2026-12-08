@@ -1063,4 +1063,9 @@
     .core-history__event:hover::before {
         opacity: 1;
     }
+
+    /* each row its own layer (isolation above) – the row with the open mark menu over the rows below it */
+    .core-history__event:has(> .core-history__flag.is-open) {
+        z-index: 10;
+    }
 }

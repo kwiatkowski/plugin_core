@@ -405,8 +405,13 @@
 
     $(document).on('click', '.core-set__copy', function () {
         var button = this;
-        var value = String(document.getElementById(button.getAttribute('data-target')).value).trim();
-        var address = button.getAttribute('data-prefix') + value.replace(/^\/+|\/+$/g, '') + button.getAttribute('data-suffix');
+        var address = button.getAttribute('data-text');
+
+        if (address === null) {
+            var value = String(document.getElementById(button.getAttribute('data-target')).value).trim();
+
+            address = button.getAttribute('data-prefix') + value.replace(/^\/+|\/+$/g, '') + button.getAttribute('data-suffix');
+        }
 
         copyText(address).then(function () {
             var icon = $(button).find('.dashicons');

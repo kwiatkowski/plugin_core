@@ -47,6 +47,8 @@ final class SiteReport implements Module
     {
         // the forms' sends counted for the report
         Forms::register();
+        // the plugins' state at wordpress.org for Raport's tab – asked in the background
+        PluginStates::register();
         add_action(self::HOOK, [$this, 'send']);
         add_action('init', [$this, 'schedule']);
 
@@ -609,7 +611,24 @@ final class SiteReport implements Module
             }
         }
 
-        if ($dir === null || !function_exists('proc_open') || !function_exists('proc_close')) {
+        if ($dir === null) {
+            $host = $this->hostGit();
+
+            return $host ? array_diff_key($host, ['url' => true]) : null;
+        }
+
+        return self::gitStatus($dir);
+    }
+
+    /**
+     * `git status` of a working tree – the shape of git() (a plugin with its own repository asks it too); null – no git
+     * or PHP may not start it
+     *
+     * @return array{changes: int, files: string[], ahead: int|null, branch: string|null, checkedAt: string, source: string}|null
+     */
+    public static function gitStatus(string $dir): ?array
+    {
+        if (!function_exists('proc_open') || !function_exists('proc_close')) {
             return null;
         }
 
@@ -657,13 +676,40 @@ final class SiteReport implements Module
             $config = rtrim($dir, '/') . '/.git/config';
 
             if (is_readable($config) && preg_match('/\[remote "origin"\][^\[]*?url\s*=\s*(\S+)/', (string) file_get_contents($config), $match)) {
-                $url = preg_replace(['#^git@([^:]+):#', '#^ssh://git@([^/:]+)(:\d+)?/#', '#//[^/@]+@#', '#\.git$#', '#//ssh\.bitbucket\.org/#'], ['https://$1/', 'https://$1/', '//', '', '//bitbucket.org/'], $match[1]);
-
-                return str_starts_with((string) $url, 'https://') ? (string) $url : null;
+                return self::webUrl($match[1]);
             }
         }
 
-        return null;
+        $host = $this->hostGit();
+
+        return !empty($host['url']) ? self::webUrl((string) $host['url']) : null;
+    }
+
+    /** git@github.com:owner/name.git (ssh://…, https://user@…) → https://github.com/owner/name; null – not a web address */
+    private static function webUrl(string $remote): ?string
+    {
+        $url = preg_replace(['#^git@([^:]+):#', '#^ssh://git@([^/:]+)(:\d+)?/#', '#//[^/@]+@#', '#\.git$#', '#//ssh\.bitbucket\.org/#'], ['https://$1/', 'https://$1/', '//', '', '//bitbucket.org/'], $remote);
+
+        return str_starts_with((string) $url, 'https://') ? (string) $url : null;
+    }
+
+    /**
+     * The project's git as the host sees it – the local copy, where the project is a submodule and its git lies outside
+     * the container: the host's www-panel-sync writes it every minute (scripts/panel-sync.sh → .sync/git.json); older
+     * than 10 minutes (the service stopped) – not trusted.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function hostGit(): ?array
+    {
+        $file = $this->path() . '/.sync/git.json';
+        $data = is_readable($file) ? json_decode((string) file_get_contents($file), true) : null;
+
+        if (!is_array($data) || strtotime((string) ($data['checkedAt'] ?? '')) < time() - 10 * MINUTE_IN_SECONDS) {
+            return null;
+        }
+
+        return $data;
     }
 
     /** HTTP code of the home page as a visitor gets it (redirects followed), 0 when it doesn't answer – the list sets online / offline */

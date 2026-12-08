@@ -172,7 +172,7 @@ $pillState = static fn (string $status): string => ['current' => 'on', 'outdated
 
         <?php if ($settings): ?>
             <a class="core-info__button core-info__settings" href="<?php echo esc_url(\Core\Modules\Settings\SettingsPage::url()); ?>">
-                <span class="dashicons dashicons-admin-generic" aria-hidden="true"></span><?php /* translators: %s: the plugin's name */ echo esc_html(sprintf(__('Ustawienia %s', 'core'), CORE_NAME)); ?>
+                <span class="dashicons dashicons-admin-generic" aria-hidden="true"></span><?php /* as the other widgets' buttons: just the name (Logowanie, Historia) */ echo esc_html(CORE_NAME); ?>
             </a>
         <?php endif; ?>
     </div>

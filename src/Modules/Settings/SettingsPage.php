@@ -700,9 +700,10 @@ final class SettingsPage implements Module
         // this page has no switch – not a card
         unset($cards['settings']);
 
-        // the four in their order, anything else (core-* plugins) after them
-        $order = array_flip(self::MAIN);
-        uasort($cards, static fn (array $a, array $b): int => ($order[$a['id']] ?? 99) <=> ($order[$b['id']] ?? 99));
+        // in the order of the tabs; cards without a tab (core-* plugins) after them, in their own order
+        $order = array_flip(array_keys(self::tabs()));
+        $own = array_flip(array_keys($cards));
+        uasort($cards, static fn (array $a, array $b): int => [$order[$a['id']] ?? 999, $own[$a['id']]] <=> [$order[$b['id']] ?? 999, $own[$b['id']]]);
 
         return array_values($cards);
     }

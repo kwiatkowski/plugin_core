@@ -909,7 +909,9 @@ textarea.core-set__input {
     background: #f0f0f1;
 }
 
-.core-set__pill--on { color: #2a6b2a; background: rgba(60, 139, 60, .13); }
+/* „good” – the widgets' olive (dashboard.css .core-info__pill--on), the same green everywhere; „soon” – orange */
+.core-set__pill--on { color: var(--core-accent-dark); background: rgba(148, 171, 76, .14); }
+.core-set__pill--warn { color: #b26200; background: rgba(224, 138, 30, .15); }
 .core-set__pill--off { color: #b32d2e; background: rgba(214, 54, 56, .1); }
 
 
@@ -1512,10 +1514,30 @@ textarea.core-set__input {
 
 .core-report__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+    grid-template-columns: 1fr;
     gap: 14px;
-    align-items: start;
     margin-bottom: 14px;
+}
+
+/* each card the whole width (no holes between cards of different heights): its rows in two columns, the plugins in
+   three – one column again on a narrow screen */
+@media screen and (min-width: 1100px) {
+    .core-report__grid .core-report__rows:not(.core-report__rows--list) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 48px;
+    }
+
+    /* the second column's first row – no line over it, as the first column's */
+    .core-report__grid .core-report__rows:not(.core-report__rows--list) > .core-report__row:nth-child(2) {
+        border-top: 0;
+    }
+
+}
+
+.core-report__value .core-info__env {
+    display: inline-block;
+    padding: 2px 9px;
 }
 
 .core-report__grid .core-set__card {
@@ -1582,11 +1604,32 @@ textarea.core-set__input {
 }
 
 .core-report__errors {
-    margin: 6px 0 0 16px;
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 0;
     padding: 0;
-    list-style: disc;
+    list-style: none;
+}
+
+.core-report__errors li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 6px;
     font-size: 12px;
+    line-height: 1.5;
     color: #b32d2e;
+    background: rgba(214, 54, 56, .08);
+}
+
+.core-report__errors .dashicons {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    margin-top: 1px;
 }
 
 .core-report__raw summary {
@@ -1997,6 +2040,23 @@ textarea.core-set__input {
     opacity: .35;
     cursor: default;
     background: transparent;
+}
+
+/* the same icons in the report's rows (Repozytorium) – in the line, always shown */
+.core-report__repo {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.core-report__repo .core-set__pill {
+    margin-right: 4px;
+}
+
+.core-set .core-report__repo .core-report__icon {
+    position: static;
+    transform: none;
+    opacity: 1;
 }
 
 .core-set__copy .dashicons,
@@ -4837,7 +4897,8 @@ textarea.core-set__input {
 
 .core-set .core-cli-run:disabled {
     color: #646970;
-    cursor: default;
+    cursor: not-allowed;
+    opacity: .4;
 }
 
 .core-set .core-cli-run.is-running svg {
@@ -5042,4 +5103,142 @@ textarea.core-set__input {
     border-radius: 0;
     background: none;
     box-shadow: none;
+}
+
+/* Raport → Wtyczki: the forced and the regular side by side, each a list; the version a pill in its state's colour */
+.core-report__plugins {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px 48px;
+}
+
+@media screen and (min-width: 1100px) {
+    .core-report__plugins {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* every card of the report: the name on the left, its value on the right (as the plugins' versions) */
+.core-report__grid .core-report__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.core-report__grid .core-report__value {
+    text-align: right;
+}
+
+.core-report__sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    /* air under the card's heading – a sub-heading of its own, not a second line of it */
+    margin: 24px 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--core-ink);
+}
+
+.core-report__sub .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    color: var(--core-accent-dark);
+}
+
+.core-report__sub code {
+    font-size: 11px;
+    font-weight: 400;
+}
+
+/* the first row under a sub-heading – no line over it */
+.core-report__sub + .core-report__rows > .core-report__row:first-child {
+    border-top: 0;
+}
+
+/* a card with little in it (Formularze): its content as wide as one column of the others – the values not far off */
+@media screen and (min-width: 1100px) {
+    .core-report__narrow > :not(.core-set__head):not(.core-set__section-about) {
+        max-width: calc(50% - 24px);
+    }
+}
+
+/* Formularze: the ranges (the widgets' chips) left, since when right */
+.core-report__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin: 4px 0 8px;
+}
+
+.core-report__since .dashicons {
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+    font-size: 16px;
+    vertical-align: -3px;
+}
+
+/* the range dropdown on the left of its row – its list opens from the left edge */
+.core-report__range .core-dropdown__list {
+    right: auto;
+    left: 0;
+}
+
+/* a count of 0 – no colour (the green of „Wysłane” only for something sent) */
+.core-report__count[data-zero] {
+    color: var(--core-muted);
+    background: var(--core-surface);
+}
+
+/* a form's counts: the name with its icon */
+.core-report__form .core-report__key .dashicons {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    font-size: 16px;
+    color: var(--core-muted);
+    vertical-align: -3px;
+}
+
+.core-report__form .core-report__rows {
+    margin-top: 0;
+}
+
+/* a form's counts: an icon before the text */
+.core-report__form-head .core-set__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.core-report__form-head .core-set__pill .dashicons {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+}
+
+.core-report__ver {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 500;
+}
+
+.core-report__why {
+    margin-left: 6px;
+    font-size: 12px;
+    color: #b32d2e;
+}
+
+/* Raport → Strona: three lists side by side (one on a narrow screen) */
+.core-report__cols {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0 48px;
+}
+
+@media screen and (min-width: 1100px) {
+    .core-report__cols {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }

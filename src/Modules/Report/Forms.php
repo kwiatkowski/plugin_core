@@ -8,7 +8,8 @@ if (!defined('ABSPATH')) exit;
  * The site's forms for the list of projects (SiteReport's `forms` – as plugin_meden's Meden\Forms). Contact Form 7: each form – its fields and recipient,
  * where it is used (the pages and posts – also ACF fields – with its shortcode or block, and the addresses it was
  * really shown on or sent from: a form put in the theme's template or a widget too), the mistakes CF7 itself finds
- * in its setup, and the last 30 days: sent, failed (with the last error), spam – counted here from this version on; no
+ * in its setup, and the last 30 days: sent, failed (with the last error), spam – counted here from this version on;
+ * `total` – the same three since counting began (the 30 days only a window; started from what they held then); no
  * test message is ever sent. Besides: reCAPTCHA, Flamingo, how mail goes out (WP Mail SMTP); other form plugins only
  * named. On a multisite every site's forms, each with its site.
  *
@@ -236,6 +237,17 @@ final class Forms {
             self::resolveEntry($stats[$id], 'auto');
         }
 
+        // the totals since counting began – the first time from what the 30 days still hold (fixed failures too)
+        if (!isset($stats[$id]['total'])) {
+            $held = (array) ($stats[$id]['days'] ?? []);
+            $stats[$id]['total'] = ['since' => $held ? (string) min(array_keys($held)) : $day];
+
+            foreach (['sent', 'failed', 'spam'] as $kind) {
+                $stats[$id]['total'][$kind] = array_sum(array_map(static fn ($counts): int => (int) ($counts[$kind] ?? 0) + ($kind === 'failed' ? (int) ($counts['failedResolved'] ?? 0) : 0), $held));
+            }
+        }
+
+        $stats[$id]['total'][$status] = (int) ($stats[$id]['total'][$status] ?? 0) + 1;
         $stats[$id]['days'][$day][$status] = (int) ($stats[$id]['days'][$day][$status] ?? 0) + 1;
 
         if ($status === 'failed') {
@@ -321,6 +333,14 @@ final class Forms {
             $hash = method_exists($form, 'hash') ? (string) $form->hash() : '';
             $days = array_filter((array) ($stats[(string) $id]['days'] ?? []), static fn ($date): bool => (string) $date >= $cut, ARRAY_FILTER_USE_KEY);
             $sum = static fn (string $status): int => array_sum(array_map(static fn ($day): int => (int) ($day[$status] ?? 0), $days));
+            // the last $count days (1 – today): sent, failed (the fixed ones too – what happened), spam
+            $span = static function (int $count) use ($days): array {
+                $from = gmdate('Y-m-d', time() - ($count - 1) * DAY_IN_SECONDS);
+                $held = array_filter($days, static fn ($date): bool => (string) $date >= $from, ARRAY_FILTER_USE_KEY);
+                $add = static fn (string $status): int => array_sum(array_map(static fn ($day): int => (int) ($day[$status] ?? 0), $held));
+
+                return ['sent' => $add('sent'), 'failed' => $add('failed') + $add('failedResolved'), 'spam' => $add('spam')];
+            };
             $lastError = $stats[(string) $id]['lastError'] ?? null;
             $resolved = $stats[(string) $id]['resolved'] ?? null;
             $resolvedError = is_array($resolved) ? ($resolved['lastError'] ?? null) : null;
@@ -368,7 +388,17 @@ final class Forms {
                 'configErrors' => $config,
                 'sent' => $sum('sent'),
                 'failed' => $sum('failed'),
+                // all failures of the 30 days – the fixed ones too (the report's filter counts what happened)
+                'failedAll' => $sum('failed') + $sum('failedResolved'),
                 'spam' => $sum('spam'),
+                'today' => $span(1),
+                'week' => $span(7),
+                'total' => [
+                    'sent' => (int) ($stats[(string) $id]['total']['sent'] ?? $sum('sent')),
+                    'failed' => (int) ($stats[(string) $id]['total']['failed'] ?? $sum('failed') + $sum('failedResolved')),
+                    'spam' => (int) ($stats[(string) $id]['total']['spam'] ?? $sum('spam')),
+                    'since' => (string) ($stats[(string) $id]['total']['since'] ?? ($days ? min(array_keys($days)) : '')),
+                ],
                 'lastError' => is_array($lastError) && (string) ($lastError['at'] ?? '') >= $cut ? $lastError : null,
                 // failures marked as fixed (by hand, or the form sent afterwards) – shown until they leave the 30 days
                 'resolved' => $sum('failedResolved') > 0 ? [

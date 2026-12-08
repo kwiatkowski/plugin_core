@@ -291,8 +291,9 @@ $until = static function (int $time) use ($now): string {
         <?php endif; ?>
 
         <?php if ($settings): ?>
+            <!-- as „Historia”'s button: the settings tab's name and icon (addons/login/addon.php) -->
             <a class="core-info__button core-info__settings" href="<?php echo esc_url($settings); ?>">
-                <span class="dashicons dashicons-admin-generic" aria-hidden="true"></span><?php esc_html_e('Ustawienia logowania', 'core'); ?>
+                <span class="dashicons dashicons-lock" aria-hidden="true"></span><?php esc_html_e('Logowanie', 'core'); ?>
             </a>
         <?php endif; ?>
     </div>

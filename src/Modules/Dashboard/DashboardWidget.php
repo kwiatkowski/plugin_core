@@ -390,7 +390,13 @@ final class DashboardWidget implements Module
      *     composer: bool
      * }
      */
-    private function updates(): array
+    /**
+     * WordPress itself: current / outdated (with the newest version) / unknown – from WordPress' cached check (the widget,
+     * Raport's tab)
+     *
+     * @return array{status: string, label: string}
+     */
+    public static function coreUpdate(): array
     {
         $core = get_site_transient('update_core');
         $offer = $core->updates[0] ?? null;
@@ -409,6 +415,12 @@ final class DashboardWidget implements Module
             $coreUpdate = ['status' => 'unknown', 'label' => __('brak danych o aktualizacjach', 'core')];
         }
 
+        return $coreUpdate;
+    }
+
+    private function updates(): array
+    {
+        $coreUpdate = self::coreUpdate();
         $pluginsTransient = get_site_transient('update_plugins');
         $pending = $pluginsTransient && !empty($pluginsTransient->response) ? (array) $pluginsTransient->response : [];
         $installed = function_exists('get_plugins') ? get_plugins() : [];
