@@ -122,7 +122,7 @@ final class SiteUpdate implements Module
         return is_dir("$dir/.git") && is_file("$dir/composer.json") ? $dir : null;
     }
 
-    private static function php(): ?string
+    public static function php(): ?string
     {
         $candidates = [
             defined('CORE_PHP_CLI') ? (string) CORE_PHP_CLI : '',
@@ -153,7 +153,7 @@ final class SiteUpdate implements Module
         return null;
     }
 
-    private static function wpCli(): ?string
+    public static function wpCli(): ?string
     {
         foreach ([defined('CORE_WP_CLI') ? (string) CORE_WP_CLI : '', '/usr/local/bin/wp', '/usr/bin/wp'] as $wp) {
             if ($wp !== '' && @is_file($wp)) {
@@ -171,7 +171,7 @@ final class SiteUpdate implements Module
     }
 
     /** the user's home – Composer's cache and the git SSH key; PHP-FPM may run without $HOME */
-    private static function home(): string
+    public static function home(): string
     {
         if (function_exists('posix_getpwuid') && function_exists('posix_geteuid')) {
             $user = posix_getpwuid(posix_geteuid());

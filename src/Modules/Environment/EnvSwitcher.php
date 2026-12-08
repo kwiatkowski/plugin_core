@@ -15,8 +15,9 @@ use Core\Contracts\Module;
  * Shortcuts (not while typing): Alt+1 production, Alt+2 staging, Alt+3 development, Alt+0 page ↔ panel; with Shift
  * (Alt+Shift+1 …) the same in a new tab.
  *
- * On the local copy, when the host's service is there (EnvSync): „↓ pobierz” at production and stage, „↑ wyślij” at stage –
- * the database and the uploads, asked in the plugin's dialog, the progress in it. Never to production.
+ * On the local copy, when the host's service is there (EnvSync): „↓ pobierz” at production and stage, „↑ wyślij” at stage;
+ * on stage, when production is on the same server: „↓ pobierz” at production – the database and the uploads, asked in
+ * the plugin's dialog, the progress in it. Never to production.
  *
  * Off until the environments are listed – constant or environment variable (in Bedrock .env), any order:
  *
@@ -70,8 +71,8 @@ final class EnvSwitcher implements Module
 
         $this->current = $this->current();
 
-        // „↓ pobierz” / „↑ wyślij” – only on the local copy (EnvSync); the progress also logged out (after a sync here)
-        if ($this->current === 'development' || (defined('WP_ENV') && WP_ENV === 'development')) {
+        // „↓ pobierz” / „↑ wyślij” – on the local copy and on stage (EnvSync); the progress also logged out (after a sync here)
+        if (EnvSync::here() !== '') {
             add_action('wp_ajax_core_env_sync', [$this, 'ajaxSync']);
             add_action('wp_ajax_core_env_sync_status', [self::class, 'ajaxSyncStatus']);
             add_action('wp_ajax_nopriv_core_env_sync_status', [self::class, 'ajaxSyncStatus']);
@@ -142,10 +143,10 @@ final class EnvSwitcher implements Module
         }
     }
 
-    /** the sync buttons: the local copy, a developer, the host's service ready (.sync/) */
+    /** the sync buttons: the local copy or stage, a developer, the sync ready there (EnvSync::available) */
     private function syncOn(): bool
     {
-        return $this->current === 'development' && $this->allowed() && EnvSync::available();
+        return in_array($this->current, ['development', 'staging'], true) && EnvSync::here() !== '' && $this->allowed() && EnvSync::available();
     }
 
     /** the plugin's dialog (window.coreConfirm, assets/js/notice.js) for the sync's question and progress */
@@ -173,6 +174,8 @@ final class EnvSwitcher implements Module
             'nonce'   => wp_create_nonce('core_env_sync'),
             'login'   => wp_login_url(),
             'running' => EnvSync::running(),
+            // this copy in the sync's names (local, stage)
+            'here'    => EnvSync::here(),
         ];
     }
 
@@ -182,7 +185,7 @@ final class EnvSwitcher implements Module
         check_ajax_referer('core_env_sync');
 
         if (!$this->syncOn()) {
-            wp_send_json_error(['message' => __('Synchronizacja jest tylko na lokalnej kopii.', 'core')], 403);
+            wp_send_json_error(['message' => __('Synchronizacja jest tylko na lokalnej kopii i na stage.', 'core')], 403);
         }
 
         $only = array_map('sanitize_key', array_map('strval', (array) wp_unslash($_POST['only'] ?? [])));
@@ -821,7 +824,7 @@ final class EnvSwitcher implements Module
 
         function end(data) {
             var ok = data && data.state === 'done';
-            var relog = ok && to === 'local' && (data.only || []).indexOf('db') !== -1;
+            var relog = ok && to === (sync.here || 'local') && (data.only || []).indexOf('db') !== -1;
 
             dialog.text(ok ? 'Gotowe: ' + names[from] + ' → ' + names[to] : 'Synchronizacja nie powiodła się');
             dialog.done(relog ? 'Zaloguj się ponownie' : 'Zamknij').then(function () {
@@ -900,7 +903,9 @@ final class EnvSwitcher implements Module
             document.activeElement.blur();
         }
 
-        window.coreConfirm(pull ? 'Pobrać z ' + label + ' na DEVELOPMENT?' : 'Wysłać z DEVELOPMENT na ' + label + '?', {
+        var here = sync.here || 'local';
+
+        window.coreConfirm(pull ? 'Pobrać z ' + label + ' na ' + names[here] + '?' : 'Wysłać z ' + names[here] + ' na ' + label + '?', {
             ok: 'Synchronizuj',
             danger: !pull,
             body: body,
@@ -926,7 +931,7 @@ final class EnvSwitcher implements Module
                         throw new Error(answer && answer.data && answer.data.message ? answer.data.message : 'Nie udało się zlecić synchronizacji.');
                     }
 
-                    progress(dialog, answer.data.token, pull ? (env === 'production' ? 'prod' : 'stage') : 'local', pull ? 'local' : 'stage');
+                    progress(dialog, answer.data.token, pull ? (env === 'production' ? 'prod' : 'stage') : here, pull ? here : 'stage');
                 })
                 .catch(function (error) {
                     dialog.body.innerHTML = '';
