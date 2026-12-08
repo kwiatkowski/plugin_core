@@ -3,7 +3,7 @@
 namespace Core\Modules\Environment;
 
 /**
- * „↓ pobierz” / „↑ wyślij” in the environment menu – the database and the uploads between the environments. Never to
+ * „↓ importuj” / „↑ eksportuj” in the environment menu – the database and the uploads between the environments. Never to
  * production – here, in panel-sync.sh and in the stage's runner.
  *
  *  - the local copy: production → local, stage → local, local → stage, run by the host's bedrock-sync.sh (srv-local:

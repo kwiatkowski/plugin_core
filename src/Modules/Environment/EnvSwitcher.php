@@ -15,8 +15,8 @@ use Core\Contracts\Module;
  * Shortcuts (not while typing): Alt+1 production, Alt+2 staging, Alt+3 development, Alt+0 page ↔ panel; with Shift
  * (Alt+Shift+1 …) the same in a new tab.
  *
- * On the local copy, when the host's service is there (EnvSync): „↓ pobierz” at production and stage, „↑ wyślij” at stage;
- * on stage, when production is on the same server: „↓ pobierz” at production – the database and the uploads, asked in
+ * On the local copy, when the host's service is there (EnvSync): „↓ importuj” at production and stage, „↑ eksportuj” at stage;
+ * on stage, when production is on the same server: „↓ importuj” at production – the database and the uploads, asked in
  * the plugin's dialog, the progress in it. Never to production.
  *
  * Off until the environments are listed – constant or environment variable (in Bedrock .env), any order:
@@ -71,7 +71,7 @@ final class EnvSwitcher implements Module
 
         $this->current = $this->current();
 
-        // „↓ pobierz” / „↑ wyślij” – on the local copy and on stage (EnvSync); the progress also logged out (after a sync here)
+        // „↓ importuj” / „↑ eksportuj” – on the local copy and on stage (EnvSync); the progress also logged out (after a sync here)
         if (EnvSync::here() !== '') {
             add_action('wp_ajax_core_env_sync', [$this, 'ajaxSync']);
             add_action('wp_ajax_core_env_sync_status', [self::class, 'ajaxSyncStatus']);
@@ -376,10 +376,10 @@ final class EnvSwitcher implements Module
                     esc_attr($way),
                     esc_attr($info['label']),
                     esc_attr($way === 'pull'
-                        ? sprintf(__('Pobierz bazę i pliki z %s na tę kopię', 'core'), $info['label'])
-                        : sprintf(__('Wyślij bazę i pliki z tej kopii na %s', 'core'), $info['label'])),
+                        ? sprintf(__('Importuj bazę i pliki z %s na tę kopię', 'core'), $info['label'])
+                        : sprintf(__('Eksportuj bazę i pliki z tej kopii na %s', 'core'), $info['label'])),
                     '<span class="dashicons dashicons-' . ($way === 'pull' ? 'download' : 'upload') . '" aria-hidden="true"></span>'
-                        . ($way === 'pull' ? esc_html__('pobierz', 'core') : esc_html__('wyślij', 'core'))
+                        . ($way === 'pull' ? esc_html__('importuj', 'core') : esc_html__('eksportuj', 'core'))
                 );
             }
 
@@ -478,7 +478,7 @@ final class EnvSwitcher implements Module
 #wpadminbar .core-env__host { flex: 1; color: #c3c4c7; }
 #wpadminbar .core-env__aside { display: flex; align-items: center; margin-left: 12px; color: #72aee6; font-size: 11px; }
 #wpadminbar .core-env__check { display: block; width: 16px; height: 16px; fill: none; stroke: #3c8b3c; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-/* „pobierz” / „wyślij” (EnvSync) – at the far right, after the shortcut; a pill with an icon like the widgets' buttons */
+/* „importuj” / „eksportuj” (EnvSync) – at the far right, after the shortcut; a pill with an icon like the widgets' buttons */
 #wpadminbar .core-env__sync { display: inline-flex; align-items: center; gap: 4px; height: 24px; margin-left: 8px; padding: 0 10px 0 7px; border: 1px solid #50575e; border-radius: 12px; color: #dcdcde !important; font-size: 12px; line-height: 22px; white-space: nowrap; cursor: pointer; }
 #wpadminbar .core-env__sync .dashicons { width: 14px; height: 14px; margin: 0; padding: 0; font: normal 14px/1 dashicons !important; color: inherit !important; }
 #wpadminbar .core-env__sync .dashicons::before { font-family: dashicons !important; font-size: 14px; line-height: 1; padding: 0; top: 0; color: inherit !important; }
@@ -543,7 +543,7 @@ final class EnvSwitcher implements Module
     var envs = <?php echo wp_json_encode($this->shortcuts()); ?>;
     // the address the links were made for (without the site's own path) – the page may have changed it since (tabs)
     var place = <?php echo wp_json_encode(['path' => $this->path(), 'home' => untrailingslashit((string) wp_parse_url(home_url(), PHP_URL_PATH))]); ?>;
-    // „↓ pobierz” / „↑ wyślij” (EnvSync) – null when off
+    // „↓ importuj” / „↑ eksportuj” (EnvSync) – null when off
     var sync = <?php echo wp_json_encode($this->syncConfig()); ?>;
 
     // an environment's link for the address as it is now: its base + this page's current path, query and hash
@@ -913,7 +913,7 @@ final class EnvSwitcher implements Module
 
         var here = sync.here || 'local';
 
-        window.coreConfirm(pull ? 'Pobrać z ' + label + ' na ' + names[here] + '?' : 'Wysłać z ' + names[here] + ' na ' + label + '?', {
+        window.coreConfirm(pull ? 'Zaimportować z ' + label + ' na ' + names[here] + '?' : 'Wyeksportować z ' + names[here] + ' na ' + label + '?', {
             ok: 'Synchronizuj',
             danger: !pull,
             body: body,
