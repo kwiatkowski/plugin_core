@@ -689,9 +689,11 @@ final class Limit
      * @param string $kind the list's filter: all, ok (logged in), fail (failed and the lockouts)
      * @param string $day the day (Y-m-d), '' – all
      * @param string $who the login, '' – everybody
+     * @param string $range week – the dashboard: the attempts of the last 7 days; all – Logowanie's tab: all kept (ATTEMPTS)
      */
-    public function renderWidget($page = 1, $kind = 'all', $day = '', $who = ''): void
+    public function renderWidget($page = 1, $kind = 'all', $day = '', $who = '', $range = 'week'): void
     {
+        $full = $range === 'all';
         $page = is_int($page) ? $page : 1;
         $kind = in_array($kind, ['ok', 'fail'], true) ? $kind : 'all';
         $wantDay = is_string($day) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) ? $day : '';
@@ -725,6 +727,12 @@ final class Limit
 
         // the attempts – successful and failed in one list, a page of it (administrators)
         $all = $admin ? $stats['logins'] : [];
+
+        // the dashboard: only the last 7 days (as the chart) – the older ones in Logowanie's tab
+        if (!$full) {
+            $from = (new \DateTimeImmutable('today', wp_timezone()))->modify('-6 days')->getTimestamp();
+            $all = array_values(array_filter($all, static fn (array $entry): bool => (int) $entry['t'] >= $from));
+        }
         $isOk = static fn (array $entry): bool => ($entry['k'] ?? 'ok') === 'ok';
         $byKind = static fn (array $entry): bool => $kind === 'all' || $isOk($entry) === ($kind === 'ok');
         $byDay = static fn (array $entry): bool => $wantDay === '' || wp_date('Y-m-d', (int) $entry['t']) === $wantDay;
@@ -762,7 +770,7 @@ final class Limit
         $total = count($all);
         $per = self::PER_PAGE;
         $limit = $this;
-        $settings = $admin ? SettingsPage::url('login') . '#limit' : '';
+        $settings = $admin && !$full ? SettingsPage::url('login') . '#core_login_attempts_all' : '';
 
         include \Core\Plugin::instance()->path('views/dashboard-logins.php');
     }

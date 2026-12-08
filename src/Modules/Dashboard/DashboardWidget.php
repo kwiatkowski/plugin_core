@@ -29,6 +29,9 @@ final class DashboardWidget implements Module
     /** „Próby logowania” – Logowanie → Limit prób (Addons\Login\Limit::renderWidget) */
     public const LOGINS_ID = 'core_login_attempts';
 
+    /** the same, all the attempts kept – Settings → _Core → Logowanie (Addons\Login\Login::renderTab) */
+    public const LOGINS_ALL_ID = 'core_login_attempts_all';
+
     /** „Historia” – the add-on Historia (Addons\History\History::renderWidget) */
     public const HISTORY_ID = 'core_history';
 
@@ -181,7 +184,11 @@ final class DashboardWidget implements Module
 
     public function enqueueAssets(string $hook): void
     {
-        if ($hook !== 'index.php') {
+        // the dashboard – and Settings → _Core (all its tabs are on one page, switched without reloading: Logowanie's tab
+        // shows all the attempts, Addons\Login\Login::renderTab)
+        $loginTab = $hook === 'settings_page_' . \Core\Modules\Settings\SettingsPage::SLUG;
+
+        if ($hook !== 'index.php' && !$loginTab) {
             return;
         }
 
@@ -201,7 +208,7 @@ final class DashboardWidget implements Module
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('core_widget'),
             'poll' => 30,
-            'widgets' => ['info' => self::WIDGET_ID, 'logins' => self::LOGINS_ID],
+            'widgets' => ['info' => self::WIDGET_ID, 'logins' => self::LOGINS_ID, 'logins_all' => self::LOGINS_ALL_ID],
         ]);
     }
 
@@ -220,12 +227,13 @@ final class DashboardWidget implements Module
 
         if ($id === 'info') {
             $this->render();
-        } elseif ($id === 'logins' && $limit) {
+        } elseif (($id === 'logins' || $id === 'logins_all') && $limit) {
             $limit->renderWidget(
                 max(1, (int) ($_POST['page'] ?? 1)),
                 sanitize_key((string) ($_POST['kind'] ?? 'all')),
                 sanitize_text_field(wp_unslash((string) ($_POST['day'] ?? ''))),
-                sanitize_user(wp_unslash((string) ($_POST['who'] ?? '')))
+                sanitize_user(wp_unslash((string) ($_POST['who'] ?? ''))),
+                $id === 'logins_all' ? 'all' : 'week'
             );
         } else {
             ob_end_clean();

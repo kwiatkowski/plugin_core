@@ -912,3 +912,25 @@ p.core-logins__faint {
         opacity: 1;
     }
 }
+/* Logowanie's tab (Settings → _Core): all the attempts in a card as Historia's – the widget's colours, not its frame;
+   the list without the sections' own sides (the card has them) */
+#core_login_attempts_all {
+    --core-accent: #94ab4c;
+    --core-primary: #3c8b3c;
+    --core-ink: #1d2327;
+    --core-muted: #646970;
+    --core-hint: #8c8f94;
+    --core-surface: #f6f7f2;
+    --core-border: #e6e9dc;
+    --core-field-border: #c9ccc2;
+}
+
+#core_login_attempts_all .inside {
+    margin: 0;
+    padding: 0;
+}
+
+#core_login_attempts_all .core-info__section {
+    padding: 12px 0 0;
+    border-top: 0;
+}

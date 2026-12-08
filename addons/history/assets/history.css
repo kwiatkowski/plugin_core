@@ -354,7 +354,8 @@
     flex-wrap: wrap;
     gap: 8px;
     padding: 14px 0 16px;
-    border-bottom: 1px solid #f0f0f1;
+    /* no line under them – the first day's line is the one (assets/css/day.css), else two lines */
+    border-bottom: 0;
 }
 
 .core-history__chips:empty {

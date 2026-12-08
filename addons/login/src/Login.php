@@ -60,6 +60,24 @@ final class Login implements Configurable, Describes
         ];
     }
 
+    /**
+     * The tab's own part, above the fields: „Próby logowania” – all the attempts kept (the dashboard's widget: 7 days),
+     * the same widget, its filters and pager (assets/js/dashboard.js, the key logins_all)
+     */
+    public function renderTab(): void
+    {
+        if (!$this->limit || !current_user_can('manage_options')) {
+            return;
+        }
+
+        echo '<section id="' . esc_attr(\Core\Modules\Dashboard\DashboardWidget::LOGINS_ALL_ID) . '" class="core-set__card core-logins-all">';
+        echo '<header class="core-set__head"><h3>' . esc_html__('Próby logowania', 'core') . '</h3></header>';
+        echo '<p class="core-set__section-about">' . esc_html__('Udane i nieudane logowania – wszystkie zapamiętane (ostatnie 100), nowe dochodzą same. Ostatnie 7 dni i wykres – widget „Próby logowania” w kokpicie.', 'core') . '</p>';
+        echo '<div class="inside">';
+        $this->limit->renderWidget(1, 'all', '', '', 'all');
+        echo '</div></section>';
+    }
+
     /** the tab's cards: their descriptions (the fields say which card they go to) */
     public function sections(): array
     {

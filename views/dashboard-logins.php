@@ -40,6 +40,7 @@ $until = static function (int $time) use ($now): string {
 ?>
 
 <div class="core-info core-logins">
+    <?php if (empty($full)): ?>
     <!-- today and the 7 days side by side, as in „Historia” -->
     <div class="core-info__header core-logins__hero">
         <?php foreach (['today' => __('Dziś', 'core'), '7' => __('7 dni', 'core')] as $key => $label):
@@ -92,6 +93,7 @@ $until = static function (int $time) use ($now): string {
             <?php endforeach; ?>
         </div>
     </div>
+    <?php endif; ?>
 
     <?php if ($admin): ?>
         <?php if ($locked): ?>
@@ -279,6 +281,7 @@ $until = static function (int $time) use ($now): string {
         </div>
     <?php endif; ?>
 
+    <?php if ($stats['since'] || $settings): ?>
     <div class="core-info__footer core-logins__footer">
         <?php if ($stats['since']): ?>
             <span class="core-info__note"><?php
@@ -293,4 +296,5 @@ $until = static function (int $time) use ($now): string {
             </a>
         <?php endif; ?>
     </div>
+    <?php endif; ?>
 </div>
