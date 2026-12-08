@@ -399,7 +399,7 @@ final class EnvSwitcher implements Module
                     ),
                     $here
                         ? '<svg class="core-env__check" viewBox="0 0 16 16" role="img" aria-label="' . esc_attr__('tu jesteś', 'core') . '"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>'
-                        : '<kbd>Alt+' . esc_html($info['key']) . '</kbd>' . $ways
+                        : '<kbd title="' . esc_attr__('tutaj', 'core') . '">Alt+' . esc_html($info['key']) . '</kbd><kbd class="core-env__newtab" title="' . esc_attr__('w nowej karcie', 'core') . '">Alt+Shift+' . esc_html($info['key']) . ' ↗</kbd>' . $ways
                 ),
                 // from the panel: through the other environment's login – logged out there, the panel itself would be
                 // hidden (Logowanie: 404); logged in, WordPress sends straight on to the same panel page
@@ -412,11 +412,12 @@ final class EnvSwitcher implements Module
             $bar->add_node([
                 'parent' => 'core-env',
                 'id'     => 'core-env-toggle',
-                'title'  => sprintf('<span class="core-env__item"><span class="core-env__swap">⇄</span><span class="core-env__host">%s</span><span class="core-env__aside"><kbd>Alt+0</kbd></span></span>', esc_html($toggle['title'])),
+                'title'  => sprintf('<span class="core-env__item"><span class="core-env__swap">⇄</span><span class="core-env__host">%s</span><span class="core-env__aside"><kbd title="%s">Alt+0</kbd><kbd class="core-env__newtab" title="%s">Alt+Shift+0 ↗</kbd></span></span>', esc_html($toggle['title']), esc_attr__('tutaj', 'core'), esc_attr__('w nowej karcie', 'core')),
                 'href'   => $toggle['href'],
                 'meta'   => ['class' => 'core-env__toggle'],
             ]);
         }
+
     }
 
     /** @return array<string, array{label: string, color: string}> every environment by its shortcut (1, 2, 3) – also the ones this site doesn't have */
@@ -483,6 +484,8 @@ final class EnvSwitcher implements Module
 #wpadminbar .core-env__sync .dashicons::before { font-family: dashicons !important; font-size: 14px; line-height: 1; padding: 0; top: 0; color: inherit !important; }
 #wpadminbar .core-env .ab-submenu .core-env__sync:hover,
 #wpadminbar .core-env .ab-submenu .core-env__sync:focus-visible { border-color: #8c8f94; background: #3c434a; color: #fff !important; outline: none; }
+#wpadminbar .core-env__aside .core-env__newtab { margin-left: 6px; cursor: pointer; }
+#wpadminbar .core-env__aside .core-env__newtab:hover { border-color: #a7aaad; color: #fff; }
 #wpadminbar .core-env__aside kbd { padding: 0 5px; border: 1px solid #50575e; border-radius: 3px; background: none; color: #a7aaad; font: 11px/16px Consolas, monospace; }
 /* hover/focus = the same dark background as the current environment, white text instead of WordPress' blue */
 #wpadminbar .core-env .ab-submenu > li > .ab-item:hover,
@@ -639,16 +642,21 @@ final class EnvSwitcher implements Module
     // a click on an environment or on page ↔ panel in the menu (not with Ctrl / the middle button – a new tab as before)
     function clicks(event) {
         var link = event.target.closest && event.target.closest('#wp-admin-bar-core-env .ab-submenu a.ab-item');
+        var key = link ? (/core-env-key-(\d)/.exec(link.parentNode.className) || [])[1] : '';
+
+        // „Alt+Shift+… ↗” clicked: the same in a new tab, this one stays
+        if (link && !event.defaultPrevented && event.button === 0 && event.target.closest('.core-env__newtab')) {
+            event.preventDefault();
+            window.open(key && envs[key] ? now(link.href) : link.href, '_blank');
+            return;
+        }
 
         if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.target.closest('.core-env__copy')) {
             return;
         }
 
-        var item = link.parentNode;
-        var key = (/core-env-key-(\d)/.exec(item.className) || [])[1];
-
         event.preventDefault();
-        go(key && envs[key] ? now(link.href) : link.href, key && envs[key] ? { badge: envs[key].label } : { text: link.textContent.replace(/Alt\+\d/, '').replace('⇄', '').trim() + '…' }, key && envs[key] ? envs[key].color : null);
+        go(key && envs[key] ? now(link.href) : link.href, key && envs[key] ? { badge: envs[key].label } : { text: link.textContent.replace(/Alt\+(Shift\+)?\d( ↗)?/g, '').replace('⇄', '').trim() + '…' }, key && envs[key] ? envs[key].color : null);
     }
     // favicon: the site's own icon with a dot in the environment's colour
     function dot() {
@@ -715,7 +723,7 @@ final class EnvSwitcher implements Module
                 if (tab) {
                     window.open(toggle.href, '_blank');
                 } else {
-                    go(toggle.href, { text: toggle.textContent.replace(/Alt\+0/, '').replace('⇄', '').trim() + '…' }, null);
+                    go(toggle.href, { text: toggle.textContent.replace(/Alt\+(Shift\+)?0( ↗)?/g, '').replace('⇄', '').trim() + '…' }, null);
                 }
             }
 

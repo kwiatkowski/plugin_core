@@ -357,13 +357,14 @@
         });
     }
 
+    // only a field's icons (data-target) – the report's ready address (data-text, a plain link) has no field
     function copyState() {
-        $('.core-set__copy').each(function () {
+        $('.core-set__copy[data-target]').each(function () {
             this.disabled = !String(document.getElementById(this.getAttribute('data-target')).value).trim();
         });
 
         // „open in a new tab”: the address as typed – nothing typed, nothing to open
-        $('.core-set__visit').each(function () {
+        $('.core-set__visit[data-target]').each(function () {
             var value = String(document.getElementById(this.getAttribute('data-target')).value).trim().replace(/^\/+|\/+$/g, '');
 
             this.href = this.getAttribute('data-prefix') + value + (value ? this.getAttribute('data-suffix') : '');
