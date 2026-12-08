@@ -357,12 +357,22 @@ $missing = (array) ($report['missingTranslations']['items'] ?? []);
                         <?php endforeach; ?>
                     </div>
                 </div>
-                <?php if ($sinceDates): ?>
-                    <span class="core-set__muted core-report__since"><span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span><?php echo esc_html(sprintf(__('liczone od %s', 'core'), wp_date('d.m.Y', (int) strtotime(min($sinceDates) . ' 12:00:00')))); ?></span>
-                <?php endif; ?>
             </div>
         <?php endif; ?>
         <?php $filtersHtml = (string) ob_get_clean(); // over the counts of the first form – level with its name ?>
+        <?php ob_start(); // since when – under the first form's counts ?>
+                <?php if ($sinceDates): ?>
+                    <p class="core-set__muted core-report__since"><?php echo esc_html(sprintf(__('liczone od %s', 'core'), wp_date('d.m.Y', (int) strtotime(min($sinceDates) . ' 12:00:00')))); ?></p>
+                <?php endif; ?>
+        <?php $sinceHtml = (string) ob_get_clean(); ?>
+        <?php
+        // the site's reCAPTCHA – in the first form's left column, under its messages
+        ob_start();
+        echo '<div class="core-report__rows core-report__rows--list core-report__recaptcha">';
+        $row('reCAPTCHA', $yesNo((bool) ($forms['recaptcha'] ?? false)));
+        echo '</div>';
+        $recaptchaHtml = (string) ob_get_clean();
+        ?>
 
         <?php if (array_filter(array_map(static fn ($form): int => (int) ($form['failed'] ?? 0), (array) ($forms['items'] ?? [])))): ?>
             <!-- failures dealt with: marked fixed from the server -->
@@ -384,10 +394,11 @@ $missing = (array) ($report['missingTranslations']['items'] ?? []);
                             <?php endforeach; ?>
                         </ul>
                     <?php endif; ?>
+                    <?php echo $recaptchaHtml; $recaptchaHtml = ''; // built from escaped parts ?>
                     </div>
                     <div>
                     <?php echo $filtersHtml; $filtersHtml = ''; // built from escaped parts ?>
-                    <div class="core-report__rows core-report__rows--list">
+                    <div class="core-report__rows core-report__rows--list core-report__counts">
                         <?php
                         // shown: since counting began (the chip „Wszystkie”); failures red while some of the 30 days aren't fixed
                         $values = $ranges($form);
@@ -406,15 +417,14 @@ $missing = (array) ($report['missingTranslations']['items'] ?? []);
                         $row($key('shield-alt', __('Spam', 'core')), $count('spam', ''), true);
                         ?>
                     </div>
+                    <?php echo $sinceHtml; $sinceHtml = ''; // built from escaped parts ?>
                     </div>
                 </div>
             <?php endforeach; ?>
         <?php endif; ?>
-        <div class="core-report__plugins">
-            <div class="core-report__rows core-report__rows--list">
-                <?php $row('reCAPTCHA', $yesNo((bool) ($forms['recaptcha'] ?? false))); ?>
-            </div>
-        </div>
+        <?php if ($recaptchaHtml !== ''): ?>
+            <div class="core-report__plugins"><?php echo $recaptchaHtml; // built from escaped parts ?></div>
+        <?php endif; ?>
     </section>
     <section class="core-set__card core-report__narrow">
         <header class="core-set__head">

@@ -5167,7 +5167,7 @@ textarea.core-set__input {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 8px 16px;
     margin: 4px 0 8px;
 }
@@ -5178,12 +5178,6 @@ textarea.core-set__input {
     margin-right: 4px;
     font-size: 16px;
     vertical-align: -3px;
-}
-
-/* the range dropdown on the left of its row – its list opens from the left edge */
-.core-report__range .core-dropdown__list {
-    right: auto;
-    left: 0;
 }
 
 /* a count of 0 – no colour (the green of „Wysłane” only for something sent) */
@@ -5204,6 +5198,27 @@ textarea.core-set__input {
 
 .core-report__form .core-report__rows {
     margin-top: 0;
+}
+
+/* the last form – no line under it (the card ends there) */
+.core-report__form:not(:has(~ .core-report__form)) {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+/* the counts: plain names; since when under them, on the right */
+.core-report__counts .core-report__key {
+    font-weight: 400;
+}
+
+.core-report__since {
+    margin: 8px 0 0;
+    text-align: right;
+}
+
+/* reCAPTCHA under the form's messages */
+.core-report__form .core-report__recaptcha {
+    margin-top: 8px;
 }
 
 /* a form's counts: an icon before the text */

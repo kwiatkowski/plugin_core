@@ -88,15 +88,19 @@ final class DashboardWidget implements Module
     /** @return array{0: string, 1: string} the newest tag and its commit, cached */
     private static function coreNewest(): array
     {
+        // kept with the commit _Core was at then: an update since (also to a tag moved the same day) – asked again,
+        // not „newer” from the old answer for hours
         $cached = get_transient(self::CORE_LATEST);
+        $head = self::coreHead();
+        $parts = is_string($cached) ? explode('|', $cached) : [];
 
-        if (!is_string($cached) || !str_contains($cached, '|')) {
+        if (count($parts) !== 3 || $parts[2] !== $head) {
             [$tag, $hash] = self::newestTag((string) apply_filters('core/dashboard/core_repo', self::CORE_REPO));
-            $cached = $tag . '|' . $hash;
-            set_transient(self::CORE_LATEST, $cached, $tag !== '' ? 6 * HOUR_IN_SECONDS : HOUR_IN_SECONDS);
+            $parts = [$tag, $hash, $head];
+            set_transient(self::CORE_LATEST, implode('|', $parts), $tag !== '' ? 6 * HOUR_IN_SECONDS : HOUR_IN_SECONDS);
         }
 
-        [$tag, $hash] = explode('|', $cached, 2);
+        [$tag, $hash] = $parts;
 
         return [$tag, $hash];
     }
