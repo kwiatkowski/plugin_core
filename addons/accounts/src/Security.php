@@ -586,7 +586,7 @@ final class Security
             // a zero-width space before the dot: mail programs don't turn the domain into a blue link
             $shown = $value === $domain ? str_replace('.', '&#8203;.', esc_html($value)) : esc_html($value);
             $rows .= '<tr>'
-                . '<td style="padding:9px 0;border-top:1px solid #eef0e8;color:#646970;font-size:13px;width:120px;vertical-align:top">' . esc_html($label) . '</td>'
+                . '<td style="padding:9px 16px 9px 0;border-top:1px solid #eef0e8;color:#646970;font-size:13px;width:140px;vertical-align:top">' . esc_html($label) . '</td>'
                 . '<td style="padding:9px 0;border-top:1px solid #eef0e8;color:#1d2327;font-size:14px;font-weight:600">' . $shown . '</td>'
                 . '</tr>';
         }

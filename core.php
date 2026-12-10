@@ -5,7 +5,7 @@
  * Author: Marcin Kwiatkowski
  * Author URI: https://kwiatkowski.co
  * Text Domain: core
- * Version: 2026.12.08
+ * Version: 2026.12.10
  * Requires PHP: 8.1
  */
 
@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
 
 // the name the panel shows (menu, headings) – the plugin's header above says the same
 define('CORE_NAME', '_Core');
-define('CORE_VERSION', '2026.12.08');
+define('CORE_VERSION', '2026.12.10');
 define('CORE_FILE', __FILE__);
 define('CORE_DIR', __DIR__);
 define('CORE_URL', plugins_url('', __FILE__));
