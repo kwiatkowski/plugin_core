@@ -994,11 +994,13 @@
             var details = (row.details || []).length ? row.details : null;
 
             if (rows || details) {
-                var more = el('button', 'core-history__more', rows ? W.changes : W.details);
+                var more = el('button', 'core-history__more');
                 var drawer = el('div', 'core-history__drawer');
 
                 more.type = 'button';
                 more.setAttribute('aria-expanded', 'false');
+                // the words in their own span – only they are underlined on hover, not the arrow
+                more.appendChild(el('span', 'core-history__more-label', rows ? W.changes : W.details));
                 more.appendChild(icon('arrow-down-alt2'));
 
                 if (rows) {

@@ -18,7 +18,19 @@ if (!defined('ABSPATH')) {
 }
 
 // current – green, outdated – red, unknown – grey (the same pills as on the settings page)
-$pillState = static fn (string $status): string => ['current' => 'on', 'outdated' => 'off'][$status] ?? '';
+// a value with its state – as the packages' versions: ✓ up to date (the words in the tooltip), × behind (the words
+// beside it), plain while unknown
+$stated = static function (string $value, array $state): string {
+    $look = ['current' => 'current', 'outdated' => 'old'][$state['status']] ?? '';
+
+    if ($look === '') {
+        return '<span class="core-info__value">' . esc_html($value) . '</span><span class="core-info__pill">' . esc_html($state['label']) . '</span>';
+    }
+
+    $html = '<span class="core-package__version core-package__version--' . $look . '" title="' . esc_attr($state['label']) . '">' . esc_html($value) . '</span>';
+
+    return $look === 'old' ? $html . '<span class="core-info__pill core-info__pill--off">' . esc_html($state['label']) . '</span>' : $html;
+};
 ?>
 
 <div class="core-info">
@@ -80,13 +92,12 @@ $pillState = static fn (string $status): string => ['current' => 'on', 'outdated
 
         <div class="core-info__row">
             <span class="core-info__label">PHP</span>
-            <span class="core-info__value"><?php echo esc_html($environment['php']); ?></span>
+            <span class="core-package__version"><?php echo esc_html($environment['php']); ?></span>
         </div>
 
         <div class="core-info__row">
             <span class="core-info__label">WordPress</span>
-            <span class="core-info__value"><?php echo esc_html($environment['wordpress']); ?></span>
-            <span class="core-info__pill core-info__pill--<?php echo esc_attr($pillState($updates['core']['status'])); ?>"><?php echo esc_html($updates['core']['label']); ?></span>
+            <?php echo $stated((string) $environment['wordpress'], $updates['core']); ?>
         </div>
 
         <div class="core-info__row">
@@ -97,11 +108,10 @@ $pillState = static fn (string $status): string => ['current' => 'on', 'outdated
                     <?php esc_html_e('Wtyczki', 'core'); ?>
                 <?php endif; ?>
             </span>
-            <span class="core-info__value"><?php
-                /* translators: 1: must-use plugins, 2: regular plugins */
-                echo esc_html(sprintf(__('wymuszone: %1$s · zwykłe: %2$s', 'core'), number_format_i18n($updates['plugins']['forced']), number_format_i18n($updates['plugins']['installed'])));
-            ?></span>
-            <span class="core-info__pill core-info__pill--<?php echo esc_attr($pillState($updates['plugins']['status'])); ?>"><?php echo esc_html($updates['plugins']['label']); ?></span>
+            <?php
+            /* translators: 1: must-use plugins, 2: regular plugins */
+            echo $stated(sprintf(__('wymuszone: %1$s · zwykłe: %2$s', 'core'), number_format_i18n($updates['plugins']['forced']), number_format_i18n($updates['plugins']['installed'])), $updates['plugins']);
+            ?>
 
             <?php if ($updates['plugins']['names']): ?>
                 <ul class="core-info__names">

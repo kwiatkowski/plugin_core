@@ -121,11 +121,11 @@
 .core-info__env--development,
 .core-info__env--local { background: #3c8b3c; }
 
-/* ---- theme, project plugin, _Core: one column in a narrow widget, two when it's wide ---- */
+/* ---- theme, project plugin, _Core: one column in a narrow widget, two or three side by side when it is wider ---- */
 
 .core-info__packages {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
     column-gap: 24px;
     margin: 0;
     padding: 4px 20px 0;
@@ -283,6 +283,27 @@
     font-weight: 600;
     color: #50575e;
     background: #f0f0f1;
+}
+
+/* „Serwis” → Stan: the values at the right edge, one under another (as Treści's numbers), the state before them;
+   a value that doesn't fit beside them – on the next line, still on the right */
+.core-info:not(.core-errors) .core-info__row {
+    justify-content: flex-end;
+}
+
+.core-info:not(.core-errors) .core-info__row .core-info__label {
+    margin-right: auto;
+}
+
+.core-info:not(.core-errors) .core-info__row .core-info__value,
+.core-info:not(.core-errors) .core-info__row .core-package__version {
+    order: 2;
+    text-align: right;
+}
+
+.core-info:not(.core-errors) .core-info__row .core-info__pill {
+    order: 1;
+    margin-left: 0;
 }
 
 .core-info__pill--on { color: var(--core-accent-dark); background: rgba(148, 171, 76, .14); }

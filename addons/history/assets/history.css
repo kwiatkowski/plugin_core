@@ -628,7 +628,7 @@
 }
 
 .core-history__link:hover,
-.core-history__more:hover {
+.core-history__more:hover .core-history__more-label {
     text-decoration: underline;
 }
 
