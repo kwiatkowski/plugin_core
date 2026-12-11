@@ -59,6 +59,7 @@ final class DashboardWidget implements Module
     {
         add_action('admin_enqueue_scripts', [$this, 'enqueueAssets']);
         add_action('wp_ajax_core_widget', [$this, 'ajaxWidget']);
+        add_action('wp_ajax_core_errors_mark', [$this, 'ajaxMark']);
         add_action('admin_menu', [$this, 'deskMenu']);
         ErrorLog::boot();
         MailLog::boot();
@@ -176,10 +177,11 @@ final class DashboardWidget implements Module
     }
 
     /** „Błędy”: 404, PHP, the mails – today, 7 days, the list (ErrorLog); the cron's late jobs */
-    public function renderErrors($page = 1, $kind = 'all'): void
+    public function renderErrors($page = 1, $kind = 'all', $mark = ''): void
     {
         $kind = in_array($kind, ['all', ...ErrorLog::KINDS], true) ? $kind : 'all';
-        $errors = ErrorLog::overview(is_int($page) ? $page : 1, $kind);
+        $pickedMark = in_array($mark, [...ErrorLog::MARKS, 'any', 'none'], true) ? $mark : '';
+        $errors = ErrorLog::overview(is_int($page) ? $page : 1, $kind, $pickedMark);
         $cron = ErrorLog::cronLate();
 
         include Plugin::instance()->path('views/dashboard-errors.php');
@@ -384,7 +386,9 @@ final class DashboardWidget implements Module
         wp_register_style('core-day', \Core\Plugin::instance()->url('assets/css/day.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/day.css'));
         // the shared dropdown (assets/css/dropdown.css)
         wp_register_style('core-dropdown', \Core\Plugin::instance()->url('assets/css/dropdown.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/dropdown.css'));
-        wp_enqueue_style('core-dashboard', Plugin::instance()->url('assets/css/dashboard.css'), ['core-pager', 'core-chips', 'core-day', 'core-dropdown'], Plugin::instance()->assetVersion('assets/css/dashboard.css'));
+        // the shared flag button (assets/css/flag.css) – „Błędy”
+        wp_register_style('core-flag', \Core\Plugin::instance()->url('assets/css/flag.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/flag.css'));
+        wp_enqueue_style('core-dashboard', Plugin::instance()->url('assets/css/dashboard.css'), ['core-pager', 'core-chips', 'core-day', 'core-dropdown', 'core-flag'], Plugin::instance()->assetVersion('assets/css/dashboard.css'));
 
         // „Informacje o serwisie” and „Próby logowania” asked again every 30 s – „Historia” has its own (history.js)
         wp_enqueue_script('core-dashboard', Plugin::instance()->url('assets/js/dashboard.js'), [], Plugin::instance()->assetVersion('assets/js/dashboard.js'), true);
@@ -392,6 +396,8 @@ final class DashboardWidget implements Module
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('core_widget'),
             'poll' => 10,
+            'marks' => ['ok' => __('OK', 'core'), 'suspicious' => __('Podejrzane', 'core'), 'unclear' => __('Do wyjaśnienia', 'core')],
+            'markError' => __('Nie udało się oznaczyć błędu.', 'core'),
             'widgets' => ['info' => self::WIDGET_ID, 'logins' => self::LOGINS_ID, 'logins_all' => self::LOGINS_ALL_ID, 'errors' => self::ERRORS_ID, 'mails' => self::MAILS_ID],
         ]);
     }
@@ -434,6 +440,18 @@ final class DashboardWidget implements Module
         wp_send_json_success(['html' => $html]);
     }
 
+    /** AJAX: „Błędy” – an error marked (ok, suspicious, unclear) or its mark taken off – administrators */
+    public function ajaxMark(): void
+    {
+        if (!check_ajax_referer('core_widget', '_wpnonce', false) || !current_user_can('manage_options')) {
+            wp_send_json_error(null, 403);
+        }
+
+        $done = ErrorLog::setMark((int) ($_POST['id'] ?? 0), sanitize_key((string) wp_unslash($_POST['mark'] ?? '')));
+
+        $done ? wp_send_json_success() : wp_send_json_error(null, 400);
+    }
+
     /** @param array<string, mixed> $state page, kind, day, who – null: no such tile */
     private function drawTile(string $id, array $state): ?string
     {
@@ -449,7 +467,7 @@ final class DashboardWidget implements Module
         if ($id === 'info') {
             $this->render();
         } elseif ($id === 'errors' && current_user_can('manage_options')) {
-            $this->renderErrors($page, $kind);
+            $this->renderErrors($page, $kind, sanitize_key((string) ($state['mark'] ?? '')));
         } elseif ($id === 'mails' && current_user_can('manage_options')) {
             $this->renderMails($page, $kind, $day);
         } elseif (($id === 'logins' || $id === 'logins_all') && $limit) {

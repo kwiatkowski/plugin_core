@@ -22,6 +22,11 @@ $ago = static function (int $time): string {
     return wp_date('Y-m-d', $time) === wp_date('Y-m-d') ? wp_date('H:i', $time) : \Core\Support\Dates::dayLabel($time);
 };
 $mail = $errors['mail'];
+// the marks – as „Historia”'s (assets/css/flag.css)
+$marks = ['ok' => __('OK', 'core'), 'suspicious' => __('Podejrzane', 'core'), 'unclear' => __('Do wyjaśnienia', 'core')];
+$markIcons = ['ok' => 'yes', 'suspicious' => 'warning', 'unclear' => 'editor-help', '' => 'dismiss', 'any' => 'flag', 'none' => 'marker'];
+$markNames = ['any' => __('Oznaczone', 'core')] + $marks + ['none' => __('Bez oznaczenia', 'core')];
+$pickedMark ??= '';
 ?>
 
 <div class="core-info core-logins core-errors">
@@ -73,7 +78,7 @@ $mail = $errors['mail'];
 
     <!-- the errors of the last 7 days: a chip or a page – only this part reloads (dashboard.js) -->
     <div class="core-info__section core-logins__attempts" data-core-part="errors">
-        <?php if ($errors['kinds']['all']): ?>
+        <?php if ($errors['kinds']['all'] || $pickedMark !== ''): ?>
             <div class="core-logins__filters core-filterbar">
                 <div class="core-logins__chips core-filterbar__chips" role="tablist" aria-label="<?php esc_attr_e('Rodzaj błędów', 'core'); ?>">
                     <?php foreach ($names as $value => $label): ?>
@@ -98,11 +103,37 @@ $mail = $errors['mail'];
                         <?php endforeach; ?>
                     </div>
                 </div>
+
+                <?php if ($errors['marks']['any'] || $pickedMark !== '' || $kind !== 'all'): ?>
+                    <!-- „Oznaczenia ▾” – as „Historia”'s: the marked ones, each mark, the unmarked; × clears the filters -->
+                    <div class="core-dropdowns">
+                        <?php if ($errors['marks']['any'] || $pickedMark !== ''): ?>
+                            <div class="core-dropdown core-history__marks<?php echo $pickedMark !== '' ? ' is-chosen core-history__marks--' . esc_attr($pickedMark) : ''; ?>">
+                                <button type="button" class="core-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false" title="<?php echo esc_attr($pickedMark !== '' ? $markNames[$pickedMark] : __('Oznaczenia', 'core')); ?>">
+                                    <span class="dashicons dashicons-<?php echo esc_attr($pickedMark !== '' ? $markIcons[$pickedMark] : 'flag'); ?>" aria-hidden="true"></span>
+                                    <span class="core-dropdown__name"><?php echo esc_html($pickedMark !== '' ? $markNames[$pickedMark] : __('Oznaczenia', 'core')); ?></span>
+                                    <span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span>
+                                </button>
+                                <div class="core-dropdown__list" role="listbox" hidden>
+                                    <?php foreach ($markNames as $value => $label): ?>
+                                        <button type="button" class="core-dropdown__item core-history__flag-item--<?php echo esc_attr($value); ?><?php echo $pickedMark === $value ? ' is-on' : ''; ?>" role="option" aria-selected="<?php echo $pickedMark === $value ? 'true' : 'false'; ?>" data-core-markfilter="<?php echo esc_attr($value); ?>">
+                                            <span class="dashicons dashicons-<?php echo esc_attr($markIcons[$value]); ?>" aria-hidden="true"></span><span class="core-dropdown__name"><?php echo esc_html($label); ?></span><b><?php echo esc_html(number_format_i18n($errors['marks'][$value])); ?></b>
+                                        </button>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if ($pickedMark !== '' || $kind !== 'all'): ?>
+                            <button type="button" class="core-dropdowns__clear" data-core-clear title="<?php esc_attr_e('Wyczyść filtry', 'core'); ?>" aria-label="<?php esc_attr_e('Wyczyść filtry', 'core'); ?>"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
 
         <?php if (!$errors['items']): ?>
-            <p class="core-logins__faint"><?php echo esc_html($errors['kinds']['all'] ? __('Brak błędów tego rodzaju.', 'core') : __('Bez błędów w ostatnich 7 dniach.', 'core')); ?></p>
+            <p class="core-logins__faint"><?php echo esc_html($errors['kinds']['all'] ? __('Brak błędów spełniających warunki.', 'core') : __('Bez błędów w ostatnich 7 dniach.', 'core')); ?></p>
         <?php else: ?>
             <ul class="core-logins__list">
                 <?php $day = '';
@@ -111,7 +142,7 @@ $mail = $errors['mail'];
                         $day = wp_date('Y-m-d', $item['last']); ?>
                         <li class="core-day"><?php echo esc_html(\Core\Support\Dates::dayLabel($item['last'])); ?></li>
                     <?php endif; ?>
-                    <li class="core-logins__item core-logins__item--attempt core-logins__item--fail">
+                    <li class="core-logins__item core-logins__item--attempt core-logins__item--fail<?php echo isset($marks[$item['mark']]) ? ' is-marked core-errors__item--mark-' . esc_attr($item['mark']) : ''; ?>">
                         <span class="core-logins__face" title="<?php echo esc_attr($names[$item['kind']]); ?>">
                             <span class="core-logins__blank dashicons dashicons-<?php echo esc_attr($icons[$item['kind']]); ?>" aria-hidden="true"></span>
                             <span class="core-logins__badge dashicons dashicons-warning" aria-hidden="true"></span>
@@ -121,6 +152,22 @@ $mail = $errors['mail'];
                             <span class="core-logins__faint"><?php echo esc_html(implode(' · ', array_filter([$names[$item['kind']], $item['detail']]))); ?></span>
                         </span>
                         <span class="core-logins__time"><?php if ($item['count'] > 1): ?><b class="core-errors__count">×<?php echo esc_html(number_format_i18n($item['count'])); ?></b> · <?php endif; ?><?php echo esc_html(wp_date('H:i', $item['last'])); ?></span>
+                        <?php
+                        $mark = isset($marks[$item['mark']]) ? $item['mark'] : '';
+                        $flagTitle = $mark !== '' ? $marks[$mark] . ($item['marked'] !== '' ? ' – ' . $item['marked'] : '') : __('Oznacz', 'core');
+                        ?>
+                        <div class="core-dropdown core-history__flag<?php echo $mark !== '' ? ' core-history__flag--' . esc_attr($mark) : ''; ?>">
+                            <button type="button" class="core-history__flag-toggle" aria-haspopup="listbox" aria-expanded="false" title="<?php echo esc_attr($flagTitle); ?>" aria-label="<?php echo esc_attr($flagTitle); ?>">
+                                <span class="dashicons dashicons-<?php echo esc_attr($mark !== '' ? $markIcons[$mark] : 'flag'); ?>" aria-hidden="true"></span>
+                            </button>
+                            <div class="core-dropdown__list" role="listbox" hidden>
+                                <?php foreach ([...array_keys($marks), ''] as $value): ?>
+                                    <button type="button" class="core-dropdown__item core-history__flag-item--<?php echo esc_attr($value !== '' ? $value : 'none'); ?><?php echo $value === $mark ? ' is-on' : ''; ?>" role="option" aria-selected="<?php echo $value === $mark ? 'true' : 'false'; ?>" data-core-mark="<?php echo esc_attr($value); ?>" data-core-error="<?php echo esc_attr((string) $item['id']); ?>">
+                                        <span class="dashicons dashicons-<?php echo esc_attr($markIcons[$value]); ?>" aria-hidden="true"></span><span class="core-dropdown__name"><?php echo esc_html($value !== '' ? $marks[$value] : __('Bez oznaczenia', 'core')); ?></span>
+                                    </button>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
                     </li>
                 <?php endforeach; ?>
             </ul>

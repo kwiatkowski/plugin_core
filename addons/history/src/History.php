@@ -360,7 +360,9 @@ final class History implements Describes, Configurable
         wp_register_style('core-day', \Core\Plugin::instance()->url('assets/css/day.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/day.css'));
         // the shared dropdown (assets/css/dropdown.css)
         wp_register_style('core-dropdown', \Core\Plugin::instance()->url('assets/css/dropdown.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/dropdown.css'));
-        wp_enqueue_style('core-history', $core->url('addons/history/assets/history.css'), ['core-pager', 'core-chips', 'core-day', 'core-dropdown'], $core->assetVersion('addons/history/assets/history.css'));
+        // the shared flag button (assets/css/flag.css)
+        wp_register_style('core-flag', \Core\Plugin::instance()->url('assets/css/flag.css'), [], \Core\Plugin::instance()->assetVersion('assets/css/flag.css'));
+        wp_enqueue_style('core-history', $core->url('addons/history/assets/history.css'), ['core-pager', 'core-chips', 'core-day', 'core-dropdown', 'core-flag'], $core->assetVersion('addons/history/assets/history.css'));
         // in the head: the widget draws its first page right after its markup (views/widget.php), not after the page
         wp_enqueue_script('core-history', $core->url('addons/history/assets/history.js'), [], $core->assetVersion('addons/history/assets/history.js'), false);
         wp_localize_script('core-history', 'coreHistory', [

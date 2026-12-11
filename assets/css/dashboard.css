@@ -696,6 +696,32 @@ p.core-logins__faint {
     grid-template-columns: 28px 1fr auto;
 }
 
+/* „Błędy”: the flag (assets/css/flag.css) in its own column at the row's end; a marked row in the mark's colour,
+   reaching past the list's edge – as „Historia”'s */
+.core-logins__item--attempt:has(> .core-history__flag) {
+    grid-template-columns: 28px 1fr auto auto;
+}
+
+.core-errors .core-logins__item.is-marked {
+    margin: 4px -12px;
+    padding-right: 12px;
+    padding-left: 12px;
+    border-bottom-color: transparent;
+    border-radius: 6px;
+}
+
+.core-errors .core-logins__item:has(+ .is-marked) {
+    border-bottom-color: transparent;
+}
+
+.core-errors__item--mark-ok { background: #edf5e1; }
+.core-errors__item--mark-suspicious { background: #fcf0f1; }
+.core-errors__item--mark-unclear { background: #fcf5e3; }
+
+.core-errors .is-marked .core-history__flag-toggle {
+    background: #fff;
+}
+
 /* the attempt's kind – a key on the avatar: green logged in, red failed, dark red the address locked */
 .core-logins__face {
     position: relative;
@@ -953,6 +979,15 @@ p.core-logins__faint {
 
     .core-logins__attempts .core-logins__item:hover::before {
         opacity: 1;
+    }
+
+    .core-logins__attempts .core-logins__item.is-marked::before {
+        inset: 0;
+    }
+
+    /* the row with the open mark menu over the rows below it */
+    .core-logins__attempts .core-logins__item:has(.core-history__flag.is-open) {
+        z-index: 10;
     }
 }
 /* Logowanie's tab (Settings → _Core): all the attempts in a card as Historia's – the widget's colours, not its frame;

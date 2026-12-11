@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
  */
 final class ErrorLog
 {
-    private const VERSION = 1;
+    private const VERSION = 2;
 
     private const VERSION_OPTION = 'core_errors_db';
 
@@ -31,6 +31,9 @@ final class ErrorLog
 
     /** the kinds, in the chips' order */
     public const KINDS = ['404', 'php', 'mail'];
+
+    /** an administrator's word about an error – as „Historia”'s marks; it stays when the error comes again */
+    public const MARKS = ['ok', 'suspicious', 'unclear'];
 
     /** a scanner's guess, not a broken link: scripts, configs, backups, WordPress' own folders */
     private const SCANNER = '#(\.(php\d?|env|ini|sql|bak|old|log|ya?ml|cgi|asp|aspx|jsp|git|svn|DS_Store)$)|(^/(wp-admin|wp-includes|cgi-bin|vendor/|node_modules/|\.well-known/(?!assetlinks|apple))|/\.)|((^|/)(error_log|readme\.html|license\.txt|composer\.(json|lock)|package(-lock)?\.json)$)|(^/wp-content(/(uploads|plugins|themes))?/?$)|xmlrpc|wlwmanifest|phpmyadmin#i';
@@ -80,6 +83,8 @@ final class ErrorLog
   first int(10) unsigned NOT NULL DEFAULT 0,
   last int(10) unsigned NOT NULL DEFAULT 0,
   days text NULL,
+  mark varchar(20) NOT NULL DEFAULT '',
+  marked varchar(255) NOT NULL DEFAULT '',
   PRIMARY KEY  (id),
   UNIQUE KEY hash (hash),
   KEY last (last),
@@ -230,21 +235,24 @@ final class ErrorLog
      *   kinds: array<string, int>, page: int, pages: int, total: int, per: int, mail: ?array{last: int, detail: string}
      * }
      */
-    public static function overview(int $page = 1, string $kind = 'all'): array
+    public static function overview(int $page = 1, string $kind = 'all', string $mark = ''): array
     {
         global $wpdb;
 
         $periods = ['today' => array_fill_keys(self::KINDS, 0), 'week' => array_fill_keys(self::KINDS, 0)];
         $kinds = ['all' => 0] + array_fill_keys(self::KINDS, 0);
-        $out = ['periods' => $periods, 'items' => [], 'kinds' => $kinds, 'page' => 1, 'pages' => 1, 'total' => 0, 'per' => self::PER_PAGE, 'mail' => null];
+        $out = ['periods' => $periods, 'items' => [], 'kinds' => $kinds, 'marks' => ['any' => 0, 'none' => 0] + array_fill_keys(self::MARKS, 0), 'page' => 1, 'pages' => 1, 'total' => 0, 'per' => self::PER_PAGE, 'mail' => null];
 
-        if ((int) get_option(self::VERSION_OPTION) !== self::VERSION) {
+        // no table yet (nothing went wrong so far); an older one – its new columns added first
+        if (!get_option(self::VERSION_OPTION)) {
             return $out;
         }
 
+        self::install();
+
         $table = self::table();
         $since = (new \DateTimeImmutable('today', wp_timezone()))->modify('-6 days');
-        $rows = $wpdb->get_results($wpdb->prepare("SELECT kind, title, detail, last, days FROM {$table} WHERE last >= %d ORDER BY last DESC LIMIT 1000", $since->getTimestamp()));
+        $rows = $wpdb->get_results($wpdb->prepare("SELECT id, kind, title, detail, last, days, mark, marked FROM {$table} WHERE last >= %d ORDER BY last DESC LIMIT 1000", $since->getTimestamp()));
         $today = wp_date('Y-m-d');
         $from = $since->format('Y-m-d');
         $all = [];
@@ -265,21 +273,56 @@ final class ErrorLog
 
             $periods['today'][$row->kind] += (int) ($days[$today] ?? 0);
             $periods['week'][$row->kind] += $week;
-            $kinds['all']++;
-            $kinds[$row->kind]++;
-            $all[] = ['kind' => (string) $row->kind, 'title' => (string) $row->title, 'detail' => (string) $row->detail, 'count' => $week, 'last' => (int) $row->last];
+            $all[] = ['id' => (int) $row->id, 'kind' => (string) $row->kind, 'title' => (string) $row->title, 'detail' => (string) $row->detail, 'count' => $week, 'last' => (int) $row->last, 'mark' => (string) $row->mark, 'marked' => (string) $row->marked];
 
             if ($row->kind === 'mail' && $out['mail'] === null) {
                 $out['mail'] = ['last' => (int) $row->last, 'detail' => (string) $row->detail];
             }
         }
 
-        $found = array_values(array_filter($all, static fn (array $item): bool => $kind === 'all' || $item['kind'] === $kind));
+        // the mark filter: one of them, any (Oznaczone), none (Bez oznaczenia) – as „Historia”'s
+        $marked = static fn (array $item): bool => $mark === ''
+            || ($mark === 'any' ? $item['mark'] !== '' : ($mark === 'none' ? $item['mark'] === '' : $item['mark'] === $mark));
+        $ofKind = static fn (array $item): bool => $kind === 'all' || $item['kind'] === $kind;
+
+        // the kinds' counts with the mark chosen; the marks' with the kind chosen
+        $marks = $out['marks'];
+
+        foreach ($all as $item) {
+            if ($marked($item)) {
+                $kinds['all']++;
+                $kinds[$item['kind']]++;
+            }
+
+            if ($ofKind($item)) {
+                $marks[$item['mark'] !== '' && isset($marks[$item['mark']]) ? $item['mark'] : 'none']++;
+                $marks['any'] += $item['mark'] !== '' ? 1 : 0;
+            }
+        }
+
+        $found = array_values(array_filter($all, static fn (array $item): bool => $ofKind($item) && $marked($item)));
         $total = count($found);
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
         $page = min(max(1, $page), $pages);
 
-        return ['periods' => $periods, 'items' => array_slice($found, ($page - 1) * self::PER_PAGE, self::PER_PAGE), 'kinds' => $kinds, 'page' => $page, 'pages' => $pages, 'total' => $total, 'per' => self::PER_PAGE, 'mail' => $out['mail']];
+        return ['periods' => $periods, 'items' => array_slice($found, ($page - 1) * self::PER_PAGE, self::PER_PAGE), 'kinds' => $kinds, 'marks' => $marks, 'page' => $page, 'pages' => $pages, 'total' => $total, 'per' => self::PER_PAGE, 'mail' => $out['mail']];
+    }
+
+    /** An error marked (one of MARKS) or its mark taken off (''): who and when noted; false – no such error. */
+    public static function setMark(int $id, string $mark): bool
+    {
+        global $wpdb;
+
+        if ($id <= 0 || ($mark !== '' && !in_array($mark, self::MARKS, true)) || !get_option(self::VERSION_OPTION)) {
+            return false;
+        }
+
+        self::install();
+
+        $user = wp_get_current_user();
+        $marked = $mark === '' ? '' : trim($user->display_name . ' · ' . wp_date('d.m.Y H:i'));
+
+        return $wpdb->update(self::table(), ['mark' => $mark, 'marked' => $marked], ['id' => $id]) !== false;
     }
 
     /** @return array{count: int, oldest: int} the cron's jobs more than 10 minutes late – how many, since when */

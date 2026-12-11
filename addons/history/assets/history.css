@@ -984,56 +984,7 @@
     background: #fff;
 }
 
-/* 30px – as big as the round buttons of the bar above, so their centres are in one line */
-.core-history__flag-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border: 1px solid #dcdcde;
-    border-radius: 50%;
-    color: #a7aaad;
-    background: #fff;
-    cursor: pointer;
-}
 
-.core-history__flag-toggle:hover,
-.core-history__flag.is-open .core-history__flag-toggle {
-    border-color: #8c8f94;
-    color: #50575e;
-}
-
-.core-history__flag-toggle:focus-visible {
-    outline: 0;
-    box-shadow: 0 0 0 3px rgba(148, 171, 76, .35);
-}
-
-.core-history__flag-toggle .dashicons {
-    width: 16px;
-    height: 16px;
-    font-size: 16px;
-}
-
-.core-history__flag--ok .core-history__flag-toggle { border-color: #c5dca8; color: #3c6e1e; background: #edf5e1; }
-.core-history__flag--suspicious .core-history__flag-toggle { border-color: #f0b8b8; color: #b32d2e; background: #fcf0f1; }
-.core-history__flag--unclear .core-history__flag-toggle { border-color: #f0d9a0; color: #8a6100; background: #fcf5e3; }
-
-/* the marks' signs in the graphite list in their colours */
-.core-history__flag-item--ok > .dashicons { color: #8fc46a; }
-.core-history__flag-item--suspicious > .dashicons { color: #f08c8d; }
-.core-history__flag-item--unclear > .dashicons { color: #f0c255; }
-.core-history__flag-item--none > .dashicons { color: #a7aaad; }
-
-/* the marks' filter chosen: its sign in the mark's colour on the dark toggle */
-.core-history__marks--ok .core-dropdown__toggle .dashicons:first-child { color: #8fc46a; }
-.core-history__marks--suspicious .core-dropdown__toggle .dashicons:first-child { color: #f08c8d; }
-.core-history__marks--unclear .core-dropdown__toggle .dashicons:first-child { color: #f0c255; }
-
-.core-history__flag .core-dropdown__list {
-    min-width: 190px;
-}
 
 /* the row under the pointer: a faint shade reaching past the list's edge like „nowe” (a layer under the content, so
    the row doesn't move; on a tinted row – the same shade over its colour) */

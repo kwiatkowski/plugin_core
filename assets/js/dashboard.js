@@ -52,6 +52,8 @@
     // and the day and the person („Wszystkie dni ▾ | Wszyscy ▾”)
     var day = {};
     var who = {};
+    // „Błędy”: the marks' filter (Oznaczenia ▾)
+    var markFilter = {};
     // the list's loader (a click) stays at least this long – like „Historia”'s
     var LOADER_MIN = 400;
     // what lights up when something in it changed – the smallest whole thing, not a single number
@@ -155,6 +157,7 @@
         data.set('kind', kind[key] || 'all');
         data.set('day', day[key] || '');
         data.set('who', who[key] || '');
+        data.set('mark', markFilter[key] || '');
 
         var started = Date.now();
 
@@ -250,6 +253,7 @@
             data.set('state[' + key + '][kind]', kind[key] || 'all');
             data.set('state[' + key + '][day]', day[key] || '');
             data.set('state[' + key + '][who]', who[key] || '');
+            data.set('state[' + key + '][mark]', markFilter[key] || '');
         });
 
         var keys = Object.keys(insides);
@@ -289,7 +293,7 @@
 
         list.hidden = !on;
         menu.classList.toggle('is-open', on);
-        menu.querySelector('.core-dropdown__toggle').setAttribute('aria-expanded', on ? 'true' : 'false');
+        menu.querySelector('.core-dropdown__toggle, .core-history__flag-toggle').setAttribute('aria-expanded', on ? 'true' : 'false');
     }
 
     function ours(node) {
@@ -297,7 +301,7 @@
     }
 
     document.addEventListener('click', function (event) {
-        var toggle = event.target.closest ? event.target.closest('.core-dropdown__toggle') : null;
+        var toggle = event.target.closest ? event.target.closest('.core-dropdown__toggle, .core-history__flag-toggle') : null;
 
         Array.prototype.forEach.call(document.querySelectorAll('.core-dropdown.is-open'), function (menu) {
             if (ours(menu) && (!toggle || !menu.contains(toggle))) {
@@ -374,7 +378,7 @@
 
     // the pager, the chips and the dropdowns' choices – asked at once, with the list's loader
     document.addEventListener('click', function (event) {
-        var button = event.target.closest ? event.target.closest('[data-core-page], [data-core-kind], [data-core-day], [data-core-who], [data-core-clear]') : null;
+        var button = event.target.closest ? event.target.closest('[data-core-page], [data-core-kind], [data-core-day], [data-core-who], [data-core-markfilter], [data-core-clear]') : null;
 
         if (!button || button.disabled) {
             return;
@@ -389,6 +393,7 @@
                     kind[key] = 'all';
                     day[key] = '';
                     who[key] = '';
+                    markFilter[key] = '';
                     page[key] = 1;
                     markChart(button.closest('.inside'), '');
                 } else if (button.hasAttribute('data-core-kind')) {
@@ -401,6 +406,9 @@
                 } else if (button.hasAttribute('data-core-who')) {
                     who[key] = button.getAttribute('data-core-who');
                     page[key] = 1;
+                } else if (button.hasAttribute('data-core-markfilter')) {
+                    markFilter[key] = button.getAttribute('data-core-markfilter');
+                    page[key] = 1;
                 } else {
                     page[key] = Math.max(1, parseInt(button.getAttribute('data-core-page'), 10) || 1);
                 }
@@ -410,6 +418,43 @@
                 refresh(key, part ? part.getAttribute('data-core-part') : 'attempts');
             }
         });
+    });
+
+    // „Błędy”: a row's flag – the mark set (or taken off), then the list drawn again with it
+    document.addEventListener('click', function (event) {
+        var item = event.target.closest ? event.target.closest('[data-core-mark]') : null;
+
+        if (!item || !ours(item)) {
+            return;
+        }
+
+        event.preventDefault();
+
+        var menu = item.closest('.core-dropdown');
+        var data = new FormData();
+
+        openMenu(menu, false);
+        data.set('action', 'core_errors_mark');
+        data.set('_wpnonce', config.nonce);
+        data.set('id', item.getAttribute('data-core-error'));
+        data.set('mark', item.getAttribute('data-core-mark'));
+        fetching(item, true);
+
+        fetch(config.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
+            .then(function (response) { return response.json(); })
+            .then(function (json) {
+                if (!json || !json.success) {
+                    throw new Error('mark');
+                }
+
+                refresh('errors', 'errors');
+            })
+            .catch(function () {
+                if (window.coreNotice) {
+                    window.coreNotice(config.markError, true);
+                }
+            })
+            .finally(function () { fetching(menu, false); });
     });
 
     setInterval(all, (parseInt(config.poll, 10) || 10) * 1000);
