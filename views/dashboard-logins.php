@@ -281,20 +281,13 @@ $until = static function (int $time) use ($now): string {
         </div>
     <?php endif; ?>
 
-    <?php if ($stats['since'] || $settings): ?>
+    <?php if (!empty($full) && $stats['since']): ?>
     <div class="core-info__footer core-logins__footer">
         <?php if ($stats['since']): ?>
             <span class="core-info__note"><?php
                 /* translators: 1: date, 2: attempts, 3: lockouts */
                 echo esc_html(sprintf(__('razem od %1$s: %2$s prób, %3$s blokad', 'core'), wp_date('d.m.Y', $stats['since']), number_format_i18n($stats['fails']), number_format_i18n($stats['lockouts'])));
             ?></span>
-        <?php endif; ?>
-
-        <?php if ($settings): ?>
-            <!-- as „Historia”'s button: the settings tab's name and icon (addons/login/addon.php) -->
-            <a class="core-info__button core-info__settings" href="<?php echo esc_url($settings); ?>">
-                <span class="dashicons dashicons-lock" aria-hidden="true"></span><?php esc_html_e('Logowanie', 'core'); ?>
-            </a>
         <?php endif; ?>
     </div>
     <?php endif; ?>

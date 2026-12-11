@@ -34,7 +34,7 @@ final class GeneralSettings implements Configurable
     public static function parts(): array
     {
         return [
-            'dashboard' => [__('Widgety w kokpicie', 'core'), __('dla wszystkich zalogowanych; akcje i szczegóły tylko dla administratora', 'core')],
+            'dashboard' => [__('Pulpit', 'core'), __('nowy kokpit: „Kokpit” otwiera Pulpit z kaflami, po zalogowaniu start na nim; wyłączony – zwykły kokpit WordPressa', 'core')],
             'env-switcher' => [__('Przełącznik środowisk', 'core'), __('plakietka i menu środowisk w pasku administratora', 'core')],
             'scroll-top' => [__('Przewiń do góry', 'core'), __('okrągły przycisk w prawym dolnym rogu strony: podczas przewijania postęp w procentach, potem strzałka do góry', 'core')],
             'forms-slack' => [__('Formularze na Slacka', 'core'), __('wysłane formularze Contact Form 7 na kanał Slacka strony', 'core')],
@@ -113,43 +113,6 @@ final class GeneralSettings implements Configurable
             }
         }
         unset($field);
-
-        // the widgets one by one – right under „Widgety w kokpicie”
-        $at = array_search('dashboard', array_column($fields, 'key'), true);
-        $login = \Core\Plugin::instance()->module('login');
-        $widgets = [
-            [
-                'key' => 'widget_info',
-                'label' => __('Informacje o serwisie', 'core'),
-                'type' => 'checkbox',
-                'default' => true,
-                'caption' => __('włączony', 'core'),
-                'hint' => __('wersje, środowisko, aktualizacje; administrator – też moduły i ustawienia', 'core'),
-                'needs' => 'dashboard',
-                'section' => __('Funkcje', 'core'),
-            ],
-            [
-                'key' => 'widget_logins',
-                'label' => __('Próby logowania', 'core'),
-                'type' => 'checkbox',
-                'default' => true,
-                'caption' => __('włączony', 'core'),
-                'hint' => __('nieudane próby dziś i przez 7 dni; administrator – też adresy IP i odblokowanie', 'core'),
-                'needs' => 'dashboard',
-                'section' => __('Funkcje', 'core'),
-            ] + (!$login instanceof \Core\Addons\Login\Login || !Settings::get($login, 'limit') ? ['blocked' => __('Włącz moduł Logowanie i w nim Limit prób – bez niego nie ma czego liczyć.', 'core')] : []),
-            [
-                'key' => 'widget_history',
-                'label' => __('Historia', 'core'),
-                'type' => 'checkbox',
-                'default' => true,
-                'caption' => __('włączony', 'core'),
-                'hint' => __('ostatnie zdarzenia, dziś i 7 dni; inni niż administrator – tylko treści i media, bez adresów IP', 'core'),
-                'needs' => 'dashboard',
-                'section' => __('Funkcje', 'core'),
-            ] + (!\Core\Plugin::instance()->module('history') instanceof \Core\Addons\History\History ? ['blocked' => __('Włącz moduł Historia – bez niego nie ma czego pokazać.', 'core')] : []),
-        ];
-        array_splice($fields, $at === false ? count($fields) : $at + 1, 0, $widgets);
 
         $fields = [
             ...$fields,

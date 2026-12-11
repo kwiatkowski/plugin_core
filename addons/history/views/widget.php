@@ -75,17 +75,5 @@ $period = static function (string $label, array $numbers) use ($admin): void {
         </div>
         <nav class="core-history__pager core-pager" aria-label="<?php esc_attr_e('Strony historii', 'core'); ?>" hidden></nav>
     </div>
-
-    <div class="core-info__footer">
-        <?php if (!$admin): ?>
-            <span class="core-info__note"><?php esc_html_e('tylko treści i media – bez logowań, adresów IP, wtyczek i ustawień', 'core'); ?></span>
-        <?php endif; ?>
-
-        <?php if ($all): ?>
-            <a class="core-info__button core-info__settings" href="<?php echo esc_url($all); ?>">
-                <span class="dashicons dashicons-backup" aria-hidden="true"></span><?php esc_html_e('Historia', 'core'); ?>
-            </a>
-        <?php endif; ?>
-    </div>
 </div>
 <script>window.coreHistoryStart && window.coreHistoryStart(document.currentScript.previousElementSibling);</script>

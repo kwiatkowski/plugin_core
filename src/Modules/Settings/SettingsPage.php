@@ -616,7 +616,7 @@ final class SettingsPage implements Module
     /** the core modules' icon and one line about them, for Przegląd → Moduły */
     private const CORE = [
         'general' => ['admin-settings', 'Globalne ustawienia: pliki SVG i funkcje w tle – widget, przełącznik środowisk, przewiń do góry, formularze (Slack, wygląd maili), pola ACF, ochrona kont. Zabezpieczenia i aktualizacja z listy projektów działają zawsze.'],
-        'dashboard' => ['dashboard', 'Informacje o serwisie w kokpicie: wersje, środowisko, aktualizacje, użytkownicy.'],
+        'dashboard' => ['dashboard', 'Pulpit – start panelu: informacje o serwisie, treści, próby logowania, historia.'],
         'users' => ['admin-users', 'Zapisuje ostatnią aktywność zalogowanych – z tego liczba online.'],
         'account-guard' => ['shield', 'Nowe konta z najniższą rolą; administrator tylko z serwera.'],
         'hardening' => ['shield-alt', 'Zawsze włączone: zamknięte pingbacki, PHP zablokowane w uploads, kontrola bezpieczeństwa do raportu.'],
@@ -739,12 +739,12 @@ final class SettingsPage implements Module
         // dashboard
         $project = $dashboard instanceof DashboardWidget ? $dashboard->projectPluginFile() : null;
         $list['dashboard'] = [
-            'name' => __('Widget w kokpicie', 'core'),
+            'name' => __('Pulpit', 'core'),
             'state' => 'on',
             'status' => __('działa', 'core'),
             'about' => [
                 /* translators: %s: the plugin's name */
-                sprintf(__('„Informacje o serwisie” na górze kokpitu: motyw, plugin projektu i %s z wersjami.', 'core'), CORE_NAME),
+                sprintf(__('„Informacje o serwisie” na Pulpicie: motyw, plugin projektu i %s z wersjami.', 'core'), CORE_NAME),
                 __('Środowisko (WP_ENV) w kolorze przełącznika: production czerwone, staging pomarańczowe, development zielone.', 'core'),
                 __('Status WordPressa i wtyczek (aktualne / do aktualizacji), liczba użytkowników i online, wersja PHP.', 'core'),
             ],

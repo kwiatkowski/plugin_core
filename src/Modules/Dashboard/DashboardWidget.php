@@ -12,7 +12,8 @@ use Core\Plugin;
 use Core\Support\Package;
 
 /**
- * Dashboard widget "Informacje o serwisie": theme, the project plugin, _Core and the environment.
+ * „Pulpit” (Kokpit → Pulpit, the panel's start): the tiles „Serwis” (theme, the project plugin, _Core, the environment,
+ * the content in numbers), „Błędy” (ErrorLog), „Próby logowania” and „Historia” – no widgets on WordPress' own dashboard.
  *
  * The project plugin is the must-use plugin with `Core Role: project` in its header
  * (or, for older projects, the one whose name starts with the `project_plugin_prefix`).
@@ -40,6 +41,12 @@ final class DashboardWidget implements Module
 
     private const CORE_LATEST = 'core_latest_version';
 
+    /** „Błędy” – only on „Pulpit” (renderErrors), administrators */
+    public const ERRORS_ID = 'core_errors';
+
+    /** „Pulpit” – the same widgets as fixed columns, a page of its own (Kokpit stays as it is) */
+    public const DESK = 'core-desk';
+
     public function id(): string
     {
         return 'dashboard';
@@ -47,10 +54,173 @@ final class DashboardWidget implements Module
 
     public function boot(): void
     {
-        add_action('wp_dashboard_setup', [$this, 'register']);
         add_action('admin_enqueue_scripts', [$this, 'enqueueAssets']);
         add_action('wp_ajax_core_widget', [$this, 'ajaxWidget']);
+        add_action('admin_menu', [$this, 'deskMenu']);
+        ErrorLog::boot();
+        add_filter('submenu_file', [$this, 'deskCurrent']);
+        add_action('admin_head', [$this, 'deskMenuColour']);
+        add_filter('login_redirect', [$this, 'deskAfterLogin'], 20, 3);
+    }
 
+    /** the page hook of „Pulpit” – its scripts and styles as on Kokpit */
+    public static function deskHook(): string
+    {
+        return 'dashboard_page_' . self::DESK;
+    }
+
+    /** the address of „Pulpit” */
+    public static function deskUrl(): string
+    {
+        return admin_url('index.php?page=' . self::DESK);
+    }
+
+    /**
+     * „Pulpit” the first under Kokpit – WordPress sends Kokpit's own link to its first item, so Kokpit opens it; the
+     * dashboard of widgets is the second
+     */
+    public function deskMenu(): void
+    {
+        if (!$this->deskWidgets()) {
+            return;
+        }
+
+        add_submenu_page('index.php', __('Pulpit', 'core'), __('Pulpit', 'core'), (string) apply_filters('core/dashboard/capability', 'read'), self::DESK, [$this, 'renderDesk'], 0);
+    }
+
+    /** Kokpit (it opens „Pulpit”) in _Core's green in the menu – while not open nor under the pointer, WordPress' own then */
+    public function deskMenuColour(): void
+    {
+        if (!$this->deskWidgets()) {
+            return;
+        }
+
+        $off = '#adminmenu #menu-dashboard:not(.wp-has-current-submenu):not(:hover) > a';
+
+        echo '<style>' . $off . ',' . $off . ' .wp-menu-image,' . $off . ' .wp-menu-image::before{color:#94ab4c}</style>' . "\n";
+    }
+
+    /** on „Pulpit” its item under Kokpit marked as the current one (WordPress doesn't mark a page under index.php itself) */
+    public function deskCurrent(?string $file): ?string
+    {
+        global $plugin_page;
+
+        return $plugin_page === self::DESK ? self::DESK : $file;
+    }
+
+    /** after logging in to the panel's start – „Pulpit”; a page asked for (redirect_to) – that one */
+    public function deskAfterLogin(string $to, string $requested, $user): string
+    {
+        if (!$user instanceof \WP_User || !user_can($user, (string) apply_filters('core/dashboard/capability', 'read'))) {
+            return $to;
+        }
+
+        $start = [admin_url(), admin_url('index.php'), untrailingslashit(admin_url())];
+
+        return in_array($to, $start, true) && ($requested === '' || in_array($requested, $start, true)) ? self::deskUrl() : $to;
+    }
+
+    /** @return array<string, array{0: string, 1: callable}> the widgets switched on: id => [title, what draws it] */
+    private function deskWidgets(): array
+    {
+        $login = Plugin::instance()->module('login');
+        $limit = $login instanceof \Core\Addons\Login\Login ? $login->limit() : null;
+        $history = Plugin::instance()->module('history');
+        $widgets = [];
+
+        $widgets[self::WIDGET_ID] = [__('Serwis', 'core'), [$this, 'render']];
+
+        if (current_user_can('manage_options')) {
+            $widgets[self::ERRORS_ID] = [__('Błędy', 'core'), [$this, 'renderErrors']];
+        }
+
+        if ($limit) {
+            $widgets[self::LOGINS_ID] = [__('Próby logowania', 'core'), [$limit, 'renderWidget']];
+        }
+
+        if ($history instanceof \Core\Addons\History\History) {
+            $widgets[self::HISTORY_ID] = [__('Historia', 'core'), [$history, 'renderWidget']];
+        }
+
+        return $widgets;
+    }
+
+    /** „Błędy”: 404, PHP, the mails – today, 7 days, the list (ErrorLog); the cron's late jobs */
+    public function renderErrors($page = 1, $kind = 'all'): void
+    {
+        $kind = in_array($kind, ['all', ...ErrorLog::KINDS], true) ? $kind : 'all';
+        $errors = ErrorLog::overview(is_int($page) ? $page : 1, $kind);
+        $cron = ErrorLog::cronLate();
+
+        include Plugin::instance()->path('views/dashboard-errors.php');
+    }
+
+    /**
+     * a tile's buttons in its header – where its settings are (administrators); „Informacje o serwisie” also the
+     * updates while something is behind
+     *
+     * @return list<array{0: string, 1: string, 2: string, 3: bool}> [url, dashicon, label, primary]
+     */
+    private function deskActions(string $id): array
+    {
+        $settings = Plugin::instance()->module('settings') !== null && current_user_can(SettingsPage::capability());
+        $admin = $settings && current_user_can('manage_options');
+        $actions = [];
+
+        if ($id === self::WIDGET_ID) {
+            $updates = $this->updates();
+
+            if (!$updates['composer'] && $updates['url'] && ($updates['core']['status'] === 'outdated' || $updates['plugins']['status'] === 'outdated')) {
+                $actions[] = [$updates['url'], 'update', __('Aktualizacje', 'core'), true];
+            }
+
+            if ($settings) {
+                $actions[] = [SettingsPage::url(), 'admin-generic', CORE_NAME, false];
+            }
+        } elseif ($id === self::LOGINS_ID && $admin) {
+            $actions[] = [SettingsPage::url('login') . '#core_login_attempts_all', 'lock', __('Logowanie', 'core'), false];
+        } elseif ($id === self::HISTORY_ID && $admin) {
+            $actions[] = [SettingsPage::url('history'), 'backup', __('Historia', 'core'), false];
+        }
+
+        return $actions;
+    }
+
+    /**
+     * „Pulpit”: the widgets as columns – the same markup as on Kokpit (a postbox: the header, the inside), so their
+     * styles and scripts work as there; no folding, no moving (no postbox.js, no buttons)
+     */
+    public function renderDesk(): void
+    {
+        echo '<div class="wrap core-desk"><h1>' . esc_html__('Pulpit', 'core') . '</h1><div class="core-desk__grid">';
+
+        foreach ($this->deskWidgets() as $id => [$title, $draw]) {
+            echo '<div id="' . esc_attr($id) . '" class="postbox core-desk__tile">';
+            echo '<div class="postbox-header"><h2 class="hndle">' . esc_html($title) . '</h2>';
+
+            if ($actions = $this->deskActions($id)) {
+                echo '<div class="core-desk__actions">';
+
+                foreach ($actions as [$url, $icon, $label, $primary]) {
+                    printf(
+                        '<a class="core-desk__action%s" href="%s"><span class="dashicons dashicons-%s" aria-hidden="true"></span>%s</a>',
+                        $primary ? ' core-desk__action--primary' : '',
+                        esc_url($url),
+                        esc_attr($icon),
+                        esc_html($label)
+                    );
+                }
+
+                echo '</div>';
+            }
+
+            echo '</div>';
+            echo '<div class="inside">';
+            $draw();
+            echo '</div></div>';
+        }
+
+        echo '</div></div>';
     }
 
     /**
@@ -156,43 +326,13 @@ final class DashboardWidget implements Module
         return $newest ? [$newest[2], $newest[1]] : ['', ''];
     }
 
-    public function register(): void
-    {
-        // everybody who sees the dashboard – what they may do, the widgets decide (actions: administrators)
-        if (!current_user_can(apply_filters('core/dashboard/capability', 'read'))) {
-            return;
-        }
-
-        $general = Plugin::instance()->module('general');
-        $on = static fn (string $key): bool => !$general instanceof \Core\Contracts\Configurable || (bool) \Core\Support\Settings::get($general, $key);
-
-        if ($on('widget_info')) {
-            wp_add_dashboard_widget(self::WIDGET_ID, __('Informacje o serwisie', 'core'), [$this, 'render']);
-        }
-
-        $login = Plugin::instance()->module('login');
-        $limit = $login instanceof \Core\Addons\Login\Login ? $login->limit() : null;
-
-        if ($limit && $on('widget_logins')) {
-            wp_add_dashboard_widget(self::LOGINS_ID, __('Próby logowania', 'core'), [$limit, 'renderWidget']);
-        }
-
-        $history = Plugin::instance()->module('history');
-
-        if ($history instanceof \Core\Addons\History\History && $on('widget_history')) {
-            wp_add_dashboard_widget(self::HISTORY_ID, __('Historia', 'core'), [$history, 'renderWidget']);
-        }
-
-        $this->moveToTop();
-    }
-
     public function enqueueAssets(string $hook): void
     {
         // the dashboard – and Settings → _Core (all its tabs are on one page, switched without reloading: Logowanie's tab
         // shows all the attempts, Addons\Login\Login::renderTab)
         $loginTab = $hook === 'settings_page_' . \Core\Modules\Settings\SettingsPage::SLUG;
 
-        if ($hook !== 'index.php' && !$loginTab) {
+        if ($hook !== self::deskHook() && !$loginTab) {
             return;
         }
 
@@ -211,12 +351,16 @@ final class DashboardWidget implements Module
         wp_localize_script('core-dashboard', 'coreDashboard', [
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('core_widget'),
-            'poll' => 30,
-            'widgets' => ['info' => self::WIDGET_ID, 'logins' => self::LOGINS_ID, 'logins_all' => self::LOGINS_ALL_ID],
+            'poll' => 10,
+            'widgets' => ['info' => self::WIDGET_ID, 'logins' => self::LOGINS_ID, 'logins_all' => self::LOGINS_ALL_ID, 'errors' => self::ERRORS_ID],
         ]);
     }
 
     /** a widget's inside drawn again – the dashboard's script swaps it in when it changed */
+    /**
+     * a tile's inside drawn again – the page's script swaps in what changed. One tile (a click: a page, a filter) or
+     * several in one request (widget=batch, the refresh every 10 s): one WordPress start instead of one per tile.
+     */
     public function ajaxWidget(): void
     {
         if (!check_ajax_referer('core_widget', '_wpnonce', false) || !current_user_can(apply_filters('core/dashboard/capability', 'read'))) {
@@ -224,27 +368,57 @@ final class DashboardWidget implements Module
         }
 
         $id = sanitize_key((string) ($_POST['widget'] ?? ''));
+
+        if ($id === 'batch') {
+            $out = [];
+            $states = is_array($_POST['state'] ?? null) ? wp_unslash($_POST['state']) : [];
+
+            foreach ((array) ($_POST['widgets'] ?? []) as $key) {
+                $key = sanitize_key((string) $key);
+                $html = $this->drawTile($key, is_array($states[$key] ?? null) ? $states[$key] : []);
+
+                if ($html !== null) {
+                    $out[$key] = $html;
+                }
+            }
+
+            wp_send_json_success(['html' => $out]);
+        }
+
+        $html = $this->drawTile($id, wp_unslash($_POST));
+
+        if ($html === null) {
+            wp_send_json_error(null, 404);
+        }
+
+        wp_send_json_success(['html' => $html]);
+    }
+
+    /** @param array<string, mixed> $state page, kind, day, who – null: no such tile */
+    private function drawTile(string $id, array $state): ?string
+    {
         $login = Plugin::instance()->module('login');
         $limit = $login instanceof \Core\Addons\Login\Login ? $login->limit() : null;
+        $page = max(1, (int) ($state['page'] ?? 1));
+        $kind = sanitize_key((string) ($state['kind'] ?? 'all'));
+        $day = sanitize_text_field((string) ($state['day'] ?? ''));
+        $who = sanitize_user((string) ($state['who'] ?? ''));
 
         ob_start();
 
         if ($id === 'info') {
             $this->render();
+        } elseif ($id === 'errors' && current_user_can('manage_options')) {
+            $this->renderErrors($page, $kind);
         } elseif (($id === 'logins' || $id === 'logins_all') && $limit) {
-            $limit->renderWidget(
-                max(1, (int) ($_POST['page'] ?? 1)),
-                sanitize_key((string) ($_POST['kind'] ?? 'all')),
-                sanitize_text_field(wp_unslash((string) ($_POST['day'] ?? ''))),
-                sanitize_user(wp_unslash((string) ($_POST['who'] ?? ''))),
-                $id === 'logins_all' ? 'all' : 'week'
-            );
+            $limit->renderWidget($page, $kind, $day, $who, $id === 'logins_all' ? 'all' : 'week');
         } else {
             ob_end_clean();
-            wp_send_json_error(null, 404);
+
+            return null;
         }
 
-        wp_send_json_success(['html' => (string) ob_get_clean()]);
+        return (string) ob_get_clean();
     }
 
     public function render(): void
@@ -255,6 +429,7 @@ final class DashboardWidget implements Module
         $users = $this->users();
         $modules = $this->modules();
         $addons = $this->addons();
+        $content = ContentStats::collect($users['online'] ?? null);
         $settings = Plugin::instance()->module('settings') !== null && current_user_can(SettingsPage::capability());
         // the domain, not the site title – this environment address tells which copy it is
         $site = (string) wp_parse_url(home_url(), PHP_URL_HOST);
@@ -491,34 +666,5 @@ final class DashboardWidget implements Module
 
         /* translators: %d: number of plugins (5+, 11–14 …) */
         return sprintf(__('%d wymaga aktualizacji', 'core'), $count);
-    }
-
-    /** _Core's widgets first – one per column – unless the user arranged the dashboard themselves. */
-    private function moveToTop(): void
-    {
-        global $wp_meta_boxes;
-
-        if (get_user_option('meta-box-order_dashboard')) {
-            return;
-        }
-
-        // side by side, each at the top of its column: the site, the logins, the history
-        $targets = [self::WIDGET_ID => 'normal', self::LOGINS_ID => 'side', self::HISTORY_ID => 'column3'];
-
-        foreach (array_reverse($targets, true) as $id => $column) {
-            foreach (['normal', 'side', 'column3', 'column4'] as $from) {
-                foreach (['high', 'core', 'default', 'low'] as $priority) {
-                    if (!isset($wp_meta_boxes['dashboard'][$from][$priority][$id])) {
-                        continue;
-                    }
-
-                    $box = $wp_meta_boxes['dashboard'][$from][$priority][$id];
-                    unset($wp_meta_boxes['dashboard'][$from][$priority][$id]);
-                    $wp_meta_boxes['dashboard'][$column]['core'] = [$id => $box] + ($wp_meta_boxes['dashboard'][$column]['core'] ?? []);
-
-                    continue 3;
-                }
-            }
-        }
     }
 }

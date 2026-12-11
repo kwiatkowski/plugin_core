@@ -112,26 +112,9 @@ $pillState = static fn (string $status): string => ['current' => 'on', 'outdated
             <?php endif; ?>
         </div>
 
-        <?php if ($users): ?>
-            <div class="core-info__row">
-                <span class="core-info__label">
-                    <?php if (current_user_can('list_users')): ?>
-                        <a href="<?php echo esc_url(admin_url('users.php')); ?>"><?php esc_html_e('Użytkownicy', 'core'); ?></a>
-                    <?php else: ?>
-                        <?php esc_html_e('Użytkownicy', 'core'); ?>
-                    <?php endif; ?>
-                </span>
-                <span class="core-info__value"><?php echo esc_html(number_format_i18n($users['total'])); ?></span>
-                <span class="core-info__pill core-info__pill--<?php echo $users['online'] ? 'on' : ''; ?>">
-                    <?php
-                    /* translators: %s: number of users active in the last minutes */
-                    echo esc_html(sprintf(__('online: %s', 'core'), number_format_i18n($users['online'])));
-                    ?>
-                </span>
-            </div>
-        <?php endif; ?>
-
     </div>
+
+    <?php include __DIR__ . '/dashboard-content-table.php'; ?>
 
     <?php if ($settings): ?>
         <?php
@@ -162,18 +145,4 @@ $pillState = static fn (string $status): string => ['current' => 'on', 'outdated
             <?php endif; ?>
         </div>
     <?php endif; ?>
-
-    <div class="core-info__footer">
-        <?php if ($updates['composer']): ?>
-            <span class="core-info__note"><?php esc_html_e('Aktualizacje przez Composer', 'core'); ?></span>
-        <?php elseif ($updates['url'] && ($updates['core']['status'] === 'outdated' || $updates['plugins']['status'] === 'outdated')): ?>
-            <a class="core-info__button core-info__button--primary" href="<?php echo esc_url($updates['url']); ?>"><?php esc_html_e('Przejdź do aktualizacji', 'core'); ?></a>
-        <?php endif; ?>
-
-        <?php if ($settings): ?>
-            <a class="core-info__button core-info__settings" href="<?php echo esc_url(\Core\Modules\Settings\SettingsPage::url()); ?>">
-                <span class="dashicons dashicons-admin-generic" aria-hidden="true"></span><?php /* as the other widgets' buttons: just the name (Logowanie, Historia) */ echo esc_html(CORE_NAME); ?>
-            </a>
-        <?php endif; ?>
-    </div>
 </div>

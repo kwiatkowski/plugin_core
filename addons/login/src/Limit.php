@@ -629,7 +629,7 @@ final class Limit
         check_admin_referer('core_login_unlock');
         self::unlock(sanitize_text_field(wp_unslash((string) ($_POST['ip'] ?? ''))));
 
-        wp_safe_redirect(admin_url('index.php#core_login_attempts'));
+        wp_safe_redirect(\Core\Plugin::instance()->module('dashboard') !== null ? \Core\Modules\Dashboard\DashboardWidget::deskUrl() . '#core_login_attempts' : admin_url());
         exit;
     }
 

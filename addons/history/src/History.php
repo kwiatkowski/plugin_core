@@ -42,7 +42,7 @@ final class History implements Describes, Configurable
     {
         return [
             __('Kto, co i kiedy zmienił na stronie: treści, media, logowania, konta, wtyczki i ustawienia – z adresem IP, przeglądarką i tym, co było przed zmianą.', 'core'),
-            __('Lista z filtrami w tej zakładce i widget „Historia” w kokpicie; nowe zdarzenia pojawiają się same.', 'core'),
+            __('Lista z filtrami w tej zakładce i kafel „Historia” na Pulpicie; nowe zdarzenia pojawiają się same.', 'core'),
         ];
     }
 
@@ -346,7 +346,7 @@ final class History implements Describes, Configurable
     {
         $settings = $hook === 'settings_page_' . SettingsPage::SLUG;
 
-        if (!$settings && $hook !== 'index.php') {
+        if (!$settings && $hook !== \Core\Modules\Dashboard\DashboardWidget::deskHook()) {
             return;
         }
 
@@ -375,7 +375,7 @@ final class History implements Describes, Configurable
             'tabPer' => self::TAB_PER,
             'widgetPer' => self::WIDGET_PER,
             // seconds between the looks for new events and marks set elsewhere (another device) – only while the tab is visible
-            'poll' => 5,
+            'poll' => 10,
             'words' => [
                 'all' => __('Wszystko', 'core'),
                 'everybody' => __('Wszyscy', 'core'),

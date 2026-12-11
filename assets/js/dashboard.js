@@ -1,5 +1,5 @@
-/* _Core – the dashboard: „Informacje o serwisie” and „Próby logowania” asked again every 30 s (while the tab is in
-   sight, and at once when it comes back). Quietly: a small ring in the widget's title bar while asking, and of what came
+/* _Core – „Pulpit”: „Informacje o serwisie”, „Treści” and „Próby logowania” asked again every 10 s, all of them in one
+   request (while the tab is in sight, and at once when it comes back). Quietly: a small ring in the widget's title bar while asking, and of what came
    back only what changed is put in – those elements light up for a moment, as the new events in „Historia”.
    A page or a chip of „Próby logowania” (the user's own click) – the loader on that list.
    „Historia” keeps itself fresh (addons/history/assets/history.js), with the same ring (window.coreFetching). */
@@ -8,7 +8,7 @@
 
     // the ring in the title bar of the widget the element is in – asked by this script and by „Historia”
     var pending = new WeakMap();
-    var RING_MIN = 400;
+    var RING_MIN = 800;
 
     function fetching(element, on) {
         var box = element && element.closest ? element.closest('.postbox') : null;
@@ -176,46 +176,9 @@
                     busy(inside, false, part);
                 }
 
-                if (!json || !json.success) {
-                    return;
+                if (json && json.success) {
+                    apply(inside, json.data.html, part);
                 }
-
-                var holder = document.createElement('div');
-
-                holder.innerHTML = json.data.html;
-
-                if (part) {
-                    var old = inside.querySelector('[data-core-part="' + part + '"]');
-                    var fresh = holder.querySelector('[data-core-part="' + part + '"]');
-
-                    if (old && fresh) {
-                        old.replaceWith(fresh);
-                        return;
-                    }
-                }
-
-                var root = inside.querySelector('.core-info');
-                var next = holder.querySelector('.core-info');
-
-                if (!root || !next) {
-                    inside.innerHTML = json.data.html;
-                    return;
-                }
-
-                // the nonces don't count as a change
-                Array.prototype.forEach.call(next.querySelectorAll('input[name="_wpnonce"]'), function (input) {
-                    var mine = root.querySelector('input[name="_wpnonce"]');
-
-                    if (mine) {
-                        input.value = mine.value;
-                        input.setAttribute('value', mine.getAttribute('value'));
-                    }
-                });
-
-                var changed = [];
-
-                sync(root, next, changed);
-                light(changed);
             })
             .catch(function () {
                 if (part) {
@@ -225,12 +188,99 @@
             .finally(function () { fetching(inside, false); });
     }
 
+    // what came back put in: a part (a click) swapped whole; else only what changed, lit up for a moment
+    function apply(inside, html, part) {
+        var holder = document.createElement('div');
+
+        holder.innerHTML = html;
+
+        if (part) {
+            var old = inside.querySelector('[data-core-part="' + part + '"]');
+            var fresh = holder.querySelector('[data-core-part="' + part + '"]');
+
+            if (old && fresh) {
+                old.replaceWith(fresh);
+                return;
+            }
+        }
+
+        var root = inside.querySelector('.core-info');
+        var next = holder.querySelector('.core-info');
+
+        if (!root || !next) {
+            inside.innerHTML = html;
+            return;
+        }
+
+        // the nonces don't count as a change
+        Array.prototype.forEach.call(next.querySelectorAll('input[name="_wpnonce"]'), function (input) {
+            var mine = root.querySelector('input[name="_wpnonce"]');
+
+            if (mine) {
+                input.value = mine.value;
+                input.setAttribute('value', mine.getAttribute('value'));
+            }
+        });
+
+        var changed = [];
+
+        sync(root, next, changed);
+        light(changed);
+    }
+
+    // every tile on the page in one request – each with its page and filters; a tile with an open dropdown waits
     function all() {
         if (document.hidden) {
             return;
         }
 
-        Object.keys(config.widgets).forEach(function (key) { refresh(key); });
+        var insides = {};
+        var data = new FormData();
+
+        Object.keys(config.widgets).forEach(function (key) {
+            var inside = document.querySelector('#' + config.widgets[key] + ' .inside');
+
+            if (!inside || inside.closest('.closed') || inside.querySelector('.core-dropdown.is-open')) {
+                return;
+            }
+
+            insides[key] = inside;
+            data.append('widgets[]', key);
+            data.set('state[' + key + '][page]', String(page[key] || 1));
+            data.set('state[' + key + '][kind]', kind[key] || 'all');
+            data.set('state[' + key + '][day]', day[key] || '');
+            data.set('state[' + key + '][who]', who[key] || '');
+        });
+
+        var keys = Object.keys(insides);
+
+        if (!keys.length) {
+            return;
+        }
+
+        data.set('action', 'core_widget');
+        data.set('_wpnonce', config.nonce);
+        data.set('widget', 'batch');
+        keys.forEach(function (key) { fetching(insides[key], true); });
+
+        fetch(config.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
+            .then(function (response) { return response.json(); })
+            .then(function (json) {
+                if (!json || !json.success) {
+                    return;
+                }
+
+                keys.forEach(function (key) {
+                    // a tile clicked meanwhile (a page, a filter) – its own answer counts, not this one
+                    if (typeof json.data.html[key] === 'string' && !insides[key].querySelector('.is-loading')) {
+                        apply(insides[key], json.data.html[key]);
+                    }
+                });
+            })
+            .catch(function () {})
+            .finally(function () {
+                keys.forEach(function (key) { fetching(insides[key], false); });
+            });
     }
 
     // the dropdowns of these widgets („Historia” opens its own): one open at a time, a click elsewhere closes it
@@ -362,6 +412,6 @@
         });
     });
 
-    setInterval(all, (parseInt(config.poll, 10) || 30) * 1000);
+    setInterval(all, (parseInt(config.poll, 10) || 10) * 1000);
     document.addEventListener('visibilitychange', all);
 })();

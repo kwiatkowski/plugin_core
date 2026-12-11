@@ -1,7 +1,7 @@
 <?php
 /**
  * Addon Name: Historia
- * Description: Kto, co i kiedy zmienił na stronie – treści, media, logowania, konta, wtyczki i ustawienia. Lista z filtrami w zakładce i widget w kokpicie; zastępuje Simple History.
+ * Description: Kto, co i kiedy zmienił na stronie – treści, media, logowania, konta, wtyczki i ustawienia. Lista z filtrami w zakładce i kafel na Pulpicie; zastępuje Simple History.
  * Icon: backup
  */
 

@@ -445,7 +445,7 @@ final class Security
                 __('Próbowane loginy', 'core') => $who,
                 __('Urządzenie', 'core') => self::device((string) ($_SERVER['HTTP_USER_AGENT'] ?? '')),
                 __('Blokada', 'core') => wp_date('d.m.Y, H:i', (int) ($entry['u'] ?? time())) . ($long ? ' ' . __('(dłuższa)', 'core') : ''),
-                __('Uwaga', 'core') => __('kolejne blokady tego adresu przez dobę – bez wiadomości; odblokowanie – widget „Próby logowania” w kokpicie', 'core'),
+                __('Uwaga', 'core') => __('kolejne blokady tego adresu przez dobę – bez wiadomości; odblokowanie – kafel „Próby logowania” na Pulpicie', 'core'),
             ]),
             false
         );

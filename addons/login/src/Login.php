@@ -72,7 +72,7 @@ final class Login implements Configurable, Describes
 
         echo '<section id="' . esc_attr(\Core\Modules\Dashboard\DashboardWidget::LOGINS_ALL_ID) . '" class="core-set__card core-logins-all">';
         echo '<header class="core-set__head"><h3>' . esc_html__('Próby logowania', 'core') . '</h3></header>';
-        echo '<p class="core-set__section-about">' . esc_html__('Udane i nieudane logowania – wszystkie zapamiętane (ostatnie 100), nowe dochodzą same. Ostatnie 7 dni i wykres – widget „Próby logowania” w kokpicie.', 'core') . '</p>';
+        echo '<p class="core-set__section-about">' . esc_html__('Udane i nieudane logowania – wszystkie zapamiętane (ostatnie 100), nowe dochodzą same. Ostatnie 7 dni i wykres – kafel „Próby logowania” na Pulpicie.', 'core') . '</p>';
         echo '<div class="inside">';
         $this->limit->renderWidget(1, 'all', '', '', 'all');
         echo '</div></section>';
