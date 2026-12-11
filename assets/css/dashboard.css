@@ -4,7 +4,8 @@
 #core_dashboard,
 #core_login_attempts,
 #core_history,
-#core_errors {
+#core_errors,
+#core_mails {
     --core-accent: #94ab4c;
     --core-accent-dark: #88a24c;
     /* the settings' switch green */
@@ -45,7 +46,8 @@
 #core_dashboard .postbox-header,
 #core_login_attempts .postbox-header,
 #core_history .postbox-header,
-#core_errors .postbox-header {
+#core_errors .postbox-header,
+#core_mails .postbox-header {
     border-bottom: 0;
     background: #1d2327;
 }
@@ -57,14 +59,17 @@
 #core_history .postbox-header .hndle,
 #core_history .postbox-header .handle-actions button,
 #core_errors .postbox-header .hndle,
-#core_errors .postbox-header .handle-actions button {
+#core_mails .postbox-header .hndle,
+#core_errors .postbox-header .handle-actions button,
+#core_mails .postbox-header .handle-actions button {
     color: #fff;
 }
 
 #core_dashboard .inside,
 #core_login_attempts .inside,
 #core_history .inside,
-#core_errors .inside {
+#core_errors .inside,
+#core_mails .inside {
     margin: 0;
     padding: 0;
 }
@@ -958,8 +963,8 @@ p.core-logins__faint {
 .core-desk__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
-    grid-template-areas: "info logins history" "errors logins history";
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "info logins history" "info mails history" "errors mails history";
     gap: 20px;
     align-items: start;
     margin-top: 16px;
@@ -979,6 +984,25 @@ p.core-logins__faint {
 
 .core-desk #core_history {
     grid-area: history;
+}
+
+.core-desk #core_mails {
+    grid-area: mails;
+}
+
+/* „Maile”: the day chosen on the chart, beside „Wyczyść filtry” */
+.core-mails__day {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--core-muted);
+}
+
+.core-mails__day .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
 }
 
 .core-desk .postbox.core-desk__tile {
@@ -1045,8 +1069,8 @@ p.core-logins__faint {
 @media screen and (min-width: 1800px) {
     .core-desk__grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        grid-template-rows: auto;
-        grid-template-areas: "info errors logins history";
+        grid-template-rows: auto 1fr;
+        grid-template-areas: "info errors logins history" "info errors mails history";
     }
 }
 
@@ -1054,7 +1078,7 @@ p.core-logins__faint {
     .core-desk__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-rows: auto auto 1fr;
-        grid-template-areas: "info logins" "info history" "errors history";
+        grid-template-areas: "info logins" "info mails" "errors history";
     }
 }
 
@@ -1062,7 +1086,7 @@ p.core-logins__faint {
     .core-desk__grid {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: none;
-        grid-template-areas: "info" "errors" "logins" "history";
+        grid-template-areas: "info" "errors" "logins" "mails" "history";
     }
 }
 
@@ -1082,6 +1106,10 @@ p.core-logins__faint {
     font-weight: 400;
     white-space: nowrap;
     border-top: 1px dashed var(--core-border);
+}
+
+.core-content__table tbody tr:last-child > * {
+    padding-bottom: 0;
 }
 
 .core-content__table thead th {
@@ -1107,7 +1135,7 @@ p.core-logins__faint {
 
 .core-content__name {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 8px;
     font-weight: 600;
 }
@@ -1117,6 +1145,7 @@ p.core-logins__faint {
     height: 18px;
     font-size: 18px;
     color: var(--core-accent-dark);
+    align-self: center;
 }
 
 .core-content__name a {
@@ -1130,9 +1159,8 @@ p.core-logins__faint {
 }
 
 .core-content__states {
-    display: block;
-    margin: 2px 0 0 26px;
     font-size: 12px;
+    font-weight: 400;
     color: var(--core-hint);
 }
 

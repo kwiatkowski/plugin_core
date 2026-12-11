@@ -140,6 +140,27 @@ final class ContentStats
             $periods['week']['comments'] = (int) ($new->w ?? 0);
         }
 
+        // the forms (Contact Form 7) – how many; sent in 24 hours and 7 days, spam and failed under the name
+        if (class_exists(\WPCF7_ContactForm::class) && current_user_can('wpcf7_read_contact_forms')) {
+            $forms = (int) (wp_count_posts('wpcf7_contact_form')->publish ?? 0);
+
+            if ($forms > 0) {
+                $sent = \Core\Modules\Report\Forms::recent();
+
+                $rows[] = [
+                    'key' => 'forms',
+                    'label' => __('Formularze', 'core'),
+                    'icon' => 'email',
+                    'url' => admin_url('admin.php?page=wpcf7'),
+                    'total' => $forms,
+                    'day' => $sent['day'],
+                    'week' => $sent['week'],
+                    'states' => array_filter(['spam' => $sent['spam'], 'failed' => $sent['failed']]),
+                    'hint' => __('wysłane wiadomości', 'core'),
+                ];
+            }
+        }
+
         // the users – how many, registered in the last 24 hours and 7 days; online (UserActivity) under the name
         if (current_user_can('list_users')) {
             $new = $wpdb->get_row($wpdb->prepare(

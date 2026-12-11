@@ -22,6 +22,7 @@ $states = [
     'moderated' => [__('do moderacji', 'core'), __('do moderacji', 'core'), __('do moderacji', 'core')],
     'spam' => [__('spam', 'core'), __('spam', 'core'), __('spam', 'core')],
     'online' => [__('online', 'core'), __('online', 'core'), __('online', 'core')],
+    'failed' => [__('niewysłana', 'core'), __('niewysłane', 'core'), __('niewysłanych', 'core')],
 ];
 ?>
 
@@ -42,7 +43,6 @@ $states = [
                             <span class="core-content__name">
                                 <span class="dashicons dashicons-<?php echo esc_attr($row['icon']); ?>" aria-hidden="true"></span>
                                 <a href="<?php echo esc_url($row['url']); ?>"><?php echo esc_html($row['label']); ?></a>
-                            </span>
                             <?php if ($row['states']): ?>
                                 <span class="core-content__states"><?php
                                     echo esc_html(implode(' · ', array_map(
@@ -52,10 +52,11 @@ $states = [
                                     )));
                                 ?></span>
                             <?php endif; ?>
+                            </span>
                         </th>
                         <td><?php echo esc_html(number_format_i18n($row['total'])); ?></td>
                         <?php foreach (['day', 'week'] as $key): ?>
-                            <td class="<?php echo $row[$key] > 0 ? 'core-content__new' : 'core-content__none'; ?>"><?php echo $row[$key] > 0 ? esc_html('+' . number_format_i18n($row[$key])) : '–'; ?></td>
+                            <td class="<?php echo $row[$key] > 0 ? 'core-content__new' : 'core-content__none'; ?>"<?php echo isset($row['hint']) ? ' title="' . esc_attr($row['hint']) . '"' : ''; ?>><?php echo $row[$key] > 0 ? esc_html('+' . number_format_i18n($row[$key])) : '–'; ?></td>
                         <?php endforeach; ?>
                     </tr>
                 <?php endforeach; ?>

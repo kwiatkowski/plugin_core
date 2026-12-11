@@ -44,6 +44,9 @@ final class DashboardWidget implements Module
     /** „Błędy” – only on „Pulpit” (renderErrors), administrators */
     public const ERRORS_ID = 'core_errors';
 
+    /** „Maile” – only on „Pulpit” (renderMails), administrators */
+    public const MAILS_ID = 'core_mails';
+
     /** „Pulpit” – the same widgets as fixed columns, a page of its own (Kokpit stays as it is) */
     public const DESK = 'core-desk';
 
@@ -58,6 +61,7 @@ final class DashboardWidget implements Module
         add_action('wp_ajax_core_widget', [$this, 'ajaxWidget']);
         add_action('admin_menu', [$this, 'deskMenu']);
         ErrorLog::boot();
+        MailLog::boot();
         add_filter('submenu_file', [$this, 'deskCurrent']);
         add_action('admin_head', [$this, 'deskMenuColour']);
         add_filter('login_redirect', [$this, 'deskAfterLogin'], 20, 3);
@@ -95,6 +99,19 @@ final class DashboardWidget implements Module
                 $submenu['index.php'][$key][0] = __('Kokpit', 'core');
             }
         }
+
+        // and the site itself – „Strona główna” right after them
+        $items = [];
+
+        foreach ($submenu['index.php'] ?? [] as $item) {
+            $items[] = $item;
+
+            if (($item[2] ?? '') === 'index.php') {
+                $items[] = [__('Strona główna', 'core'), 'read', home_url('/')];
+            }
+        }
+
+        $submenu['index.php'] = $items;
     }
 
     /** Kokpit (it opens „Pulpit”) in _Core's green in the menu – while not open nor under the pointer, WordPress' own then */
@@ -147,6 +164,10 @@ final class DashboardWidget implements Module
             $widgets[self::LOGINS_ID] = [__('Próby logowania', 'core'), [$limit, 'renderWidget']];
         }
 
+        if (current_user_can('manage_options')) {
+            $widgets[self::MAILS_ID] = [__('Maile', 'core'), [$this, 'renderMails']];
+        }
+
         if ($history instanceof \Core\Addons\History\History) {
             $widgets[self::HISTORY_ID] = [__('Historia', 'core'), [$history, 'renderWidget']];
         }
@@ -162,6 +183,16 @@ final class DashboardWidget implements Module
         $cron = ErrorLog::cronLate();
 
         include Plugin::instance()->path('views/dashboard-errors.php');
+    }
+
+    /** „Maile”: sent and failed – 7 and 30 days, the 7 days' chart, the list (MailLog) */
+    public function renderMails($page = 1, $kind = 'all', $day = ''): void
+    {
+        $kind = in_array($kind, MailLog::KINDS, true) ? $kind : 'all';
+        $pickedDay = is_string($day) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) ? $day : '';
+        $mails = MailLog::overview(is_int($page) ? $page : 1, $kind, $pickedDay);
+
+        include Plugin::instance()->path('views/dashboard-mails.php');
     }
 
     /**
@@ -361,7 +392,7 @@ final class DashboardWidget implements Module
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('core_widget'),
             'poll' => 10,
-            'widgets' => ['info' => self::WIDGET_ID, 'logins' => self::LOGINS_ID, 'logins_all' => self::LOGINS_ALL_ID, 'errors' => self::ERRORS_ID],
+            'widgets' => ['info' => self::WIDGET_ID, 'logins' => self::LOGINS_ID, 'logins_all' => self::LOGINS_ALL_ID, 'errors' => self::ERRORS_ID, 'mails' => self::MAILS_ID],
         ]);
     }
 
@@ -419,6 +450,8 @@ final class DashboardWidget implements Module
             $this->render();
         } elseif ($id === 'errors' && current_user_can('manage_options')) {
             $this->renderErrors($page, $kind);
+        } elseif ($id === 'mails' && current_user_can('manage_options')) {
+            $this->renderMails($page, $kind, $day);
         } elseif (($id === 'logins' || $id === 'logins_all') && $limit) {
             $limit->renderWidget($page, $kind, $day, $who, $id === 'logins_all' ? 'all' : 'week');
         } else {
@@ -518,7 +551,8 @@ final class DashboardWidget implements Module
         $addons = [];
 
         foreach (Plugin::instance()->modules() as $id => $module) {
-            if (!$module instanceof Describes) {
+            // the parts switched in Ustawienia ogólne → Funkcje (Pola strony, Wygląd maili …) – inside its chip, not their own
+            if (!$module instanceof Describes || in_array((string) $id, [...GeneralSettings::PARTS, 'hardening', 'update'], true)) {
                 continue;
             }
 

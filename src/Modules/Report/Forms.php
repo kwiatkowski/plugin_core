@@ -203,6 +203,35 @@ final class Forms {
         return is_array($stats) ? $stats : [];
     }
 
+    /**
+     * The submissions of all forms lately – sent in 24 hours and in 7 days, spam and failed in 7 days.
+     *
+     * @return array{day: int, week: int, spam: int, failed: int}
+     */
+    public static function recent(): array {
+        $now = time();
+        $out = ['day' => 0, 'week' => 0, 'spam' => 0, 'failed' => 0];
+
+        foreach (self::stats() as $entry) {
+            foreach ((array) ($entry['recent'] ?? []) as $hit) {
+                [$time, $status] = [(int) ($hit[0] ?? 0), (string) ($hit[1] ?? '')];
+
+                if ($time < $now - WEEK_IN_SECONDS) {
+                    continue;
+                }
+
+                if ($status === 'sent') {
+                    $out['week']++;
+                    $out['day'] += $time >= $now - DAY_IN_SECONDS ? 1 : 0;
+                } elseif (isset($out[$status])) {
+                    $out[$status]++;
+                }
+            }
+        }
+
+        return $out;
+    }
+
     /** @param mixed $error */
     public static function onMailFailed($error): void {
         if ($error instanceof \WP_Error) {
@@ -249,6 +278,11 @@ final class Forms {
 
         $stats[$id]['total'][$status] = (int) ($stats[$id]['total'][$status] ?? 0) + 1;
         $stats[$id]['days'][$day][$status] = (int) ($stats[$id]['days'][$day][$status] ?? 0) + 1;
+
+        // each submission's time and outcome for the last 7 days („Pulpit” → Treści: 24 h and 7 days exactly)
+        $weekAgo = time() - WEEK_IN_SECONDS;
+        $stats[$id]['recent'] = array_slice(array_values(array_filter((array) ($stats[$id]['recent'] ?? []), static fn ($hit): bool => (int) ($hit[0] ?? 0) >= $weekAgo)), -500);
+        $stats[$id]['recent'][] = [time(), $status];
 
         if ($status === 'failed') {
             $stats[$id]['lastError'] = [
