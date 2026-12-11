@@ -33,7 +33,7 @@ final class ErrorLog
     public const KINDS = ['404', 'php', 'mail'];
 
     /** a scanner's guess, not a broken link: scripts, configs, backups, WordPress' own folders */
-    private const SCANNER = '#(\.(php\d?|env|ini|sql|bak|old|log|ya?ml|cgi|asp|aspx|jsp|git|svn|DS_Store)$)|(^/(wp-admin|wp-includes|cgi-bin|\.well-known/(?!assetlinks|apple))|/\.)|xmlrpc|wlwmanifest|phpmyadmin#i';
+    private const SCANNER = '#(\.(php\d?|env|ini|sql|bak|old|log|ya?ml|cgi|asp|aspx|jsp|git|svn|DS_Store)$)|(^/(wp-admin|wp-includes|cgi-bin|\.well-known/(?!assetlinks|apple))|/\.)|((^|/)(error_log|readme\.html|license\.txt|composer\.(json|lock)|package(-lock)?\.json)$)|(^/wp-content(/(uploads|plugins|themes))?/?$)|xmlrpc|wlwmanifest|phpmyadmin#i';
 
     /** @var array<string, array{kind: string, title: string, detail: string}> what this request saw */
     private static array $buffer = [];
