@@ -33,11 +33,11 @@ $max = max(1, ...array_column($days, 'count'), ...array_column($days, 'ok'));
                 <div class="core-logins__stats">
                     <div class="core-logins__stat" title="<?php esc_attr_e('wysłane maile', 'core'); ?>">
                         <b><?php echo esc_html(number_format_i18n($sent)); ?></b>
-                        <span><?php echo esc_html($plural($sent, [__('wysłany', 'core'), __('wysłane', 'core'), __('wysłanych', 'core')])); ?></span>
+                        <span><?php echo esc_html($plural($sent, [__('udany', 'core'), __('udane', 'core'), __('udanych', 'core')])); ?></span>
                     </div>
                     <div class="core-logins__stat<?php echo $failed > 0 ? ' core-logins__stat--warn' : ''; ?>" title="<?php esc_attr_e('maile, których nie udało się wysłać', 'core'); ?>">
                         <b><?php echo esc_html(number_format_i18n($failed)); ?></b>
-                        <span><?php echo esc_html($plural($failed, [__('niewysłany', 'core'), __('niewysłane', 'core'), __('niewysłanych', 'core')])); ?></span>
+                        <span><?php echo esc_html($plural($failed, [__('nieudany', 'core'), __('nieudane', 'core'), __('nieudanych', 'core')])); ?></span>
                     </div>
                 </div>
             </div>

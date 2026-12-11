@@ -142,7 +142,7 @@ $pickedMark ??= '';
                         $day = wp_date('Y-m-d', $item['last']); ?>
                         <li class="core-day"><?php echo esc_html(\Core\Support\Dates::dayLabel($item['last'])); ?></li>
                     <?php endif; ?>
-                    <li class="core-logins__item core-logins__item--attempt core-logins__item--fail<?php echo isset($marks[$item['mark']]) ? ' is-marked core-errors__item--mark-' . esc_attr($item['mark']) : ''; ?>">
+                    <li class="core-logins__item core-logins__item--attempt core-logins__item--fail">
                         <span class="core-logins__face" title="<?php echo esc_attr($names[$item['kind']]); ?>">
                             <span class="core-logins__blank dashicons dashicons-<?php echo esc_attr($icons[$item['kind']]); ?>" aria-hidden="true"></span>
                             <span class="core-logins__badge dashicons dashicons-warning" aria-hidden="true"></span>

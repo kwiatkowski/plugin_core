@@ -699,30 +699,10 @@ p.core-logins__faint {
     grid-template-columns: 28px 1fr auto;
 }
 
-/* „Błędy”: the flag (assets/css/flag.css) in its own column at the row's end; a marked row in the mark's colour,
-   reaching past the list's edge – as „Historia”'s */
+/* „Błędy”: the flag (assets/css/flag.css) in its own column at the row's end – the mark only in its colour, the row
+   stays as it is */
 .core-logins__item--attempt:has(> .core-history__flag) {
     grid-template-columns: 28px 1fr auto auto;
-}
-
-.core-errors .core-logins__item.is-marked {
-    margin: 4px -12px;
-    padding-right: 12px;
-    padding-left: 12px;
-    border-bottom-color: transparent;
-    border-radius: 6px;
-}
-
-.core-errors .core-logins__item:has(+ .is-marked) {
-    border-bottom-color: transparent;
-}
-
-.core-errors__item--mark-ok { background: #edf5e1; }
-.core-errors__item--mark-suspicious { background: #fcf0f1; }
-.core-errors__item--mark-unclear { background: #fcf5e3; }
-
-.core-errors .is-marked .core-history__flag-toggle {
-    background: #fff;
 }
 
 /* the attempt's kind – a key on the avatar: green logged in, red failed, dark red the address locked */
@@ -984,10 +964,6 @@ p.core-logins__faint {
         opacity: 1;
     }
 
-    .core-logins__attempts .core-logins__item.is-marked::before {
-        inset: 0;
-    }
-
     /* the row with the open mark menu over the rows below it */
     .core-logins__attempts .core-logins__item:has(.core-history__flag.is-open) {
         z-index: 10;
@@ -1062,6 +1038,132 @@ p.core-logins__faint {
     width: 16px;
     height: 16px;
     font-size: 16px;
+}
+
+/* the title and, on its right, the columns and „Ułóż kafle” (assets/js/desk.js) */
+.core-desk__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+}
+
+.core-desk__layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.core-desk__layout[hidden] {
+    display: none;
+}
+
+.core-desk__layout-label {
+    margin-right: 2px;
+    font-size: 12px;
+    color: #646970;
+}
+
+.core-desk__arrange {
+    margin-left: 10px;
+}
+
+.core-desk__arrange .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+}
+
+/* „Przywróć” – only while arranging */
+.core-desk__reset {
+    display: none;
+    padding: 0 4px;
+    border: 0;
+    font-size: 12px;
+    color: #646970;
+    text-decoration: underline;
+    background: none;
+    cursor: pointer;
+}
+
+.core-desk__reset:hover {
+    color: #1d2327;
+}
+
+.core-desk__head:has(+ .is-arranging) .core-desk__reset {
+    display: inline;
+}
+
+/* the columns chosen: each a column of its own tiles, as high as they are */
+.core-desk__grid.is-custom {
+    display: flex;
+    align-items: flex-start;
+}
+
+.core-desk__col {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+/* arranging: the columns outlined (an empty one can still take a tile), the arrows in the headers, the header held */
+.core-desk__grid.is-arranging .core-desk__col {
+    align-self: stretch;
+    min-height: 120px;
+    padding: 8px;
+    margin: -8px;
+    border: 2px dashed #c3c4c7;
+    border-radius: 14px;
+}
+
+.core-desk__grid.is-arranging {
+    gap: 36px;
+}
+
+.core-desk__move {
+    display: none;
+    flex: none;
+    gap: 4px;
+    padding-right: 12px;
+}
+
+.core-desk__grid.is-arranging .core-desk__move {
+    display: flex;
+}
+
+.core-desk__grid.is-arranging .core-desk__actions {
+    display: none;
+}
+
+.core-desk__move .core-desk__action {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+    background: none;
+    cursor: pointer;
+}
+
+.core-desk__grid.is-arranging .postbox-header {
+    cursor: grab;
+}
+
+.core-desk__tile.is-dragged {
+    opacity: .4;
+}
+
+@media screen and (max-width: 960px) {
+    .core-desk__grid.is-custom {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .core-desk__layout {
+        display: none;
+    }
 }
 
 .core-desk .postbox.core-desk__tile {

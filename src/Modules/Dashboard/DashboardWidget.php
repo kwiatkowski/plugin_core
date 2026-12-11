@@ -234,7 +234,22 @@ final class DashboardWidget implements Module
      */
     public function renderDesk(): void
     {
-        echo '<div class="wrap core-desk"><h1>' . esc_html__('Pulpit', 'core') . '</h1><div class="core-desk__grid">';
+        echo '<div class="wrap core-desk"><div class="core-desk__head"><h1>' . esc_html__('Pulpit', 'core') . '</h1>';
+
+        // the columns and the tiles' order – this browser's own (assets/js/desk.js shows it)
+        echo '<div class="core-desk__layout" hidden><span class="core-desk__layout-label">' . esc_html__('Kolumny', 'core') . '</span>';
+
+        foreach ([0 => __('Auto', 'core'), 2 => '2', 3 => '3', 4 => '4'] as $cols => $label) {
+            printf('<button type="button" class="core-chip" data-core-cols="%d" aria-pressed="false"%s>%s</button>', $cols, $cols ? '' : ' title="' . esc_attr__('Układ zależny od szerokości ekranu', 'core') . '"', esc_html($label));
+        }
+
+        printf(
+            '<button type="button" class="core-chip core-desk__arrange" data-core-arrange aria-pressed="false" data-label="%1$s" data-done="%2$s"><span class="dashicons dashicons-move" aria-hidden="true"></span><span class="core-desk__arrange-name">%1$s</span></button>',
+            esc_attr__('Ułóż kafle', 'core'),
+            esc_attr__('Gotowe', 'core')
+        );
+        printf('<button type="button" class="core-desk__reset" data-core-reset title="%1$s">%2$s</button>', esc_attr__('Kolejność kafli jak na początku – dla tej liczby kolumn', 'core'), esc_html__('Przywróć', 'core'));
+        echo '</div></div><div class="core-desk__grid">';
 
         foreach ($this->deskWidgets() as $id => [$title, $draw]) {
             echo '<div id="' . esc_attr($id) . '" class="postbox core-desk__tile">';
@@ -256,6 +271,14 @@ final class DashboardWidget implements Module
                 echo '</div>';
             }
 
+            // „Ułóż kafle”: the tile moved between the columns and within its own (assets/js/desk.js)
+            echo '<div class="core-desk__move">';
+
+            foreach (['left' => [__('W lewo', 'core'), 'arrow-left-alt2'], 'up' => [__('W górę', 'core'), 'arrow-up-alt2'], 'down' => [__('W dół', 'core'), 'arrow-down-alt2'], 'right' => [__('W prawo', 'core'), 'arrow-right-alt2']] as $way => [$label, $icon]) {
+                printf('<button type="button" class="core-desk__action" data-core-move="%1$s" title="%2$s" aria-label="%2$s"><span class="dashicons dashicons-%3$s" aria-hidden="true"></span></button>', esc_attr($way), esc_attr($label), esc_attr($icon));
+            }
+
+            echo '</div>';
             echo '</div>';
             echo '<div class="inside">';
             $draw();
@@ -392,6 +415,11 @@ final class DashboardWidget implements Module
 
         // „Informacje o serwisie” and „Próby logowania” asked again every 30 s – „Historia” has its own (history.js)
         wp_enqueue_script('core-dashboard', Plugin::instance()->url('assets/js/dashboard.js'), [], Plugin::instance()->assetVersion('assets/js/dashboard.js'), true);
+        // „Pulpit”: the columns and the order chosen in this browser
+        if ($hook === self::deskHook()) {
+            wp_enqueue_script('core-desk', Plugin::instance()->url('assets/js/desk.js'), [], Plugin::instance()->assetVersion('assets/js/desk.js'), true);
+        }
+
         wp_localize_script('core-dashboard', 'coreDashboard', [
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('core_widget'),
