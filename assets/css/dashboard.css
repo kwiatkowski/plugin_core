@@ -27,19 +27,22 @@
 /* an open dropdown („Wszystkie dni ▾”, „Wszyscy ▾”) may reach past the widget's bottom – not cut off; the corners
    then kept by the header and the footer themselves */
 #core_login_attempts:has(.core-dropdown.is-open),
-#core_history:has(.core-dropdown.is-open) {
+#core_history:has(.core-dropdown.is-open),
+#core_errors:has(.core-dropdown.is-open) {
     position: relative;
     z-index: 20;
     overflow: visible;
 }
 
 #core_login_attempts:has(.core-dropdown.is-open) .postbox-header,
-#core_history:has(.core-dropdown.is-open) .postbox-header {
+#core_history:has(.core-dropdown.is-open) .postbox-header,
+#core_errors:has(.core-dropdown.is-open) .postbox-header {
     border-radius: 11px 11px 0 0;
 }
 
 #core_login_attempts:has(.core-dropdown.is-open) .core-info__footer,
-#core_history:has(.core-dropdown.is-open) .core-info__footer {
+#core_history:has(.core-dropdown.is-open) .core-info__footer,
+#core_errors:has(.core-dropdown.is-open) .core-info__footer {
     border-radius: 0 0 11px 11px;
 }
 
