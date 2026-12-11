@@ -86,6 +86,15 @@ final class DashboardWidget implements Module
         }
 
         add_submenu_page('index.php', __('Pulpit', 'core'), __('Pulpit', 'core'), (string) apply_filters('core/dashboard/capability', 'read'), self::DESK, [$this, 'renderDesk'], 0);
+
+        // WordPress' own dashboard (its item reads „Home” / „Strona główna”) under its old name – „Kokpit”, beside „Pulpit”
+        global $submenu;
+
+        foreach ($submenu['index.php'] ?? [] as $key => $item) {
+            if (($item[2] ?? '') === 'index.php') {
+                $submenu['index.php'][$key][0] = __('Kokpit', 'core');
+            }
+        }
     }
 
     /** Kokpit (it opens „Pulpit”) in _Core's green in the menu – while not open nor under the pointer, WordPress' own then */
