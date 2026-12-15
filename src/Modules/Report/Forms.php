@@ -346,6 +346,7 @@ final class Forms {
             'recaptcha' => $cf7 && class_exists(\WPCF7_RECAPTCHA::class) && \WPCF7_RECAPTCHA::get_instance()->is_active(),
             'flamingo' => defined('FLAMINGO_VERSION'),
             'mailer' => self::mailer(),
+            'mailerPro' => self::mailerPro(),
             'others' => $others,
             'items' => $items,
         ];
@@ -755,6 +756,17 @@ final class Forms {
         } catch (\Throwable) {
             return [];
         }
+    }
+
+    /** WP Mail SMTP sends the mail: true – Pro, false – the free (Lite) one; null – another way */
+    private static function mailerPro(): ?bool {
+        $mailer = self::mailer();
+
+        if ($mailer === null || $mailer === 'graph' || !function_exists('wp_mail_smtp')) {
+            return null;
+        }
+
+        return (bool) wp_mail_smtp()->is_pro();
     }
 
     /** how the site sends mail: WP Mail SMTP's mailer (smtp, gmail …); null – PHP's own mail() */
