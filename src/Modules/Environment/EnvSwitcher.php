@@ -461,6 +461,13 @@ final class EnvSwitcher implements Module
     #wpadminbar .core-env .ab-sub-wrapper { min-width: min(400px, calc(100vw - 20px)) !important; }
     #wpadminbar .core-env .ab-submenu .ab-item { padding: 12px !important; }
 }
+/* narrow phones: WordPress's items plus the badge and the avatar don't fit in one row (the bar wraps and spills over the
+   page) – the badge shrinks to its dot (the colour line still says which copy this is) and "Customize" goes */
+@media screen and (max-width: 480px) {
+    #wpadminbar .core-env__badge { gap: 5px; padding: 0 8px; }
+    #wpadminbar .core-env__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    #wpadminbar li#wp-admin-bar-customize { display: none; }
+}
 /* 23px: the 29px under the colour line minus 23 = 3px above and below – whole pixels, no rounding at 125/150% scaling */
 #wpadminbar .core-env__badge { display: inline-flex; align-items: center; gap: 7px; height: 23px; padding: 0 9px 0 10px; border-radius: 4px; background: <?php echo esc_attr($color); ?>; color: #fff; font-weight: 700; font-size: 11px; line-height: 1; letter-spacing: .07em; }
 /* capitals only: the box is as tall as the letters, so the flex centre puts them level with the dot */
