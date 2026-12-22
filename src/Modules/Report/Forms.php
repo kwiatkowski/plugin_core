@@ -94,9 +94,11 @@ final class Forms {
         $seen = get_option(self::SEEN, []);
         $cut = time() - self::SEEN_DAYS * DAY_IN_SECONDS;
         $pages = [];
+        $hosts = self::siteHosts();
 
         foreach ((array) ($seen[$id] ?? []) as $url => $time) {
-            if ((int) $time < $cut) {
+            // another host – noted on the local or stage copy and brought here with its database
+            if ((int) $time < $cut || !in_array(self::host((string) $url), $hosts, true)) {
                 continue;
             }
 
@@ -730,6 +732,53 @@ final class Forms {
         }
     }
 
+    /** the address's host without "www." */
+    private static function host(string $url): string {
+        return (string) preg_replace('/^www\./', '', strtolower((string) wp_parse_url($url, PHP_URL_HOST)));
+    }
+
+    /**
+     * The hosts the site is shown on: its own and, with Polylang, its languages' domains.
+     *
+     * @return string[]
+     */
+    private static function siteHosts(): array {
+        $urls = [home_url(), site_url()];
+
+        if (function_exists('pll_languages_list') && function_exists('pll_home_url')) {
+            foreach ((array) pll_languages_list() as $language) {
+                $urls[] = (string) pll_home_url((string) $language);
+            }
+        }
+
+        return array_values(array_unique(array_filter(array_map([self::class, 'host'], $urls))));
+    }
+
+    /**
+     * CF7's check puts "example" for [_site_domain], so "wordpress@[_site_domain]" looks like a wrong address to it –
+     * true when the address is right with the site's real domain in its place.
+     *
+     * @param \WPCF7_ContactForm $form
+     * @param \WPCF7_ConfigValidator $validator
+     * @param array<string, mixed> $error
+     */
+    private static function falseMailboxError($form, $validator, string $section, array $error): bool {
+        if (!str_ends_with(untrailingslashit((string) ($error['link'] ?? '')), '/invalid-mailbox-syntax')
+            || !preg_match('/^(mail(?:_2)?)\.(sender|recipient)$/', $section, $match)) {
+            return false;
+        }
+
+        $mailbox = (string) (((array) $form->prop($match[1]))[$match[2]] ?? '');
+
+        if (!str_contains($mailbox, '[_site_domain]')) {
+            return false;
+        }
+
+        $mailbox = str_replace('[_site_domain]', self::host(home_url()), $mailbox);
+
+        return (bool) wpcf7_is_mailbox_list(wpcf7_strip_newline($validator->replace_mail_tags($mailbox)));
+    }
+
     /**
      * CF7's own check of the form's setup (the sender, the recipient, the tags) – its messages; [] when fine.
      *
@@ -746,8 +795,12 @@ final class Forms {
             $validator->validate();
             $messages = [];
 
-            foreach ((array) $validator->collect_error_messages() as $errors) {
+            foreach ((array) $validator->collect_error_messages() as $section => $errors) {
                 foreach ((array) $errors as $error) {
+                    if (self::falseMailboxError($form, $validator, (string) $section, (array) $error)) {
+                        continue;
+                    }
+
                     $messages[] = wp_strip_all_tags((string) ($error['message'] ?? ''));
                 }
             }
