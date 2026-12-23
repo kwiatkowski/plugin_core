@@ -274,6 +274,10 @@
         var changed = [];
 
         unlight(root);
+        // Cloudflare hides the e-mail addresses in the page and its script puts them back as separate pieces of text –
+        // joined again, else a row with an address and more words would differ from the same row in the answer
+        root.normalize();
+        next.normalize();
         sync(root, next, changed);
         light(changed);
     }
