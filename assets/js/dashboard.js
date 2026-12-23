@@ -67,6 +67,47 @@
         }
     }
 
+    // the light of the last change off – the server's markup doesn't have it, so left on it would count as a change and
+    // light up again with every refresh
+    function unlight(root) {
+        Array.prototype.forEach.call(root.querySelectorAll('.core-live-changed'), function (node) {
+            node.classList.remove('core-live-changed');
+
+            if (!node.classList.length) {
+                node.removeAttribute('class');
+            }
+        });
+    }
+
+    // a list (the attempts, the errors, the mails): its rows matched by what they say, not by their place – a new one at
+    // the top moves the others down, it doesn't change them; only the new and the changed ones light up
+    function syncList(old, fresh, changed) {
+        var left = Array.prototype.slice.call(old.children);
+        var rows = Array.prototype.map.call(fresh.children, function (row) {
+            var at = left.findIndex(function (mine) { return mine.isEqualNode(row); });
+
+            if (at !== -1) {
+                return left.splice(at, 1)[0];
+            }
+
+            var node = row.cloneNode(true);
+
+            // a day's name („Dziś” → „Wczoraj”) is not news
+            if (!node.classList.contains('core-day')) {
+                changed.push(node);
+            }
+
+            return node;
+        });
+
+        left.forEach(function (row) { row.remove(); });
+        rows.forEach(function (row, i) {
+            if (old.children[i] !== row) {
+                old.insertBefore(row, old.children[i] || null);
+            }
+        });
+    }
+
     // the new markup into the old, node by node: only what differs is changed, the rest stays as it is (an opened
     // <details>, a focused button); the changed ones collected to light up
     function sync(old, fresh, changed) {
@@ -77,6 +118,11 @@
         if (old.nodeType === 3 && fresh.nodeType === 3) {
             old.textContent = fresh.textContent;
             changed.push(old.parentNode);
+            return;
+        }
+
+        if (old.nodeType === 1 && fresh.nodeType === 1 && old.matches('.core-logins__list') && fresh.matches('.core-logins__list')) {
+            syncList(old, fresh, changed);
             return;
         }
 
@@ -227,6 +273,7 @@
 
         var changed = [];
 
+        unlight(root);
         sync(root, next, changed);
         light(changed);
     }
